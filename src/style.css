@@ -346,3 +346,10 @@ kbd{display:inline-block;font:bold 12px/1 "Trebuchet MS",Verdana,sans-serif;colo
 .thead .pill{font-size:12px;font-weight:bold;background:#fff7d6;border:2px solid var(--ink);border-radius:10px;padding:2px 8px}
 /* room for the bubble's tail under it (phone); on laptop the tail points left instead */
 .scene .bubble{margin-bottom:12px}@media(min-width:951px){#stage>.scene.g .bubble{margin-bottom:0}}
+/* the talk's own buttons don't float over the cards */
+body[data-step=haggle] #stage>.row:last-child{position:static}
+/* the beat is the car's moment: a taller scene so the car and its pistons are big */
+@media(min-width:951px){body[data-step=spin] #stage>.scene.g{height:clamp(270px,42vh,360px)}}
+/* phone: the hand is one swipeable row, so the customer stays close above it */
+@media(max-width:600px){.talkcards{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-right:-10px}.talkcards .tk{flex:0 0 74%;width:auto;scroll-snap-align:start;min-height:0}}
+@media(max-width:600px){.bk-order{position:static}} /* phone: the order card scrolled over the rim preview */
