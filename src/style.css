@@ -399,3 +399,7 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 @media(max-width:600px){.tk .ln{font-size:16px}}
 /* crate cards: how many of this part you already own, bottom left (same chip as on the board) */
 .bp-own{position:absolute;left:4px;bottom:4px;font:bold 10px/1.5 system-ui,sans-serif;padding:0 5px;border-radius:9px;background:#d6f5e1;color:#0d6b33;border:1.5px solid #0d6b33}.bp-own.none{background:#ffe0e0;color:#9b1c1c;border-color:#9b1c1c}
+/* dealer: a bought card stays in place, so the grid doesn't move under the finger */
+#market .card.sold{opacity:.55}
+/* phone: Respekt shop buttons big enough to tap */
+@media(max-width:600px){button[data-act=rshop]{min-height:44px;min-width:96px;font-size:16px}}
