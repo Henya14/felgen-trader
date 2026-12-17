@@ -63,6 +63,7 @@ input[type=range]{width:100%;accent-color:var(--pink)}
   <section class="panel" id="spin">
     <h2>1 · Spin-Test</h2>
     <p class="muted">Nach dem Montieren: Wie zeigst du, dass die Felge was taugt? Das Ergebnis macht den Kunden heißer oder kälter.</p>
+    <p style="margin:2px 0 0"><b>Neu: D, E, F sind Lowrider-Varianten</b> (Hydraulik, Rhythmus, Show).</p>
     <div class="tabs" data-group="spin"></div>
     <div class="how" id="spin-how"></div>
     <div class="game" id="spin-game"></div>
@@ -190,6 +191,126 @@ C:{name:'C · Enthüllung',how:'Kein Geschicklichkeits-Spiel: Die Felge steckt u
    cov.style.transform=hold?`translateX(${Math.sin(now/30)*v/30}px)`:'none';
    requestAnimationFrame(loop);};
   requestAnimationFrame(loop);}}};
+
+/* ---------- lowrider helpers ---------- */
+/* Side view: f/b = how far the front (right) and back (left) of the body are lifted, in px. Wheels stay on the road. */
+function lrSide(f,b,w=300,rd=0){const ang=Math.atan2(f-b,136)*180/Math.PI;
+  return `<svg viewBox="0 0 260 112" width="${w}" height="${w*112/260}" style="overflow:visible"><ellipse cx="130" cy="108" rx="118" ry="4" fill="#000" opacity=".2"/>
+  <g transform="translate(0 ${-(f+b)/2}) rotate(${-ang} 130 60)"><path d="M10 64 L28 48 L80 44 L104 22 L180 22 L206 44 L246 50 L252 70 L10 74Z" fill="#7b2cbf" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M110 28 L140 28 L140 44 L94 44Z M146 28 L176 28 L196 44 L146 44Z" fill="#9bd4ff" stroke="#111" stroke-width="3"/><path d="M30 58 L240 58" stroke="#ffd23f" stroke-width="3"/><circle cx="246" cy="58" r="4" fill="#fff6a0" stroke="#111" stroke-width="2"/></g>
+  <g transform="translate(64 86)">${wheel(rd)}</g><g transform="translate(200 86)">${wheel(rd)}</g></svg>`;}
+/* Rear view for three-wheel motion: the body and left wheel turn around the right wheel's contact point. */
+function lrRear(a,w=260){return `<svg viewBox="0 0 240 130" width="${w}" height="${w*130/240}" style="overflow:visible"><ellipse cx="120" cy="126" rx="104" ry="4" fill="#000" opacity=".2"/>
+  <g transform="rotate(${-a} 200 124)"><rect x="22" y="52" width="196" height="50" rx="12" fill="#7b2cbf" stroke="#111" stroke-width="4"/>
+  <path d="M52 52 L72 18 L168 18 L188 52Z" fill="#9bd4ff" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="30" y="62" width="30" height="12" rx="3" fill="#ff4d4d" stroke="#111" stroke-width="2"/><rect x="180" y="62" width="30" height="12" rx="3" fill="#ff4d4d" stroke="#111" stroke-width="2"/>
+  <rect x="90" y="78" width="60" height="16" rx="3" fill="#fff" stroke="#111" stroke-width="2"/><text x="120" y="91" text-anchor="middle" font-size="11" font-family="Impact">LOW 1</text>
+  <rect x="26" y="96" width="30" height="28" rx="6" fill="#111"/></g><rect x="184" y="96" width="30" height="28" rx="6" fill="#111"/></svg>`;}
+/* A tiny hip-hop beat from Web Audio, so the rhythm is exact and needs no music file. */
+let AC=null;function ac(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC;}
+function noiseBuf(c){const b=c.createBuffer(1,c.sampleRate*.3,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b;}
+function drum(kind,t){const c=ac(),g=c.createGain();g.connect(c.destination);
+  if(kind==='kick'){const o=c.createOscillator();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.22);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);o.start(t);o.stop(t+.32);}
+  else{const s=c.createBufferSource();s.buffer=noiseBuf(c);const f=c.createBiquadFilter();f.type='highpass';f.frequency.value=kind==='hat'?7000:1500;s.connect(f);f.connect(g);
+   const len=kind==='hat'?.04:.16;g.gain.setValueAtTime(kind==='hat'?.25:.55,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.start(t);s.stop(t+len+.02);}}
+
+Object.assign(SPIN,{
+D:{name:'D · Hydraulik-Beat',how:'Lowrider tanzen zum Beat. Die Pfeile laufen auf die Linie zu: <b>▲ Vorne hoch</b> (Pfeil hoch / W), <b>▼ Hinten runter</b> (Pfeil runter / S), <b>💥 Hüpfen</b> (Leertaste). Drück genau, wenn ein Pfeil die Linie trifft.',
+ ingame:'Im Spiel: der Kunde sieht zu, wie seine Felgen im Takt tanzen. Treffer-Quote = Preis-Bonus. Später schwerere Beats für VIPs.',
+ start(box,res,t){
+  const BPM=92,SPB=60/BPM,LEAD=4,N=24;
+  const notes=[];for(let i=0;i<N;i++){const beat=LEAD+i*(i<8?1:i<16?.75:.5)+Math.floor(i/8)*1;const r=Math.random();notes.push({beat,k:(i%8===7)?'H':r<.5?'F':'B',j:null});}
+  const endBeat=notes[N-1].beat+2;
+  let t0=0,started=false,f=0,b=0,vf=0,vb=0,score=0,perf=0,good=0,miss=0,lastBeat=-1;
+  box.innerHTML=`<div class="hud"><span>Treffer: <b id="sd-s">0</b></span><span id="sd-j">&nbsp;</span><span>Pfeile: ${N}</span></div>
+   <div style="position:relative;height:300px;background:linear-gradient(#2b1640 0 66%,#1a1a1a 66% 67%,#4a4a4a 67%)">
+    <div id="sd-car" style="position:absolute;left:24px;bottom:72px"></div>
+    <div id="sd-lane" style="position:absolute;left:350px;right:12px;top:30px;height:56px;border:3px solid #fff;border-radius:12px;background:rgba(255,255,255,.08)"><div style="position:absolute;left:30px;top:-6px;bottom:-6px;width:6px;background:var(--yel);border-radius:3px"></div><div id="sd-notes"></div></div>
+    <div class="row" style="position:absolute;left:350px;top:104px"><button class="pk" data-m="F">▲ Vorne</button><button class="pk" data-m="B">▼ Hinten</button><button class="go" data-m="H">💥 Hüpf</button></div>
+    <button class="big" id="sd-go" style="position:absolute;left:350px;top:160px">▶ Beat starten</button></div>`;
+  const carEl=$('#sd-car'),notesEl=$('#sd-notes'),lane=$('#sd-lane');
+  const move=k=>{if(k==='F')vf=230;else if(k==='B'){vb=-160;vf=Math.max(vf,90);}else{vf=320;vb=320;play('s_pump1',.35);}};
+  const judge=k=>{if(!started||!alive('spin',t))return;move(k);const now=(ac().currentTime-t0)/SPB;
+   let best=null,bd=9;for(const n of notes)if(!n.j&&n.k===k){const d=Math.abs(n.beat-now)*SPB;if(d<bd){bd=d;best=n;}}
+   if(best&&bd<.11){best.j='p';perf++;score+=2;$('#sd-j').textContent='PERFEKT!';flash(box,'PERFEKT','#ffd23f');}
+   else if(best&&bd<.2){best.j='g';good++;score+=1;$('#sd-j').textContent='gut';}
+   else{$('#sd-j').textContent='daneben';}
+   $('#sd-s').textContent=perf+good;};
+  box.querySelectorAll('[data-m]').forEach(bt=>bt.onpointerdown=e=>{e.preventDefault();judge(bt.dataset.m);});
+  KEYS.spin=e=>{if(e.repeat)return;const k={ArrowUp:'F',KeyW:'F',ArrowDown:'B',KeyS:'B',Space:'H'}[e.code];if(k){e.preventDefault();judge(k);}};
+  $('#sd-go').onclick=()=>{if(started)return;started=true;$('#sd-go').remove();const c=ac();t0=c.currentTime+.15;
+   for(let i=0;i<Math.ceil(endBeat)*2;i++){const tt=t0+i*SPB/2;if(i%4===0||i%8===5)drum('kick',tt);if(i%4===2)drum('snare',tt);drum('hat',tt);}};
+  let last=performance.now();
+  const loop=now=>{if(!alive('spin',t))return;const dt=Math.min(.05,(now-last)/1000);last=now;
+   vf-=1500*dt;vb-=1500*dt;f=Math.max(0,f+vf*dt);b=Math.max(-14,b+vb*dt);if(f===0)vf=0;if(b<=-14&&vb<0)vb=0;if(b<0&&vb===0)vb=80;
+   carEl.innerHTML=lrSide(f,b,300);
+   if(started){const beat=(ac().currentTime-t0)/SPB;const W=lane.clientWidth-40;
+    if(Math.floor(beat)!==lastBeat&&beat>=0){lastBeat=Math.floor(beat);carEl.animate([{transform:'translateY(0)'},{transform:'translateY(2px)'},{transform:'translateY(0)'}],120);}
+    let html='';for(const n of notes){const d=n.beat-beat;if(!n.j&&d<-.35){n.j='m';miss++;$('#sd-j').textContent='verpasst';}
+     if(d>-.5&&d<4&&n.j!=='p'&&n.j!=='g')html+=`<div style="position:absolute;left:${30+d*W/4-20}px;top:6px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:${n.k==='F'?'#ff3fa4':n.k==='B'?'#8338ec':'#2fbf71'};border:3px solid #fff;color:#fff">${n.k==='F'?'▲':n.k==='B'?'▼':'💥'}</div>`;}
+    notesEl.innerHTML=html;
+    if(beat>endBeat){const r=score/(N*2);const T=r>=.75?['Die Straße tanzt mit!','Er filmt alles für Insta. +20 %.','laugh']:r>=.5?['Sauber im Takt','Er wippt mit. +10 %.','happy']:r>=.25?['Etwas aus dem Takt','„War das Absicht?“ ±0 %.','talk']:['Hydraulik-Salat','Das Auto zuckt wie ein Fisch. −15 %.','shock'];
+     if(r>=.75)play('s_cheer',.5);else if(r<.25)play('s_trombone',.5);
+     showRes(res,`<div class="row"><img class="fig" style="height:110px" src="${FACE(T[2])}"><div><h3>${T[0]}</h3><p>${T[1]}</p><p class="muted">${perf} perfekt, ${good} gut, ${miss} verpasst.</p></div></div>`);return;}}
+   requestAnimationFrame(loop);};
+  requestAnimationFrame(loop);}},
+E:{name:'E · Dreirad',how:'Der Klassiker: <b>auf drei Rädern fahren</b>. Halt den Knopf (oder Leertaste), dann hebt die Hydraulik eine Seite. Halte das Auto im <b>grünen Bereich</b>. Zu hoch, und es kippt. Schlaglöcher schubsen dich. 12 Sekunden.',
+ ingame:'Im Spiel: Zeit im grünen Bereich = Preis-Bonus. Mehr Batterien machen die Hydraulik stärker, aber auch zappeliger.',
+ start(box,res,t){
+  let a=0,v=0,hold=false,inZone=0,last=performance.now(),t0=last,over=false,nextBump=t0+1800,pumpT=0;
+  box.innerHTML=`<div class="hud"><span>Im grünen Bereich: <b id="se-z">0.0</b> s</span><span>Zeit: <b id="se-t">12.0</b> s</span></div>
+   <div style="display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:end;padding:14px;height:300px;background:linear-gradient(#fdf1d2 0 82%,#4a4a4a 82%)">
+    <svg viewBox="0 0 40 200" width="40" height="230"><rect x="10" y="0" width="20" height="200" rx="8" fill="#eee" stroke="#111" stroke-width="3"/><rect x="11" y="${200-24*5}" width="18" height="${10*5}" fill="#2fbf71"/><rect x="11" y="0" width="18" height="${200-32*5+40}" fill="#ffb3b3"/><rect id="se-mark" x="4" y="196" width="32" height="6" rx="3" fill="#ff3fa4" stroke="#111" stroke-width="2"/></svg>
+    <div style="display:grid;justify-items:center;gap:10px"><div id="se-car"></div><button class="pk big" id="se-btn">Halten = Seite hoch</button></div></div>`;
+  const carEl=$('#se-car'),btn=$('#se-btn');
+  const down=e=>{e&&e.preventDefault();hold=true;};const up=()=>{hold=false;};
+  btn.onpointerdown=down;btn.onpointerup=up;btn.onpointerleave=up;
+  KEYS.spin=e=>{if(e.code==='Space'){e.preventDefault();if(!e.repeat)down();}};KEYUPS.spin=e=>{if(e.code==='Space')up();};
+  const end=(tip)=>{over=true;const s=inZone;const T=tip?['Umgekippt!','Das Auto liegt auf der Seite. Der Kunde auch. −20 %.','shock']:s>=7?['Drei-Rad-König','Er fährt eine Ehrenrunde auf drei Rädern. +20 %.','laugh']:s>=4?['Starke Show','Die Nachbarn klatschen. +10 %.','happy']:s>=2?['Wackelig','Kurz oben, dann nicht mehr. ±0 %.','talk']:['Kam nicht hoch','„Ist die Batterie leer?“ −10 %.','angry'];
+   play(tip?'s_trombone':s>=7?'s_cheer':'s_whoosh1',.5);
+   showRes(res,`<div class="row"><img class="fig" style="height:110px" src="${FACE(T[2])}"><div><h3>${T[0]}</h3><p>${T[1]}</p><p class="muted">${s.toFixed(1)} s im grünen Bereich.</p></div></div>`);};
+  const loop=now=>{if(!alive('spin',t)||over)return;const dt=Math.min(.05,(now-last)/1000);last=now;
+   v+=(hold?38:-40)*dt-(a>0?a*1.4*dt:0);if(now>nextBump){v+=(Math.random()<.5?-1:1)*rnd(10,18);nextBump=now+rnd(1300,2300);carEl.animate([{transform:'translateX(0)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}],150);}
+   a+=v*dt;if(a<=0){a=0;v=Math.max(0,v);}
+   if(hold&&now>pumpT){play('s_pump2',.2);pumpT=now+700;}
+   if(a>=38){carEl.innerHTML=lrRear(60);end(true);return;}
+   if(a>=14&&a<=24){inZone+=dt;}
+   $('#se-mark').setAttribute('y',196-a*5);$('#se-z').textContent=inZone.toFixed(1);
+   const left=12-(now-t0)/1000;$('#se-t').textContent=Math.max(0,left).toFixed(1);
+   carEl.innerHTML=lrRear(a);if(left<=0){end(false);return;}
+   requestAnimationFrame(loop);};
+  requestAnimationFrame(loop);}},
+F:{name:'F · Boulevard-Show',how:'Ihr cruist langsam den Boulevard runter. Die Leute am Rand rufen, was sie sehen wollen. Wenn jemand <b>auf Höhe des Autos</b> ist, zeig es ihm: <b>▲ Vorne hoch</b> (Pfeil hoch), <b>▼ Hinten runter</b> (Pfeil runter), <b>💥 Hüpfen</b> (Leertaste).',
+ ingame:'Im Spiel: die Fans sind Nachbarn und alte Kunden. Wer jubelt, bringt am nächsten Tag Respekt.',
+ start(box,res,t){
+  const PEOPLE=['🧔🏽','👵🏻','🧑🏿‍🎤','👩🏼‍🦱','🧑🏽‍🍳','👮🏻','🧒🏾','👨🏻‍🦲','💃🏽','🕺🏿'],MV={F:'▲',B:'▼',H:'💥'};
+  const N=9;let x=0,f=0,b=0,vf=0,vb=0,cheer=0,boo=0,last=performance.now(),over=false,rd=0;
+  const fans=[];let px=520;for(let i=0;i<N;i++){fans.push({x:px,e:PEOPLE[i%PEOPLE.length],k:'FBH'[Math.floor(Math.random()*3)],st:''});px+=rnd(200,280);}
+  box.innerHTML=`<div class="hud"><span>Jubel: <b id="sf-c">0</b>/${N}</span><span>Buh: <b id="sf-b">0</b></span></div>
+   <div id="sf-w" style="position:relative;height:300px;overflow:hidden;background:linear-gradient(#ffcf8a 0 40%,#fdf1d2 40% 58%,#bdbdbd 58% 64%,#4a4a4a 64%)">
+    <div id="sf-fans"></div><div style="position:absolute;left:150px;top:0;bottom:0;width:110px;background:rgba(255,63,164,.12);border-left:3px dashed #ff3fa4;border-right:3px dashed #ff3fa4"></div>
+    <div id="sf-car" style="position:absolute;left:40px;bottom:30px"></div>
+    <div class="row" style="position:absolute;right:12px;top:10px"><button class="pk" data-m="F">▲ Vorne</button><button class="pk" data-m="B">▼ Hinten</button><button class="go" data-m="H">💥 Hüpf</button></div></div>`;
+  const carEl=$('#sf-car'),fanEl=$('#sf-fans');
+  const act=k=>{if(over||!alive('spin',t))return;if(k==='F')vf=240;else if(k==='B'){vb=-160;vf=Math.max(vf,100);}else{vf=330;vb=330;play('s_pump1',.35);}
+   const fan=fans.find(p=>!p.st&&p.x-x>140&&p.x-x<270);
+   if(fan&&fan.k===k){fan.st='ok';cheer++;play('s_cheer',.25);flash($('#sf-w'),'JAAA!','#2fbf71');}
+   else if(fan){fan.st='no';boo++;flash($('#sf-w'),'Buh!','#ff4d4d');}
+   $('#sf-c').textContent=cheer;$('#sf-b').textContent=boo;};
+  box.querySelectorAll('[data-m]').forEach(bt=>bt.onpointerdown=e=>{e.preventDefault();act(bt.dataset.m);});
+  KEYS.spin=e=>{if(e.repeat)return;const k={ArrowUp:'F',KeyW:'F',ArrowDown:'B',KeyS:'B',Space:'H'}[e.code];if(k){e.preventDefault();act(k);}};
+  const loop=now=>{if(!alive('spin',t)||over)return;const dt=Math.min(.05,(now-last)/1000);last=now;
+   const sp=105;x+=sp*dt;rd+=sp*dt*1.8;
+   vf-=1500*dt;vb-=1500*dt;f=Math.max(0,f+vf*dt);b=Math.max(-14,b+vb*dt);if(f===0)vf=0;if(b<=-14&&vb<0)vb=0;if(b<0&&vb===0)vb=80;
+   carEl.innerHTML=lrSide(f,b,250,rd);
+   let html='';for(const p of fans){const sx=p.x-x;if(!p.st&&sx<140){p.st='miss';boo++;$('#sf-b').textContent=boo;}
+    if(sx>-80&&sx<1400)html+=`<div style="position:absolute;left:${sx}px;top:${p.st==='ok'?40:56}px;text-align:center;transition:top .2s"><div style="background:#fff;border:3px solid #111;border-radius:12px;padding:2px 8px;font-size:20px;margin-bottom:2px;${p.st==='ok'?'background:#c8f7d9':p.st?'background:#ffd0d0':''}">${p.st==='ok'?'🔥':p.st?'😒':MV[p.k]}</div><div style="font-size:44px;line-height:1">${p.e}</div></div>`;}
+   fanEl.innerHTML=html;
+   if(fans[N-1].x-x<-80){over=true;const r=cheer/N;const T=r>=.8?['Der Boulevard gehört euch','Er hupt im Takt, alle filmen. +20 %.','laugh']:r>=.55?['Gute Show','Er winkt wie ein Star. +10 %.','happy']:r>=.3?['Durchwachsen','Ein paar haben weggeguckt. ±0 %.','talk']:['Peinliche Parade','Er duckt sich hinters Lenkrad. −15 %.','shock'];
+    play(r>=.8?'s_cheer':r<.3?'s_trombone':'s_whoosh1',.5);
+    showRes(res,`<div class="row"><img class="fig" style="height:110px" src="${FACE(T[2])}"><div><h3>${T[0]}</h3><p>${T[1]}</p><p class="muted">${cheer} jubeln, ${boo} buhen.</p></div></div>`);return;}
+   requestAnimationFrame(loop);};
+  requestAnimationFrame(loop);}}});
 
 /* ================= FEILSCHEN ================= */
 const POSE=(price,max)=>{const r=price/max;return r<.72?['laugh','„Haha, so billig? Gekauft!“']:r<.9?['happy','„Klingt fair.“']:r<=1?['shock','„Uff… das ist… viel.“ *schwitzt*']:['angry','„Bist du verrückt?!“'];};
