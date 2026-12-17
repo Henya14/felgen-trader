@@ -486,7 +486,7 @@ const ANKAUF=[5,10,25,60,140];
 const partSell=p=>p.keller?0:ANKAUF[p.tier];
 const hotSet=()=>{const h=new Set();todaysOrders().forEach(o=>Object.entries(wishSlots(o.wish)).forEach(([k,v])=>h.add(k+':'+v)));return h;};
 const winHits=parts=>{const h=hotSet();return SK.filter(k=>parts[k]&&h.has(k+':'+parts[k].v)).length;};
-const winPrice=parts=>{const q=Math.min(...SK.map(k=>parts[k].tier));return r10(250*(1+.15*(S.week-1))*QMULT[q]*.8*(1+.06*winHits(parts)));};
+const winPrice=parts=>{const q=Math.min(...SK.map(k=>parts[k].tier));return r10(250*(1+.15*(S.week-1))*QMULT[q]*.65*(1+.06*winHits(parts)));}; /* walk-in: ~45 % of a perfectly matching customer, so serving customers stays the better deal */
 const qLabel=set=>setKnown(set)?`<span class="tier" style="color:${TCOL[setQ(set)]}">${TIERS[setQ(set)]}</span>`:'<span class="tier">???</span>';
 
 /* ---------- bubbles / fx / modal ---------- */
@@ -624,7 +624,7 @@ function intro(){scene('Akt 1: Die Mahnung',[['pops','faint'],['du','idle']],[
 function help(back){modal(`<h2>So läuft ein Tag</h2>
 <p><b>1. Morgens:</b> Teile beim Händler kaufen oder eine Kiste vom Schrottplatz: Karten umdrehen, die besten aussuchen (Schrottkiste 3 → 2, Jumbo 5 → 2, Mega 5 → 3 mit mehr Bling).</p>
 <p><b>2. Werkbank:</b> Im Felgen-Baukasten pro Reiter (Stern, Lippe, Nabendeckel, Finish, Größe) ein Teil antippen; die große Felge zeigt sofort das Ergebnis. Dann „Satz bauen“. Ein Satz = 4 gleiche Felgen aus 5 Teilen. <b>Das schlechteste Teil bestimmt die Qualität</b>: ein Schrott-Teil macht den ganzen Satz zu Schrott. Polieren macht Teile besser und deckt „???“ auf. Ab „Bling“ gibt es Ice, bei „Legendär“ Juwelen und den Pimp-Cup.</p>
-<p><b>3. Kunden:</b> Sprechblase lesen, „Felge holen“: einen passenden Satz bauen oder aus dem Lager nehmen. Fehlt ein Teil: Eilbestellung (teuer, einmal pro Kunde) oder Pops' Keller (gratis, rostig). Dann der <b>Hydraulik-Beat</b> (Knopf in der Farbe des Kreises drücken, wenn er die gelbe Linie trifft), das <b>Sprüche-Battle</b> (3 Karten: grüne Zahl = sicher, Balken = Zocken) und zum Schluss der Preis.</p>
+<p><b>3. Kunden:</b> Sprechblase lesen, „Felge holen“: einen passenden Satz bauen oder aus dem Lager nehmen. Fehlt ein Teil: Eilbestellung (teuer, einmal pro Kunde) oder Pops' Keller (gratis, rostig, ein Teil am Tag). Dann der <b>Hydraulik-Beat</b> (Knopf in der Farbe des Kreises drücken, wenn er die gelbe Linie trifft), das <b>Sprüche-Battle</b> (3 Karten: grüne Zahl = sicher, Balken = Zocken) und zum Schluss der Preis.</p>
 <p><b>Sammelalbum (📒 oben):</b> Jede Teil-Sorte, die du je hattest, klebt im Album, auch verkaufte. Volle Reihe: +2 Respekt. Reihe ganz in Sauber oder besser: Kunden zahlen für immer +5 %. Alles voll: +5 Respekt.</p>
 <p><b>Wegschicken, Reklamation, Gerede:</b> Passt nichts, schick den Kunden weg: er kommt morgen mit mehr Geld wieder (beim zweiten Mal ist er weg, −2 Respekt). Verkaufst du einen Satz, der kaum passt (⚠️), kann er am nächsten Morgen reklamieren: halbes Geld zurück, −1 Respekt. Was die Kunden rumerzählen, steht morgens unter „Gerede im Viertel“ und ändert, wie viel alle zahlen.</p>
 <p><b>4. Altsatz:</b> Zufriedene Kunden lassen ihre alten Felgen da (sonst nur manchmal): eine Kiste mit 5 Teilen, du behältst 2. Mehr Respekt = bessere Teile.</p>
@@ -689,7 +689,7 @@ const gosMult=()=>S.gossip&&S.gossip.length?clamp(1+S.gossip.reduce((a,x)=>a+GOS
 const LATER=['Okay. Ich komm morgen wieder. Dann will ich was sehen!','Morgen. Gleiche Zeit. Enttäusch mich nicht.','Ich dreh ’ne Runde. Bis morgen. Bau mir was Richtiges.'];
 /* the customer as he comes back: same wish and car, 20 % more money, fresh patience */
 const backCopy=c=>({...JSON.parse(JSON.stringify({vip:c.vip,fem:c.fem,name:c.name,fig:c.fig,type:c.type,wish:c.wish,old:c.old,oldLv:c.oldLv})),
-  budget:c.budget*1.2,patience:3,step:'arrive',set:null,back:true,msg:`Da bin ich wieder. Hast du jetzt, was ich will?`});
+  budget:c.budget*1.1,patience:3,step:'arrive',set:null,back:true,msg:`Da bin ich wieder. Hast du jetzt, was ich will?`});
 /* Morning: due claims and yesterday's gossip are taken out of the save first, then applied, so a second call
    (double click, reload in between) finds nothing left to apply. */
 function morningNews(){const due=S.claims||[],g=S.gossipNext||[];S.claims=[];S.gossipNext=[];const hits=[];
@@ -874,10 +874,10 @@ const ACT={
     pow('here','ZACK! NEUER SATZ!',{size:28});play('brrt');renderAll();},
   dism(id){const i=S.sets.findIndex(x=>x.id==id);if(i<0)return;SK.forEach(k=>S.parts.push(S.sets[i].parts[k]));S.sets.splice(i,1);renderAll();},
   box(id){const i=S.boxes.findIndex(x=>x.id==id);if(i<0)return;const b=S.boxes[i];S.boxes.splice(i,1);
-    const ps=SK.map(k=>{let v=null;if(k==='stern'&&Math.random()<.6)v=TYPES[b.type].stern;if(k==='size'&&Math.random()<.6)v=TYPES[b.type].size;return mkPart(k,v,rollTier(-.05),false);});if(S.pack){S.boxes.splice(i,0,b);openPack();return;}S.pack={title:'Altsatz von '+b.from,kind:'schrott',take:2,open:[],pick:[],parts:ps};play('clonk');renderAll();openPack();},
+    const ps=SK.map(k=>{let v=null;if(k==='stern'&&Math.random()<.6)v=TYPES[b.type].stern;if(k==='size'&&Math.random()<.6)v=TYPES[b.type].size;return mkPart(k,v,rollTier(b.pay!=null&&b.pay<60?-.35:-.05),false);}); /* junk sale (<60 $): old set holds only Schrott/Gebraucht */if(S.pack){S.boxes.splice(i,0,b);openPack();return;}S.pack={title:'Altsatz von '+b.from,kind:'schrott',take:2,open:[],pick:[],parts:ps};play('clonk');renderAll();openPack();},
   fetch(){if(!S.customer||S.customer.step!=='arrive')return;VIEW='build';BK.last=null;BK.tab=SK[0];play('whoosh');render();scrollTo({top:0,behavior:'smooth'});},
-  keller(k){const c=S.customer;if(S.phase!=='customer'||!c||c.step!=='arrive'||!SLOTS[k]||(c.keller&&c.keller[k])||S.parts.some(p=>p.slot===k))return;
-    c.keller={...(c.keller||{}),[k]:true}; /* claimed first: a double click gets one part */
+  keller(k){const c=S.customer,today=S.week*10+S.day;if(S.phase!=='customer'||!c||c.step!=='arrive'||!SLOTS[k]||S.kellerD===today||S.parts.some(p=>p.slot===k))return;
+    S.kellerD=today; /* claimed first: a double click or a second tab gets nothing more today */
     const p=mkPart(k,pick(SLOTS[k][1]),0,false);p.keller=true;S.parts.push(p);S.sel[k]=p.id;BK.flash=p.id;
     BK.last=`🧰 <b>${SLOTS[k][0]}: ${p.v}</b> aus Pops' Keller. Rostig, aber drin.`;play('bonk1');say('pops','Hier, aus meinem Keller. Nicht fragen, woher. Und nicht anfassen ohne Handschuhe.');renderAll();},
   /* Each of these takes the item out of its old place before anything else, so a double click can't sell or move it twice. */
@@ -895,6 +895,7 @@ const ACT={
   mount(id){const c=S.customer;if(!c||c.step!=='arrive')return;VIEW='scene';scrollTo({top:0,behavior:'smooth'});const i=S.sets.findIndex(x=>x.id==id);if(i<0)return;
     const set=S.sets.splice(i,1)[0];allParts(set).forEach(p=>p.hidden=false);c.set=set;c.m=matchInfo(set,c.wish);c.q=setQ(set);
     c.base=c.budget*(.25+.95*Math.pow(c.m.ratio,1.5))*(c.m.all?1.2:1)*QMULT[c.q]; /* a set that ignores the wish pays far less */
+    c.base=Math.max(c.base,SK.reduce((a,k)=>a+partSell(set.parts[k]),0)*1.35); /* but never less than its parts at the dealer */
     c.baseHint=r10(c.base*rnd(.9,1.1)); /* fixed once, so the bubble doesn't change on every render */
     c.step='spin';
     pow('#ccar .wr','BRRRT!',{fy:.5,size:28,delay:60});pow('#ccar .wf','BRRRT!',{fy:.5,size:28,delay:320});play('brrt');play('brrt',.28);
@@ -996,7 +997,7 @@ const ACT={
   tipok(id){S.tips[id]=true;const t=$('#tip');if(t)t.remove();saveGame();}
 };
 /* The customer's old rims go into a crate in the Lager right away (saved state first); the done screen then offers to open it now. */
-function leaveBag(c){const b={id:uid++,from:c.name,type:c.type};S.boxes.push(b);c.trade=b.id;c.bagSeen=false;}
+function leaveBag(c,pay){const b={id:uid++,from:c.name,type:c.type,pay};S.boxes.push(b);c.trade=b.id;c.bagSeen=false;}
 /* The lines on offer come from the customer's wishes: true claims about a wish the set meets raise the limit,
    claims about a wish it misses are lies. A few general lines add risk or pressure. */
 /* ---------- Sprüche-Battle: keep 2 + draw 1. Safe lines bring a little (rolled), gambles show a chance bar and a needle decides.
@@ -1124,7 +1125,7 @@ function deal(price,isCounter){const c=S.customer,f=price/c.max,fits=!c.m||c.m.r
   if(claimP(c.m)){(S.claims=S.claims||[]).push({name:c.name,f:c.fig||CFIG[c.name]||CTYPE[c.type],fem:c.fem,price,p:claimP(c.m)});gossip('junk',c.name,c.fem);}else if(c.m&&c.m.all)gossip('good',c.name,c.fem);crewSay();crewMood(f<=.7?'angry':f<=.95?'hyped':'smug');
   if(S.crew.cousine&&f<=.7&&!isCounter)say('cousine','Du VERSCHENKST das?! Ich hätte das Doppelte rausgeholt!','angry');else if(S.crew.cousine)S.moods.cousine='money';
   pow('.custfig','KA-CHING!',{size:42});pow('#hud span','+'+money(price),{color:'#2fbf71',fy:1.4,size:28,delay:250});play('cash');
-  if(d>0||Math.random()<.35)leaveBag(c);
+  if(d>0||Math.random()<.35)leaveBag(c,price);
   if(Math.random()<clamp(.05+S.respekt*.02,0,.3)){const p=mkPart(pick(SK),null,rollTier(.2),true);S.parts.push(p);c.bonus=p;}
   c.step='done';c.respD=d;renderAll();}
 
@@ -1202,7 +1203,7 @@ const TS={
  order:['.bk-order','Sein Auftrag steht hier. Passende Teile haben ein ♥, ✓ und ✗ zeigen, was dein Satz trifft.'],
  lagerc:['.lager-row','Im Lager steht bei jedem Satz, wie viel davon passt. Mit „Montieren“ zeigst du ihm den Satz.'],
  eil:['.eil:not(.keller)','Dir fehlt ein Teil, das er will? Die Eilbestellung bringt es sofort. Kostet doppelt, einmal pro Kunde.'],
- keller:['.eil.keller','Gar kein Teil in diesem Reiter? In Pops’ Keller liegt rostiges Zeug, gratis. Schrott, aber besser als nichts.'],
+ keller:['.eil.keller','Gar kein Teil in diesem Reiter? In Pops’ Keller liegt rostiges Zeug, gratis. Ein Teil am Tag, Schrott, aber besser als nichts.'],
  build:['[data-act=build]','Alle 5 Teile drin? „Bauen & montieren!“ und der Satz ist direkt am Auto.'],
  blane:['#blane','Der Hydraulik-Beat: Kreise laufen zur gelben Linie. Drückst du genau dann, ist es PERFEKT.'],
  bpad:['#bpad','Pfeil und Farbe sagen dir den Knopf: ▲ Vorne hoch, ▼ Hinten hoch, 💥 Hüpfen. Wildes Drücken kostet Punkte.'],
@@ -1583,8 +1584,10 @@ function renderBench(){
     return `<div class="pc ${on?'sel':''} ${wanted(p)?'w':''} ${BK.flash===p.id?'just':''}" data-act="pick" data-id="${p.id}">${wanted(p)?'<span class="wish">♥ Wunsch</span>':''}${rimSVG(prev({...selP,[T]:p}),58)}${p.v}<br><span class="tier" style="color:${TCOL[p.tier]}">${TIERS[p.tier]}</span>${p.hidden?'':hotTag(hot,p)}${up}${sell}</div>`;}).join('')||`<span class="muted">Keine ${SLOTS[T][0]}-Teile. Kauf welche beim Händler oder eine Schrottkiste.</span>`;
   /* rush order: only while a customer waits, only for a wished part you don't have, once per customer, at a markup */
   const eil=canMount&&W[T]&&!eilUsed(c,T)&&!S.parts.some(p=>p.slot===T&&!p.hidden&&p.v===W[T])?`<div class="eil"><button data-act="eil" data-id="${T}" ${S.cash<eilCost()?'disabled':''}>🚚 Eilbestellung: ${T==='cap'?'Spinner':W[T]} (${TIERS[1]}) · ${money(eilCost())}</button><span class="muted">Der Kurier bringt’s sofort. Kostet doppelt, einmal pro Kunde.${S.cash<eilCost()?' <b>Zu wenig Geld.</b>':''}</span></div>`:'';
-  /* Pops' Keller: a slot with no parts at all gets one free rusty part per customer, so an empty wallet never blocks a customer */
-  const keller=canMount&&!list.length&&!(c.keller&&c.keller[T])?`<div class="eil keller"><button class="ghost" data-act="keller" data-id="${T}">🧰 Pops' Keller: rostiges ${SLOTS[T][0]}-Teil gratis</button><span class="muted">Schrott, und welche Sorte, weiß nur Pops. Besser als nichts.</span></div>`:'';
+  /* Pops' Keller: one free rusty part per day for a slot with no parts at all, so an empty wallet never blocks a customer,
+     but the cellar is no free set factory. Same day key as ACT.keller. */
+  const kelUsed=S.kellerD===S.week*10+S.day;
+  const keller=canMount&&!list.length?(kelUsed?`<div class="eil keller"><span class="muted">🧰 Pops’ Keller ist für heute leer. Morgen liegt wieder was drin.</span></div>`:`<div class="eil keller"><button class="ghost" data-act="keller" data-id="${T}">🧰 Pops' Keller: rostiges ${SLOTS[T][0]}-Teil gratis</button><span class="muted">Schrott, und welche Sorte, weiß nur Pops. Einmal am Tag.</span></div>`):'';
   const fitNow=canMount&&full?matchInfo({parts:selP},c.wish):null;
   const order=canMount?`<div class="bk-order"><div class="bo-say"><b>📋 ${c.name}:</b> „${c.msg.replace(/<[^>]+>/g,'')}“<div class="muted" style="font-size:12px">${budgetTxt(c)}</div></div>${Object.entries(W).map(([k,v])=>{const sp=selP[k],ok=sp&&sp.v===v;return `<span class="chip ${sp?(ok?'ok':'no'):''}" data-act="tab" data-id="${k}">${sp?(ok?'✓':'✗'):'○'} ${k==='cap'?'Spinner!':SLOTS[k][0]+': '+v}</span>`;}).join('')}${fitNow?riskTxt(fitNow):''}</div>`:'';
   bn.innerHTML=`<div class="panel"><h3 style="margin-top:0">Lager ${qh('lager')} <span class="muted" style="font-size:13px">fertige Sätze</span>${S.boxes.length?` <span class="boxbadge">📦 ${S.boxes.length} ${S.boxes.length===1?'Kiste wartet':'Kisten warten'}</span>`:''}</h3><div class="lager-row">${sets}${boxes}</div></div>
