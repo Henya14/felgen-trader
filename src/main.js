@@ -178,17 +178,25 @@ function custReact(c){for(const [k,cl] of [['laugh','shake'],['sweat','sweat'],[
 const PIV={hop:'24.1% 75.6%',V:'24.1% 75.6%',H:'75.9% 75.6%'};
 /* the pivot sits on the axle of this car shape (Donk 96, Og 102, Tuner 104 …), not on one fixed height for all */
 const pivAt=(el,k)=>{const sv=el.closest&&el.closest('svg')||el.querySelector&&el.querySelector('svg'),wy=sv&&+sv.dataset.wy;return wy?`${k==='H'?258:82}px ${wy}px`:PIV[k];};
-const carArt=(type,lv,rim,id='',paint)=>carSVG(type,lv,rim,id,paint);
+const carArt=(type,lv,rim,id='',paint,ex)=>carSVG(type,lv,rim,id,paint,ex);
 /* ---------- sound: synthesized with Web Audio, no files. Starts on the first tap (browsers require a gesture). ---------- */
 const SND={on:store.get('felgen-sound')!=='off',ctx:null,nb:null,w:null};
 function ac(){if(!SND.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;SND.ctx=new C();SND.master=SND.ctx.createGain();SND.master.gain.value=.45;SND.master.connect(SND.ctx.destination);loadSamples();}
   if(SND.ctx.state==='suspended')SND.ctx.resume();return SND.ctx;}
-function tone(f,d,o={}){o.out=o.out||SND.master;const c=SND.ctx,t=c.currentTime+(o.at||0),os=c.createOscillator(),g=c.createGain();os.type=o.type||'square';os.frequency.setValueAtTime(f,t);
+/* Beat-game tuning: tempo, how long a pose holds, and a volume per channel. The defaults are the game's;
+   only ?lab reads saved tweaks, so trying things out there never changes a real game. OUTBUS routes every sound
+   made inside onBus() through that channel's gain. */
+const TUNE0={bpm:92,hold:.42,drums:1,bass:1,lead:1,pads:1};
+const TUNE=Object.assign({},TUNE0,(()=>{try{return LAB?JSON.parse(store.get('felgen-tune')||'{}'):{};}catch(e){return {};}})());
+let OUTBUS=null;
+const tbus=k=>{const c=SND.ctx;if(!c)return null;SND.tb=SND.tb||{};let g=SND.tb[k];if(!g){g=c.createGain();g.connect(SND.master);SND.tb[k]=g;}g.gain.value=TUNE[k];return g;};
+const onBus=(k,f)=>{OUTBUS=tbus(k);try{f();}finally{OUTBUS=null;}};
+function tone(f,d,o={}){o.out=o.out||OUTBUS||SND.master;const c=SND.ctx,t=c.currentTime+(o.at||0),os=c.createOscillator(),g=c.createGain();os.type=o.type||'square';os.frequency.setValueAtTime(f,t);
   if(o.slide)os.frequency.exponentialRampToValueAtTime(Math.max(20,f+o.slide),t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.vol??.2,t+.005);g.gain.exponentialRampToValueAtTime(.001,t+d);
   os.connect(g).connect(o.out);os.start(t);os.stop(t+d+.03);}
 function noise(d,o={}){const c=SND.ctx,t=c.currentTime+(o.at||0);if(!SND.nb){const b=c.createBuffer(1,c.sampleRate,c.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;SND.nb=b;}
   const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=SND.nb;f.type=o.type||'bandpass';f.frequency.setValueAtTime(o.freq||1200,t);if(o.sweep)f.frequency.exponentialRampToValueAtTime(o.sweep,t+d);
-  g.gain.setValueAtTime(o.vol??.3,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(o.out||SND.master);s.start(t);s.stop(t+d+.03);}
+  g.gain.setValueAtTime(o.vol??.3,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(o.out||OUTBUS||SND.master);s.start(t);s.stop(t+d+.03);}
 const SFX={
   cash(){tone(1318,.09,{vol:.12});tone(1760,.3,{vol:.12,at:.08});noise(.18,{freq:7000,vol:.12,type:'highpass',at:.02});},
   bling(){[1568,2093,2637,3136].forEach((f,i)=>tone(f,.22,{type:'triangle',vol:.13,at:i*.06}));},
@@ -229,7 +237,7 @@ const HORNSEL=(()=>{try{const a=JSON.parse(store.get('felgen-horns')||'null');if
 const SAMP={},SNAMES=[...HLIB.map(h=>h[0]).filter(n=>n!=='s_cucaracha'),'s_wrench1','s_wrench2','s_pump1','s_pump2','s_pump3','s_cruise','s_register','s_cheer','s_cucaracha','s_scratch','s_boing1','s_boing3','s_boing2','s_whoosh1','s_whoosh2','s_whoosh3','s_trombone'];
 function loadSamples(){if(SND.loading||!SND.ctx)return;SND.loading=true;
   SNAMES.forEach(n=>fetch('audio/'+n+'.mp4').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer();}).then(b=>SND.ctx.decodeAudioData(b)).then(buf=>{SAMP[n]=buf;}).catch(()=>{}));}
-function samp(n,o={}){const b=SAMP[n],c=SND.ctx;if(!b||!c)return false;const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=o.rate||1;g.gain.value=o.vol??1;s.connect(g).connect(SND.master);const t0=c.currentTime+(o.at||0);
+function samp(n,o={}){const b=SAMP[n],c=SND.ctx;if(!b||!c)return false;const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=o.rate||1;g.gain.value=o.vol??1;s.connect(g).connect(OUTBUS||SND.master);const t0=c.currentTime+(o.at||0);
   /* dur cuts a sample short with a quick fade, so fast pads don't pile up into mush */
   if(o.dur){g.gain.setValueAtTime(o.vol??1,t0+o.dur*.6);g.gain.linearRampToValueAtTime(0,t0+o.dur);s.start(t0,0,o.dur);}else s.start(t0);return true;}
 const BOING={mode:store.get('felgen-boing')||'datei'};
@@ -525,7 +533,7 @@ const PAINTS={neonpink:{n:'Neon-Pink',c:'#ff1fb4',neon:1,flames:1},neongreen:{n:
  elektro:{n:'Elektro-Blau',c:'#18a8ff',neon:1,flames:1},lila:{n:'Lila Flake',c:'#b493ff',flake:1,hi:'#ffffff'},purple:{n:'Purple Flake',c:'#6a1fb8',flake:1,hi:'#e9d4ff'},
  rose:{n:'Rosé Flake',c:'#ff86c8',flake:1,hi:'#ffffff'},teal:{n:'Teal Flake',c:'#12b3a8',flake:1,hi:'#e6fffd'},gold:{n:'Gold Flake',c:'#f2b10a',flake:1,hi:'#fffbe0'}};
 let PAINTN=0;
-function carSVG(type,lv,rim,id='',pj){
+function carSVG(type,lv,rim,id='',pj,ex){
   const blk=type==='sterling',T=TYPES[type]||TYPES.og,SH=blk?CARSH.og:CARSH[type]||CARSH.og; lv=clamp(lv,0,4);
   const PJ=!blk&&lv>=3&&PAINTS[pj]||null; /* the customer's paint job shows once the car is Bling or better */
   const paint=blk?'#1d1d24':lv===0?'#8a8378':lv<=2?T.col:PJ?PJ.c:lv===3?T.candy:'#f2b10a', chrome=lv>=2||blk, cr='#eef3f6';
@@ -547,7 +555,13 @@ function carSVG(type,lv,rim,id='',pj){
   body+=`<rect x="8" y="86" width="22" height="7" rx="3" fill="${bc}" stroke="#000" stroke-width="1.5"/><rect x="310" y="86" width="24" height="7" rx="3" fill="${bc}" stroke="#000" stroke-width="1.5"/>`;
   body+=`<path d="M32 69L104 65M246 65L308 68${SH.roofless?'':'M142 38L204 38'}" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity="${chrome?.8:.3}"/>`;
   if(lv===4&&!blk) body+=spark(60,52,8,0)+spark(200,22,9,.4)+spark(300,34,7,.8)+spark(120,28,6,.2);
-  const glow=lv>=3&&!blk?`<ellipse class="glow" cx="170" cy="119" rx="150" ry="9" fill="${PJ?PJ.c:lv>=4?'#ff3fa4':'#e040fb'}"/>`:'';
+  /* VIP cars: everything a lowrider can wear. Gold pinstripe, a gold chain on the mirror, a VIP plate, double underglow */
+  const vip=ex&&ex.vip&&!blk;
+  if(vip) body+=`<path d="M34 73Q170 66 306 73" fill="none" stroke="#000" stroke-width="4.6"/><path d="M34 73Q170 66 306 73" fill="none" stroke="#ffd23f" stroke-width="2.4"/><path d="M40 80Q170 74 300 80" fill="none" stroke="#ffd23f" stroke-width="1.2" stroke-dasharray="6 4"/>`
+    +`<path d="M236 52q-6 14 2 22q8 -8 2 -22" fill="none" stroke="#ffd23f" stroke-width="2.2"/><circle cx="240" cy="75" r="3.4" fill="#ffd23f" stroke="#000" stroke-width="1"/>`
+    +`<rect x="312" y="74" width="22" height="11" rx="2" fill="#fff" stroke="#000" stroke-width="1.6"/><text x="323" y="83" font-size="8" font-weight="bold" text-anchor="middle" font-family="Impact,sans-serif" fill="#d4148a">VIP</text>`;
+  const gc=PJ?PJ.c:lv>=4?'#ff3fa4':'#e040fb';
+  const glow=lv>=3&&!blk?`<ellipse class="glow" cx="170" cy="119" rx="150" ry="9" fill="${gc}"/>${vip?`<ellipse class="glow" cx="170" cy="121" rx="170" ry="13" fill="${gc==='#ff3fa4'?'#00e5ff':'#ff3fa4'}" opacity=".55" style="animation-delay:.6s"/>`:''}`:'';
   if(PJ&&PJ.flake) body+=spark(70,72,6,.1)+spark(150,70,5,.7)+spark(232,74,6,1.3)+spark(296,72,5,.4); /* flakes catch the light */
   return `<svg class="carsvg lv${blk?0:lv}" viewBox="0 0 340 135" data-wy="${SH.wy}" ${id?`id="${id}"`:''} style="width:100%;overflow:visible"><ellipse cx="170" cy="120" rx="158" ry="6" fill="#000" opacity=".18"/>${glow}${[82,258].map(x=>PISTON_CYL(x,SH.wy)).join('')}<g class="body">${[82,258].map(x=>PISTON_ROD(x,SH.wy)).join('')}${SH.lift?`<g transform="translate(0 ${SH.lift})">${body}</g>`:body}</g>${wheel(82,'wr')}${wheel(258,'wf')}</svg>`;
 }
@@ -757,7 +771,7 @@ function genCustomer(vip){
   b*=gosMult()*albumMult(); /* gossip today × collector's reputation (album rows in ⭐) */
   const old={};SK.forEach(k=>old[k]=mkPart(k,null,0,false));
   const name=ART==='gemini'?who.name:vip?pick(VIPS):pick(NAMES);
-  return {ref:T.budget*weekMult(),carLv:vip?3:pick([0,0,1,1,2,3]),paint:pick(Object.keys(PAINTS)),vip:!!vip,fem:!!who.fem,name,fig:who.f,type:tk,wish,budget:b,patience:3,step:'arrive',set:null,old,oldLv:Math.random()<.5?0:1,msg:who.hi||(vip?'Ich hab gehört, hier steht der Pimp-Cup. Ich kauf nur bei Champions. Geld spielt keine Rolle.':T.hi)};
+  return {ref:T.budget*weekMult(),carLv:vip?4:pick([0,0,1,1,2,3]),paint:pick(Object.keys(PAINTS)),vip:!!vip,fem:!!who.fem,name,fig:who.f,type:tk,wish,budget:b,patience:3,step:'arrive',set:null,old,oldLv:Math.random()<.5?0:1,msg:who.hi||(vip?'Ich hab gehört, hier steht der Pimp-Cup. Ich kauf nur bei Champions. Geld spielt keine Rolle.':T.hi)};
 }
 const wishSlots=w=>{const o={stern:w.stern};if(w.lippe)o.lippe=w.lippe;o.size=w.size;o.finish=w.finish;if(w.spinner)o.cap='Spinner';return o;};
 function matchInfo(set,w){const c=[{k:'Stern: '+w.stern,ok:set.parts.stern.v===w.stern},{k:'Größe: '+w.size,ok:set.parts.size.v===w.size},{k:'Finish: '+w.finish,ok:set.parts.finish.v===w.finish}];
@@ -1444,7 +1458,7 @@ function renderStage0(){
     st.innerHTML=`<h2>${DAYS[S.day]}, Woche ${S.week}: Morgens</h2><p class="muted">Erst einkaufen und schrauben, dann Laden auf. Heute kommen ${custPerDay()} Kunden.</p>${satWarn()}${rentWarn()}
     ${(()=>{const L=todaysOrders();return `<h3>🔮 Heute angesagt im Viertel ${qh('vibes')}</h3><p class="muted" style="margin:0 0 4px">Das Gerede auf der Straße. Wer genau was will, weiß keiner. Aber das hier ist gerade gefragt:</p><div class="orders vibes">${vibes(L)}</div>${S.gossip&&S.gossip.length?(()=>{const m=gosMult(),pc=Math.round((m-1)*100);return `<div class="gossip" id="gossip"><b>🗣️ Gerede im Viertel</b> ${qh('gossip')}${S.gossip.slice(0,4).map(x=>`<div>${GOS[x.k].t(x.who,x.fem)}</div>`).join('')}<div class="${pc<0?'neg':'pos'}">→ Kunden zahlen heute <b>${pc>0?'+':'−'}${Math.abs(pc)} %</b>.</div></div>`;})():''}${S.perkToday?`<p class="muted">✊ Heute eingelöst: ${S.perkToday.cust?'ein Kunde extra':''}${S.perkToday.cust&&S.perkToday.disc?' · ':''}${S.perkToday.disc?'Händler 30 % billiger':''}</p>`:''}`;})()}
     <h3>Händler ${qh('market')} <span class="muted" style="font-size:13px">kauft auch an: Teil in der Werkbank antippen → 💵 Verkaufen</span></h3><div class="cards" id="market">${(()=>{const hot=hotMap();return S.market.map((m,i)=>m.sold?`<div class="card sold"><div class="mk-pic">${partIcon(m.p,58)}</div><div class="muted">${SLOTS[m.p.slot][0]}</div><div>${partLabel(m.p)}</div><div class="bigprice" style="font-size:20px">Verkauft ✓</div><span class="muted" style="font-size:12px">liegt in der Werkbank</span></div>`:`<div class="card">${hotTag(hot,m.p)}<div class="mk-pic">${partIcon(m.p,58)}</div><div class="muted">${SLOTS[m.p.slot][0]}</div><div>${partLabel(m.p)}</div><div class="own-m">Du hast: <b>${ownCount(m.p.slot,m.p.v)}</b>${inAlbum(m.p)?'':' <b class="alb-new">📒 neu</b>'}</div><div class="bigprice" style="font-size:22px">${money(m.price)}</div>${m.hot?'<div class="mk-hot">🔥 gefragt: +25 %</div>':''}<button class="sm" data-act="buy" data-id="${i}" ${S.cash<m.price?'disabled':''}>Kaufen</button></div>`).join('')||'<span class="muted">Ausverkauft.</span>';})()}
-    ${(S.crates||[]).map(({k,sold},ci)=>{const K=PACKS[k];return `<div class="card hl${sold?' sold':''}"><div class="mk-pic">${crateSVG(k,58)}</div><div class="muted">Schrottplatz</div><div><b>${K.name}</b></div><div style="font-size:12px">${K.txt}</div><div class="bigprice" style="font-size:22px">${crateCost(K)} $</div>${sold?`<button class="sm" disabled>Weg ✓</button>`:S.pack?`<button class="sm" data-act="crate">Offene Kiste</button>`:`<button class="sm" data-act="crate" data-id="${ci}" ${S.cash<crateCost(K)?'disabled':''}>Kaufen</button>`}</div>`;}).join('')}${(S.crates||[]).every(x=>x.sold)?'<div class="muted" style="align-self:center">Schrottplatz leer. Morgen neue Kisten.</div>':''}</div>
+    ${(S.crates||[]).map(({k,sold},ci)=>{const K=PACKS[k];return `<div class="card hl${sold?' sold':''}"><div class="mk-pic">${crateSVG(k,58)}</div><div class="muted">Schrottplatz</div><div><b>${K.name}</b></div><div style="font-size:12px">${K.txt}</div>${S.crew.lotte?'<div class="mk-hot" style="background:#dff7e7;color:#1f7a45">📦 Lager-Lotte: +1 Teil drin</div>':''}<div class="bigprice" style="font-size:22px">${crateCost(K)} $</div>${sold?`<button class="sm" disabled>Weg ✓</button>`:S.pack?`<button class="sm" data-act="crate">Offene Kiste</button>`:`<button class="sm" data-act="crate" data-id="${ci}" ${S.cash<crateCost(K)?'disabled':''}>Kaufen</button>`}</div>`;}).join('')}${(S.crates||[]).every(x=>x.sold)?'<div class="muted" style="align-self:center">Schrottplatz leer. Morgen neue Kisten.</div>':''}</div>
     <div class="row" style="margin-top:16px"><button class="go" style="font-size:22px" data-act="open">LADEN AUF!</button></div>`;return;}
   if(S.phase==='evening'&&VIEW==='ebuild'){st.innerHTML=`<div class="cstrip"><div class="strip-txt"><h2 style="margin:0">Ein Satz für Samstag</h2><p class="muted" style="margin:2px 0 0">Wähl für jedes Teil eins aus und klick <b>„Satz bauen!“</b>.</p></div></div><div class="row"><button class="ghost" data-act="eback">← Zurück zum Feierabend</button></div>`;return;}
   if(S.phase==='evening'){
@@ -1468,7 +1482,7 @@ function renderStage0(){
   const lv=c.carLv!=null?c.carLv:c.set?Math.max(c.q,c.oldLv):c.oldLv, rim=c.set?c.set.parts:null; // the car stays his car; only the rims change
   const chips=c.m?c.m.c.map(x=>`<span class="chip ${x.ok?'ok':'no'}">${x.ok?'✓':'✗'} ${x.k}</span>`).join(' '):Object.entries(wishSlots(c.wish)).map(([k,v])=>{const h=ownCount(k,v);return `<span class="chip">${k==='cap'?'Spinner!':SLOTS[k][0]+': '+v} <b class="own ${h?'':'none'}">${h?`hast ${h}`:'fehlt'}</b></span>`;}).join(' ');
   let h=`<div class="row" style="justify-content:space-between"><h2>Kunde ${S.served}/${custPerDay()}: ${c.name}${c.vip?' <span class="chip" style="background:var(--yel);font-size:16px">VIP</span>':''}${c.back?' <span class="chip backchip">🔁 kommt wieder</span>':''} ${c.step==='arrive'?qh('cust'):''}</h2><span class="muted">${T.name} · ${T.car}</span></div>
-  <div class="scene${ART==='gemini'?' g':''}">${(()=>{const d=driveIn(c);c._drv=d?1:0;c._out=c.step==='left'?(LEFTC===c?2:(LEFTC=c,1)):0;return '';})()}${ART==='gemini'?`<img class="custfig ${c._drv?'walkin':c._out===1?'walkout':c._out===2?'gone':custReactOnce(c)}${mir(custSrc(c),c.step==='left'?'L':'R')}" src="${custSrc(c)}" alt="">`:''}<div class="carbox${c._drv?' drivein':c._out===1?' driveout':c._out===2?' gone':''}">${carArt(c.type,lv,rim,'ccar',c.paint)}</div><div style="flex:1;min-width:220px"><div class="bubble"><span class="bmsg">${c.msg}</span><div class="notype" style="margin-top:6px">${chips}</div></div></div></div><p class="est${c.set&&c.m?'':' wallet'}">${c.set&&c.m?setTxt(c):budgetTxt(c)}</p>`;
+  <div class="scene${ART==='gemini'?' g':''}">${(()=>{const d=driveIn(c);c._drv=d?1:0;c._out=c.step==='left'?(LEFTC===c?2:(LEFTC=c,1)):0;return '';})()}${ART==='gemini'?`<img class="custfig ${c._drv?'walkin':c._out===1?'walkout':c._out===2?'gone':custReactOnce(c)}${mir(custSrc(c),c.step==='left'?'L':'R')}" src="${custSrc(c)}" alt="">`:''}<div class="carbox${c._drv?' drivein':c._out===1?' driveout':c._out===2?' gone':''}">${carArt(c.type,lv,rim,'ccar',c.paint,{vip:c.vip})}</div><div style="flex:1;min-width:220px"><div class="bubble"><span class="bmsg">${c.msg}</span><div class="notype" style="margin-top:6px">${chips}</div></div></div></div><p class="est${c.set&&c.m?'':' wallet'}">${c.set&&c.m?setTxt(c):budgetTxt(c)}</p>`;
   if(c.step==='arrive'){const ok=S.sets.some(x=>matchInfo(x,c.wish).all);h+=`<p class="muted" style="margin:10px 0 0">${S.sets.length?`Im Lager: ${S.sets.length} ${S.sets.length===1?'Satz':'Sätze'}${ok?', einer passt genau!':'.'}`:(S.boxes.length?`Kein fertiger Satz, aber 📦 ${S.boxes.length} ${S.boxes.length===1?'Kiste wartet':'Kisten warten'} im Lager: aufmachen und bauen!`:'Kein fertiger Satz im Lager: du baust einen an der Werkbank.')}</p><div class="row"><button class="go big-next" data-act="fetch">🔧 Felge holen</button><button class="ghost" data-act="away">${c.back?'🙅 Nochmal wegschicken (für immer, −1 ✊)':'🙅 Wegschicken: kommt morgen wieder'}</button></div>`;st.innerHTML=h;return;}
   if(c.step==='spin'){
     if(c.spinRes){h+=`<h3>Hydraulik-Beat</h3><p class="big" style="font-size:19px">${c.spinRes}</p><div class="row"><button class="pk big-next" data-act="toHaggle">Weiter: Feilschen!</button></div>`;st.innerHTML=h;return;}
@@ -1515,7 +1529,7 @@ function renderStage0(){
 /* Spin step: the customer's car dances to a beat. Arrows run to the yellow line; each hit moves the car (front up,
    back down, hop). The hit rate sets the price factor exactly as the old spin test did (c.max from c.base). */
 function beatTest(c){
-  const my=token,N=c.vip?16:12,BPM=92,SPB=60/BPM,LEAD=4,q=c.q;
+  const my=token,N=c.vip?16:12,BPM=TUNE.bpm,SPB=60/BPM,LEAD=4,q=c.q;
   const GAP=[1,1,1,1,1,.5,1,.5,.5,1,1,.5,1,.5,.5,1]; /* eighth-note grid: every arrow lands on the backing beat */
   const notes=[];let b=LEAD;for(let i=0;i<N;i++){notes.push({beat:b,k:i===N-1||i%6===5?'J':Math.random()<.5?'V':'H',j:null});b+=GAP[i%GAP.length];}
   const endBeat=notes[N-1].beat+1.5,GOOD=.15+.01*Math.min(q,4)+(S.crew.boris?.05:0),PERF=S.crew.boris?.12:.09; /* Bass-Boris: wider windows */
@@ -1528,11 +1542,11 @@ function beatTest(c){
   /* hop: the pistons shove the body up first (rods slide out), then the whole car leaves the ground for a blink */
   const hop=()=>{if(!car)return;const bd=car.querySelector('.body');bd&&bd.animate([{translate:'0 0'},{translate:'0 -30px',offset:.35},{translate:'0 -30px',offset:.6},{translate:'0 0'}],{duration:260,easing:'ease-out'});
     car.animate([{transform:'translateY(0)'},{transform:'translateY(0)',offset:.3},{transform:'translateY(-12px)',offset:.55},{transform:'translateY(0)'}],{duration:260,easing:'ease-out'});};
-  const move=k=>{if(!car)return;if(k==='J')hop();else carMove(car,k,Math.round(SPB*1000*.42),.06);}; /* fast in, back before the next eighth note */
+  const move=k=>{if(!car)return;if(k==='J')hop();else carMove(car,k,Math.round(SPB*1000*TUNE.hold),.06);}; /* fast in, back before the next eighth note */
   /* hit feedback stays on the line and lasts a blink: a long effect would hide the next arrow */
   const flashLine=q=>{const b=lane.querySelector('.bline');b&&b.animate([{background:q==='p'?'#fff':'#ffd23f',boxShadow:`0 0 ${q==='p'?22:12}px ${q==='p'?8:4}px #ffd23f`,transform:'scaleX(2.4)'},{background:'#ffd23f',boxShadow:'none',transform:'none'}],{duration:170,easing:'ease-out'});
     judgeEl.animate([{transform:'scale(1.35)'},{transform:'none'}],{duration:150});};
-  const judge=k=>{if(!started||my!==token)return;move(k);play(k==='V'?'padV':k==='H'?'padH':'padJ');const now=(clock()-t0)/SPB;
+  const judge=k=>{if(!started||my!==token)return;move(k);onBus('pads',()=>play(k==='V'?'padV':k==='H'?'padH':'padJ'));const now=(clock()-t0)/SPB;
     let best=null,bd=9;for(const n of notes)if(!n.j&&n.k===k){const d=Math.abs(n.beat-now)*SPB;if(d<bd){bd=d;best=n;}}
     if(best&&bd<PERF){best.j='p';perf++;judgeEl.textContent='PERFEKT!';flashLine('p');play('tick');}
     else if(best&&bd<GOOD){best.j='g';good++;judgeEl.textContent='gut';flashLine('g');}
@@ -1554,8 +1568,8 @@ function beatTest(c){
     if(ctx&&SND.on){
       /* the beat game's own song: drums, a G-funk bass line in G minor and a whistle lead, all on the arrows' eighth-note grid */
       const BASS=[98,0,98,116.5,0,130.8,146.8,0, 87.3,0,87.3,98,0,116.5,130.8,0],LEAD=[587.3,0,0,0,698.5,0,587.3,0, 523.3,0,0,0,466.2,0,523.3,0];
-      for(let i=0;i<Math.ceil(endBeat)*2;i++){const at=.2+i*SPB/2;if(i%4===0||i%8===5)SFX.kick(at);if(i%4===2)SFX.clap(at);SFX.hat(at);
-        const bf=BASS[i%16];if(bf)SFX.bass(bf,at,SPB*.45);const lf=LEAD[i%16];if(i>=8&&lf&&i%2===0)SFX.whistle(lf,at,SPB*.9);}}});
+      for(let i=0;i<Math.ceil(endBeat)*2;i++){const at=.2+i*SPB/2;onBus('drums',()=>{if(i%4===0||i%8===5)SFX.kick(at);if(i%4===2)SFX.clap(at);SFX.hat(at);});
+        const bf=BASS[i%16];if(bf)onBus('bass',()=>SFX.bass(bf,at,SPB*.45));const lf=LEAD[i%16];if(i>=8&&lf&&i%2===0)onBus('lead',()=>SFX.whistle(lf,at,SPB*.9));}}});
   let lastB=-1;
   (function loop(){if(my!==token)return;
     if(started){const beat=(clock()-t0)/SPB,W=lane.clientWidth-60,SPAN=lane.clientWidth<520?2:4;let h=''; /* narrow lane: 2 beats on screen, so eighth notes stay apart */
@@ -1654,11 +1668,15 @@ function switchRound(st,B,best,q){
   st.innerHTML=`<h2>Runde 2: SWITCH-BATTLE</h2><p class="muted" id="swinfo">Sterlings Crew zeigt eine Kombo. Merk sie dir!</p>
   <div class="row" style="gap:6px;margin:8px 0">${B.combo.map((m,i)=>`<span class="chip" id="sw${i}" style="font-size:20px;padding:6px 12px;min-width:44px;justify-content:center">?</span>`).join('')}</div>
   <div class="street" style="max-width:440px;margin:0 auto;padding-top:70px">${streetDeco(B,'switch')}<div id="swcar" class="noanim carlayer">${carArt('sterling',3,null)}</div></div>
-  <div class="row" style="justify-content:center;margin-top:8px"><span class="beatwrap"><span id="beat"></span><span id="bring"></span></span><span id="swmsg" class="big" style="font-size:24px;min-width:200px"></span></div>
+  <div class="row" style="justify-content:center;margin-top:8px"><span class="beatwrap"><span id="beat"></span><span id="bring"></span></span><span id="swnext" hidden></span><span id="swmsg" class="big" style="font-size:24px;min-width:200px"></span></div>
   <div class="row" style="justify-content:center;margin-top:10px" id="swpad">${['L','V','H','R'].map(m=>`<button data-mv="${m}" style="font-size:20px;min-width:110px" disabled>${MV[m][1]} ${MV[m][0]}</button>`).join('')}</div>
   <div id="swctl" style="margin-top:12px"></div>`;
   const BEAT=.6,my=token,sc=$('#swcar'),pads=[...document.querySelectorAll('#swpad button')];
   let phase='show',idx=0,t0=0;
+  /* freestyle targets: one arrow per beat, shown next to the ring one beat early and lit on its button.
+     tgt[k] belongs to beat k; a press counts for the nearest beat, once per beat (hit) */
+  const ARR=['L','V','H','R'],tgt=[],hit=new Set();
+  const showT=k=>{const n=$('#swnext'),m=tgt[k];if(!n||!m)return;n.hidden=false;n.textContent=MV[m][1];n.classList.remove('pop');void n.offsetWidth;n.classList.add('pop');pads.forEach(b=>b.classList.toggle('go',b.dataset.mv===m));};
   const msg=s=>{$('#swmsg').textContent=s;};
   const flash=()=>{const b=$('#beat');if(!b)return;b.style.background='var(--pink)';setTimeout(()=>{b.style.background='#fff';},130);};
   /* the ring starts big one beat early and lands on the dot exactly on the beat: press when they meet */
@@ -1668,19 +1686,25 @@ function switchRound(st,B,best,q){
     sc.innerHTML=carArt('og',q,best.parts,'',S.paint||'lila');$('#swinfo').innerHTML='<b>Du bist dran!</b> Nachmachen mit den Pfeiltasten oder Knöpfen.';msg('');phase='input';pads.forEach(b=>b.disabled=false);
     if(BOT)B.combo.forEach((m,i)=>setTimeout(()=>{if(my===token&&phase==='input')press(Math.random()<BOT.skill?m:pick(['L','V','H','R'].filter(x=>x!==m)));},400+i*450));},(B.combo.length+2)*BEAT*1000);
   /* four beats of count-in (3, 2, 1, LOS!) so the freestyle never starts by surprise */
-  const countIn=()=>{const blind=B.cheat.k==='speaker'&&!B.countered;$('#swinfo').innerHTML='<b>Gleich: FREESTYLE!</b> 5 Sekunden lang: drück <b>irgendeinen Pfeil</b>, wenn der <b>Ring auf den Punkt trifft</b>. Jeder Treffer im Takt = +3 Punkte. Zu früh oder zu spät zählt nicht.';
-    ['3','2','1','LOS!'].forEach((n,i)=>setTimeout(()=>{if(my!==token)return;msg(n);if(!blind||i<3){flash();play('kick');if(i<3)ring();}},i*BEAT*1000));
+  const countIn=()=>{const blind=B.cheat.k==='speaker'&&!B.countered;$('#swinfo').innerHTML='<b>Gleich: FREESTYLE!</b> 5 Sekunden lang: neben dem Ring leuchtet ein <b>Pfeil</b>. Drück genau diesen, wenn der <b>Ring auf den Punkt trifft</b>. Richtiger Pfeil im Takt = +3 Punkte. Falscher Pfeil, zu früh oder zu spät zählt nicht.';
+    ['3','2','1','LOS!'].forEach((n,i)=>setTimeout(()=>{if(my!==token)return;msg(n);if(!blind||i<3){flash();play('kick');if(i<3)ring();}if(i===3){tgt[0]=pick(ARR);showT(0);if(!blind)ring();}},i*BEAT*1000));
     setTimeout(()=>{if(my===token)freestyle();},4*BEAT*1000);};
   const freestyle=()=>{phase='free';t0=performance.now();const blind=B.cheat.k==='speaker'&&!B.countered;
-    $('#swinfo').innerHTML=blind?'<b>FREESTYLE:</b> kein Beat! Sterling hat den Lautsprecher sabotiert. Nach Gefühl drücken. <span id="swt"></span>':'<b>FREESTYLE:</b> Pfeil drücken, wenn der Ring den Punkt trifft! <span id="swt"></span>';
-    let k=0;const tick=()=>{if(my!==token||phase!=='free')return;if(!blind){flash();ring();play('kick');play('hat',BEAT/2);}if(BOT&&Math.random()<BOT.skill)press(pick(['L','V','H','R']));{const sw=$('#swt');if(sw)sw.textContent=`noch ${Math.max(0,Math.ceil(5-k*BEAT))} s`;}k++;setTimeout(tick,Math.max(0,t0+k*BEAT*1000-performance.now()));};tick();
-    setTimeout(()=>{if(my!==token)return;phase='done';keyAct=null;pads.forEach(b=>b.disabled=true);msg('');
-      $('#swctl').innerHTML=`<p class="big" style="font-size:20px">Kombo ${B.correct}/${B.combo.length} · Freestyle ${B.free}× im Takt</p>${B.free?'':'<p class="muted">Kein Treffer im Freestyle: drück genau dann, wenn der Punkt pink blinkt, nicht dazwischen.</p>'}<button class="pk" data-act="bVerdict">Weiter: Urteil der Straße!</button>`;},5000);};
+    $('#swinfo').innerHTML=blind?'<b>FREESTYLE:</b> kein Beat! Sterling hat den Lautsprecher sabotiert. Nach Gefühl drücken. <span id="swt"></span>':'<b>FREESTYLE:</b> den <b>leuchtenden Pfeil</b> drücken, wenn der Ring den Punkt trifft! <span id="swt"></span>';
+    let k=0;const tick=()=>{if(my!==token||phase!=='free')return;if(!blind){flash();ring();play('kick');play('hat',BEAT/2);}if(BOT&&Math.random()<BOT.skill)press(tgt[k]||pick(ARR));
+      /* the next arrow appears just after this beat's window closes, so a slightly late press still sees its own arrow */
+      const nk=k+1;tgt[nk]=pick(ARR);setTimeout(()=>{if(my===token&&phase==='free')showT(nk);},140);{const sw=$('#swt');if(sw)sw.textContent=`noch ${Math.max(0,Math.ceil(5-k*BEAT))} s`;}k++;setTimeout(tick,Math.max(0,t0+k*BEAT*1000-performance.now()));};tick();
+    setTimeout(()=>{if(my!==token)return;phase='done';keyAct=null;pads.forEach(b=>{b.disabled=true;b.classList.remove('go');});msg('');{const n=$('#swnext');if(n)n.hidden=true;}
+      $('#swctl').innerHTML=`<p class="big" style="font-size:20px">Kombo ${B.correct}/${B.combo.length} · Freestyle ${B.free}× im Takt</p>${B.free?'':'<p class="muted">Kein Treffer im Freestyle: drück den leuchtenden Pfeil genau dann, wenn der Ring auf den Punkt trifft.</p>'}<button class="pk" data-act="bVerdict">Weiter: Urteil der Straße!</button>`;},5000);};
   const press=m=>{
     if(phase==='input'){const ok=B.combo[idx]===m,c=$('#sw'+idx);c.textContent=MV[B.combo[idx]][1];c.classList.add(ok?'ok':'no');
       if(ok){B.correct++;carMove(sc,m);play('pssh');msg('SAUBER!');}else{play('bad');msg('FALSCH!');}
       if(++idx>=B.combo.length){phase='wait';setTimeout(()=>{if(my===token)countIn();},700);}}
-    else if(phase==='free'){const p=((performance.now()-t0)/1000)%BEAT,d=Math.min(p,BEAT-p);if(d<.13){B.free++;carMove(sc,m);play('pssh');pow('#swcar','HOP!',{size:26,fy:.1});msg('ON BEAT! ×'+B.free);}else msg(p<BEAT/2?'zu spät':'zu früh');}};
+    else if(phase==='free'){const e=(performance.now()-t0)/1000,p=e%BEAT,d=Math.min(p,BEAT-p),bi=Math.floor(e/BEAT)+(p<BEAT/2?0:1);
+      if(d>=.13){msg(p<BEAT/2?'zu spät':'zu früh');return;}
+      if(hit.has(bi))return; /* one score per beat: mashing two arrows on one beat counts once */
+      if(tgt[bi]&&tgt[bi]!==m){hit.add(bi);play('bad');msg('falscher Pfeil');return;}
+      hit.add(bi);B.free++;carMove(sc,m);play('pssh');pow('#swcar','HOP!',{size:26,fy:.1});msg('ON BEAT! ×'+B.free);}};
   pads.forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(!b.disabled)press(b.dataset.mv);}));
   keyAct=e=>{const m=Object.keys(MV).find(k=>MV[k][2]===e.code);if(!m)return false;if(!e.repeat)press(m);return true;};
 }
@@ -1784,7 +1808,7 @@ const LABS=[['kunde','🛞 Ganzer Kunde','Ankunft, Felge montieren, Beat, Sprüc
   ['kiste','📦 Kiste öffnen','Eine Jumbo-Kiste: 6 Teile, du nimmst 2'],['bank','🔧 Werkbank','Viele Teile: Satz bauen, polieren, zerlegen'],
   ['abend','🌙 Abend','Crew buchen, Batterien, Schrottplatz'],['bounce','🏆 Bounce-Off komplett','Hop, Switch-Battle, Urteil'],
   ['hop','⬆️ Nur Hop','Runde 1 gegen Sterling'],['switch','🔀 Nur Switch-Battle','Kombo nachmachen + Freestyle']];
-const LABO={k:null,week:1,q:2,batt:0,tab:'mech'};
+const LABO={k:null,week:1,q:2,batt:0,vip:0,tab:'mech'};
 /* story tab: every scene and ending, played with the real scene code (SEEN is cleared so it plays in full, typing and all) */
 const LSTORY=[['intro','📜 Akt 1: Die Mahnung','Der Anfang: Pops, die Mahnung, die Currywurst'],['cup','🏆 Akt 2: Der Pimp-Cup','Freitag vor dem ersten Bounce-Off'],
   ['home','🎉 Zwischenspiel: Der Cup kommt heim','Nach dem ersten Sieg'],['hai','🦈 Akt 3: Sterling Lux','Woche 2: das Angebot und das Haus als Ziel'],
@@ -1802,7 +1826,7 @@ function labBase(){const tips=S&&S.tips||{};uid=1;token++;keyAct=null;$('#modal'
   S.sets.push(labSet(null,LABO.q));genMarket();VIEW='scene';}
 function labRun(k){LABO.k=k;labBase();const q=LABO.q;
   if(k.startsWith('s:')){S.acts={};S.haiMet=false;render();labStory(k.slice(2));labBar();return;}
-  if(['kunde','beat','talk','preis'].includes(k)){S.phase='customer';const c=S.customer=genCustomer(false);const set=labSet(c.wish,q);S.sets.unshift(set);render();
+  if(['kunde','beat','talk','preis'].includes(k)){S.phase='customer';const c=S.customer=genCustomer(!!LABO.vip);const set=labSet(c.wish,q);S.sets.unshift(set);render();
     if(k!=='kunde')ACT.mount(set.id);
     if(k==='talk'||k==='preis'){c.max=r10(c.base);c.spinRes='🧪 Lab: Beat übersprungen.';c.step='spin';ACT.toHaggle();}
     if(k==='preis')talkDone(c);}
@@ -1812,7 +1836,15 @@ function labRun(k){LABO.k=k;labBase();const q=LABO.q;
   else{S.phase='bounce';S.day=5;S.rentW=S.week;S.bounce=newBounce();render();
     if(k==='hop')ACT.bStart();if(k==='switch'){S.bounce.state='switch';render();}}
   labBar();saveGame();}
-function labBar(){let b=$('#labbar');if(!b){b=document.createElement('div');b.id='labbar';document.body.appendChild(b);
+function labTune(){let t=$('#labtune');const show=LABO.k==='beat'||LABO.k==='kunde';if(!show){t&&t.remove();return;}
+  if(!t){t=document.createElement('div');t.id='labtune';document.body.appendChild(t);
+    t.addEventListener('input',e=>{const k=e.target.dataset.tk;if(!k)return;TUNE[k]=+e.target.value;store.set('felgen-tune',JSON.stringify(TUNE));t.querySelector(`[data-tv="${k}"]`).textContent=fmt(k);});
+    t.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t==='reset'){Object.assign(TUNE,TUNE0);store.set('felgen-tune','{}');labTune();}
+      else if(b.dataset.t==='copy'){const j=JSON.stringify(TUNE);navigator.clipboard&&navigator.clipboard.writeText(j);b.textContent='Kopiert ✓';}});}
+  const R_=[['bpm','Tempo (BPM)',70,120,1],['hold','Pose hält (Anteil vom Schlag)',.2,.9,.01],['drums','Schlagzeug',0,2,.05],['bass','Bass',0,2,.05],['lead','Melodie (Pfeifen)',0,2,.05],['pads','Deine Tasten-Sounds',0,2,.05]];
+  var fmt=k=>k==='bpm'?TUNE.bpm:k==='hold'?Math.round(TUNE.hold*60000/TUNE.bpm)+' ms':Math.round(TUNE[k]*100)+' %';
+  t.innerHTML=`<b>🎛️ Beat-Regler</b><span class="muted"> · gilt ab „↻ Nochmal“</span>${R_.map(([k,l,a,b,st])=>`<label>${l} <span data-tv="${k}">${fmt(k)}</span><input type="range" min="${a}" max="${b}" step="${st}" value="${TUNE[k]}" data-tk="${k}"></label>`).join('')}<div class="row" style="gap:6px"><button class="sm" data-t="copy">Werte kopieren</button><button class="sm ghost" data-t="reset">Standard</button></div>`;}
+function labBar(){labTune();let b=$('#labbar');if(!b){b=document.createElement('div');b.id='labbar';document.body.appendChild(b);
     b.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.l==='again')labRun(LABO.k);else labMenu();});}
   const it=LABS.find(x=>x[0]===LABO.k)||LSTORY.map(([a,b])=>['s:'+a,b]).find(x=>x[0]===LABO.k);b.innerHTML=`🧪 <b>Lab</b>${it?` · ${it[1]}`:''} <button data-l="again" ${it?'':'disabled'}>↻ Nochmal</button><button data-l="menu">☰ Menü</button>`;}
 function labMenu(){let m=$('#labmenu');if(!m){m=document.createElement('div');m.id='labmenu';document.body.appendChild(m);
@@ -1824,6 +1856,7 @@ function labMenu(){let m=$('#labmenu');if(!m){m=document.createElement('div');m.
     <div class="lab-opt"><span>Woche</span>${opt('week',[1,2,3,4,5].map(v=>[v,v]))}</div>
     <div class="lab-opt"><span>Dein Satz</span>${opt('q',TIERS.map((t,i)=>[i,t]))}</div>
     <div class="lab-opt"><span>Batterien</span>${opt('batt',BATT.map((x,i)=>[i,x.n]))}</div>
+    <div class="lab-opt"><span>Kunde</span>${opt('vip',[[0,'normal'],[1,'VIP']])}</div>
     <div class="lab-grid">${LABS.map(([k,t,d])=>`<button class="lab-card" data-lk="${k}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>`}
     <p class="muted"><a href="./">← Zurück zum richtigen Spiel</a></p></div>`;}
 const labStart=()=>{labBase();render();labBar();labMenu();};
