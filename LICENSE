@@ -20,9 +20,3 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
----
-
-This license covers the code only (src/, tools/, index.html, the build setup).
-The media in public/ (art, audio, fonts) are NOT under the MIT License: each file
-keeps the license named for it in public/*/README.md and CREDITS.md
-(CC0, CC-BY, Apache 2.0, Pixabay Content License, or the project's own Gemini art).
