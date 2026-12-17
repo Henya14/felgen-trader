@@ -27,7 +27,7 @@ button.go{background:var(--grn);color:#fff}button.bad{background:var(--red);colo
 /* One steady screen on laptop: the stage has one fixed height for every step (shop, customer, spin, haggle, done) and scrolls inside,
    so the Lager and Baukasten below never move; the main button of a step stays visible at the bottom. */
 @media(min-width:951px){#stage{height:min(640px,calc(100vh - var(--hudh,50px) - 28px));min-height:470px;overflow-y:auto;overscroll-behavior:contain}
-  #stage>button:last-child,#stage>.row:last-child{position:sticky;background:var(--paper);bottom:-14px;margin-bottom:-14px;box-shadow:0 -10px 14px 4px var(--paper)}}
+  #stage>.row:last-child{background:var(--paper)}#stage>button:last-child,#stage>.row:last-child{position:sticky;bottom:-14px;margin-bottom:-14px;box-shadow:0 -10px 14px 4px var(--paper)}}
 /* Phone: Pops shrinks to a strip, the empty shop window and empty crew places step aside, so the game starts higher up. */
 @media(max-width:600px){#left .char .fig{height:66px}#left .char .rl,#right .char .rl{display:none}.char.shop:has(.cupw.muted){display:none}#right .char.empty{display:none}#right:not(:has(.char:not(.empty))){display:none}.char .fig{height:66px}}
 @media(max-width:950px){#game{grid-template-columns:minmax(0,1fr);padding:8px;gap:10px}.side{flex-direction:row!important;flex-wrap:wrap;gap:8px}.side>*{flex:1 1 150px}
@@ -155,6 +155,9 @@ button.go{background:var(--grn);color:#fff}button.bad{background:var(--red);colo
 .mk-pic{display:flex;justify-content:center;margin:-2px 0 2px}.mk-pic svg{filter:drop-shadow(2px 2px 0 rgba(0,0,0,.25))}
 .carbox.drivein{animation:drivein 1.3s cubic-bezier(.15,.75,.3,1) both}@keyframes drivein{0%{transform:translateX(-110vw)}75%{transform:translateX(10px) rotate(-1.5deg)}100%{transform:none}}
 .carbox.drivein .rot{animation:wroll .3s linear 4}@keyframes wroll{to{rotate:360deg}}
+.custfig.walkout{animation:walkout .8s ease-in forwards}@keyframes walkout{to{opacity:0;transform:translateX(-80px)}}
+.carbox.driveout{animation:driveout 1.2s .5s cubic-bezier(.5,0,.9,.4) forwards}@keyframes driveout{to{transform:translateX(110vw)}}.carbox.driveout .rot{animation:wroll .3s .5s linear 4}
+.custfig.gone,.carbox.gone{visibility:hidden}
 .custfig.walkin{animation:walkin .8s .9s ease-out both}@keyframes walkin{from{opacity:0;transform:translateX(-70px)}}
 @media (prefers-reduced-motion:reduce){.carbox.drivein,.carbox.drivein .rot,.custfig.walkin{animation:none}}
 .bag{display:flex;gap:12px;align-items:center;background:#fff6d6;border:3px solid var(--ink);border-radius:14px;padding:10px 12px;margin:8px 0 12px;box-shadow:3px 3px 0 var(--ink);animation:bagin .5s cubic-bezier(.2,1.4,.4,1)}
@@ -197,6 +200,7 @@ button.go{background:var(--grn);color:#fff}button.bad{background:var(--red);colo
 .hearts{font-size:20px}
 input[type=range]{width:100%;accent-color:var(--pink)}
 .bigprice{font-family:'Luckiest Guy',Impact;font-size:34px}
+#modal.story{background:rgba(14,6,24,.93)}#mbox.rollbox{background:#111;color:#fff;border-color:#000}#mbox.rollbox h2{color:var(--yel)}#mbox.rollbox>.row:last-child{background:#111;border-top-color:#333}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:40;padding:16px}
 #modal[hidden]{display:none}
 #modal .panel{max-width:620px;max-height:90vh;overflow:auto;overflow-x:hidden;margin:0;padding-bottom:0}
