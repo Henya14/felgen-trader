@@ -79,6 +79,15 @@ input[type=range]{width:100%;accent-color:var(--pink)}
     <div class="res" id="haggle-res"></div>
     <div class="row" style="margin-top:10px"><button class="ghost" data-again="haggle">↻ Nochmal</button><button class="favbtn" data-fav="haggle">♥ Die gefällt mir</button></div>
   </section>
+  <section class="panel" id="sat">
+    <h2>3 · Samstag: Bounce-Off</h2>
+    <p class="muted">Damit der Samstag sich anders anfühlt als die Woche. Runde 1 (Hop) bleibt. Für Runde 2: das jetzige Switch-Battle oder das neue Dreirad-Duell?</p>
+    <div class="tabs" data-group="sat"></div>
+    <div class="how" id="sat-how"></div>
+    <div class="game" id="sat-game"></div>
+    <div class="res" id="sat-res"></div>
+    <div class="row" style="margin-top:10px"><button class="ghost" data-again="sat">↻ Nochmal</button><button class="favbtn" data-fav="sat">♥ Die gefällt mir</button></div>
+  </section>
   <div id="choice"></div>
 </main>
 <script>
@@ -92,7 +101,7 @@ function flash(box,txt,col){const f=document.createElement('div');f.className='f
 
 /* Every game gets a fresh token; loops and timers of an old round check it and stop, so "Nochmal" and tab
    switches never leave a second loop running. */
-let TOK={spin:0,haggle:0};
+let TOK={spin:0,haggle:0,sat:0};
 const alive=(g,t)=>TOK[g]===t;
 
 function rimSVG(deg,px,extra=''){
@@ -382,11 +391,112 @@ C:{name:'C · Preisleiter',how:'Der Preis <b>steigt von selbst</b>, immer schnel
    requestAnimationFrame(loop);};
   requestAnimationFrame(loop);}}};
 
+
+/* ================= SAMSTAG ================= */
+/* Rear view with both sides: l/r = lift of the left/right side in px, y = whole-body lift (front/back moves). */
+function lrRear2(l,r,y=0,col='#7b2cbf',w=220,label='LOW 1'){const ang=Math.atan2(r-l,160)*180/Math.PI,up=(l+r)/2+y;
+  return `<svg viewBox="0 0 240 140" width="${w}" height="${w*140/240}" style="overflow:visible"><ellipse cx="120" cy="134" rx="104" ry="4" fill="#000" opacity=".2"/>
+  <g transform="translate(0 ${-up}) rotate(${-ang} 120 100)"><rect x="22" y="60" width="196" height="50" rx="12" fill="${col}" stroke="#111" stroke-width="4"/>
+  <path d="M52 60 L72 26 L168 26 L188 60Z" fill="#9bd4ff" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="30" y="70" width="30" height="12" rx="3" fill="#ff4d4d" stroke="#111" stroke-width="2"/><rect x="180" y="70" width="30" height="12" rx="3" fill="#ff4d4d" stroke="#111" stroke-width="2"/>
+  <rect x="90" y="86" width="60" height="16" rx="3" fill="#fff" stroke="#111" stroke-width="2"/><text x="120" y="99" text-anchor="middle" font-size="11" font-family="Impact">${label}</text></g>
+  <rect x="26" y="${104-Math.max(0,l*.4)}" width="30" height="30" rx="6" fill="#111"/><rect x="184" y="${104-Math.max(0,r*.4)}" width="30" height="30" rx="6" fill="#111"/></svg>`;}
+const SMV={L:['Links','◀','ArrowLeft'],V:['Vorne','▲','ArrowUp'],H:['Hinten','▼','ArrowDown'],R:['Rechts','▶','ArrowRight']};
+const SAT={
+A:{name:'Runde 1 · Hop (wie jetzt)',how:'So ist Runde 1 heute im Spiel: <b>Pumpen</b> (Leertaste oder Knopf), wenn die Front <b>unten</b> ist, wie bei einer Schaukel. Zu früh bricht den Schwung, Hämmern bringt den Schlauch zum Platzen. Schlag Sterlings Höhe in 12 Sekunden.',
+ ingame:'Bleibt in jedem Fall Runde 1. Hier nur zum Vergleichen.',
+ start(box,res,t){
+  const rival=Math.round(rnd(38,55)),W=2*Math.PI*1.05,K=W*W,Cd=.35,m=1.05;let y=0,v=0,heat=0,tl=12,running=false,over=false,best=0,burst=false,last=performance.now();
+  box.innerHTML=`<div class="hud"><span>Zeit: <b id="ah-t">12.0</b> s</span><span>Höhe <b id="ah-h">0</b> · Rekord <b id="ah-b">0</b> · Sterling <b style="color:#ff4d4d">${rival}</b> Zoll</span></div>
+   <div style="display:grid;grid-template-columns:1fr auto;gap:16px;padding:14px;align-items:end;height:300px;background:linear-gradient(#fdf1d2 0 80%,#4a4a4a 80%)">
+    <div style="display:grid;justify-items:center;gap:8px"><div id="ah-car" style="margin-bottom:-6px"></div><button class="pk big" id="ah-btn">PUMPEN!</button></div>
+    <div style="display:grid;gap:6px;justify-items:center"><div style="position:relative;width:40px;height:200px;border:3px solid #111;border-radius:8px;background:#fff;overflow:hidden"><div id="ah-bar" style="position:absolute;bottom:0;left:0;right:0;background:var(--pink)"></div><div style="position:absolute;left:0;right:0;height:4px;background:#ff4d4d;bottom:${rival/90*100}%"></div><div id="ah-best" style="position:absolute;left:0;right:0;height:4px;background:#d99a00"></div></div>
+    <div style="font-size:12px">Hitze</div><div class="meter" style="width:90px;height:14px"><b id="ah-heat" style="width:0;background:#ffb300"></b></div></div></div>`;
+  const carEl=$('#ah-car');
+  const end=()=>{over=true;const win=best>=rival;play(win?'s_cheer':'s_trombone',.5);
+   showRes(res,`<h3>${burst?'PSSSHT! Schlauch geplatzt.':win?`${best} Zoll! Höher als Sterling!`:`${best} Zoll. Sterling hüpft höher.`}</h3><p class="muted">Sterling: ${rival} Zoll.${burst?' Nach dem Platzen zählt nur die Hälfte.':''}</p>`);};
+  const pump=()=>{if(over||!alive('sat',t))return;running=true;heat+=15;
+   if(heat>=100){burst=true;best=Math.round(best/2);v=0;y=-4;flash(box,'KABOOM','#ff4d4d');end();return;}
+   play('s_pump1',.35);const A=Math.sqrt(y*y+(v/W)**2);
+   if(y<-.5*A||A<3){const nA=Math.min(95,(A*1.18+4)*m),yy=Math.max(-nA,Math.min(y,nA));v=Math.sqrt(Math.max(0,nA*nA-yy*yy))*W;if(A>40)flash(box,'BOUNCE!','#ffd23f');}
+   else{v*=.6;y*=.85;flash(box,'zu früh!','#ff4d4d');}};
+  $('#ah-btn').onpointerdown=e=>{e.preventDefault();pump();};
+  KEYS.sat=e=>{if(e.code==='Space'){e.preventDefault();if(!e.repeat)pump();}};
+  const loop=now=>{if(!alive('sat',t))return;const dt=Math.min(.04,(now-last)/1000);last=now;
+   if(running&&!over){tl-=dt;if(tl<=0){tl=0;end();}}
+   v+=(-K*y-Cd*v)*dt;y+=v*dt;heat=Math.max(0,heat-14*dt);
+   if(running&&!over)best=Math.max(best,Math.round(Math.max(0,y)));
+   const hh=Math.max(0,Math.round(y));carEl.innerHTML=lrSide(y>0?y*1.4:y*.6,0,300);
+   $('#ah-t').textContent=tl.toFixed(1);$('#ah-h').textContent=hh;$('#ah-b').textContent=best;
+   $('#ah-bar').style.height=Math.min(100,hh/90*100)+'%';$('#ah-best').style.bottom=Math.min(100,best/90*100)+'%';
+   const hf=$('#ah-heat');hf.style.width=Math.min(100,heat)+'%';hf.style.background=heat>70?'#ff4d4d':'#ffb300';
+   requestAnimationFrame(loop);};
+  requestAnimationFrame(loop);}},
+B:{name:'Runde 2 · Switch-Battle (wie jetzt)',how:'So ist Runde 2 heute: Sterlings Auto zeigt eine <b>Kombo im Takt</b> (◀ Links, ▲ Vorne, ▼ Hinten, ▶ Rechts). Merk sie dir und mach sie nach (Pfeiltasten oder Knöpfe). Danach <b>5 Sekunden Freestyle</b>: drück, wenn der Punkt blinkt.',
+ ingame:'Ähnelt dem Hydraulik-Beat (D) unter der Woche: beides Moves im Takt.',
+ start(box,res,t){
+  const BEAT=.6,combo=Array.from({length:5},()=>'LVHR'[Math.floor(Math.random()*4)]);let phase='show',idx=0,correct=0,free=0,t0=0,l=0,r=0,y=0;
+  box.innerHTML=`<div class="hud"><span id="bs-info">Sterlings Crew zeigt eine Kombo. Merk sie dir!</span><span id="bs-msg"></span></div>
+   <div style="padding:12px;display:grid;justify-items:center;gap:10px;background:linear-gradient(#fdf1d2 0 62%,#4a4a4a 62%)">
+    <div class="row">${combo.map((m,i)=>`<span id="bs${i}" style="display:inline-grid;place-items:center;width:44px;height:40px;border:3px solid #111;border-radius:10px;background:#fff;font-size:20px">?</span>`).join('')}<span id="bs-beat" style="width:26px;height:26px;border-radius:50%;border:3px solid #111;background:#fff;display:inline-block;margin-left:10px"></span></div>
+    <div id="bs-car"></div>
+    <div class="row">${'LVHR'.split('').map(m=>`<button class="pk" data-mv="${m}" disabled>${SMV[m][1]} ${SMV[m][0]}</button>`).join('')}</div></div>`;
+  const carEl=$('#bs-car'),pads=[...box.querySelectorAll('[data-mv]')];let col='#1d1d24',lab='LUX';
+  const draw=()=>{carEl.innerHTML=lrRear2(l,r,y,col,230,lab);};draw();
+  const move=m=>{if(m==='L')l=34;else if(m==='R')r=34;else if(m==='V')y=-10;else y=24;draw();setTimeout(()=>{if(!alive('sat',t))return;l=0;r=0;y=0;draw();},280);};
+  const beat=()=>{const b=$('#bs-beat');if(!b)return;b.style.background='var(--pink)';drum('kick',ac().currentTime);setTimeout(()=>b&&(b.style.background='#fff'),130);};
+  const msg=s=>$('#bs-msg').textContent=s;
+  combo.forEach((m,i)=>setTimeout(()=>{if(!alive('sat',t))return;const c=$('#bs'+i);c.textContent=SMV[m][1];c.style.background='#c8f7d9';move(m);beat();play('s_pump2',.25);},(i+1)*BEAT*1000));
+  setTimeout(()=>{if(!alive('sat',t))return;combo.forEach((m,i)=>{const c=$('#bs'+i);c.textContent='?';c.style.background='#fff';});col='#7b2cbf';lab='LOW 1';draw();
+   $('#bs-info').innerHTML='<b>Du bist dran!</b> Nachmachen.';phase='input';pads.forEach(b=>b.disabled=false);},(combo.length+2)*BEAT*1000);
+  const freestyle=()=>{phase='free';t0=performance.now();$('#bs-info').innerHTML='<b>FREESTYLE (5 s):</b> drück, wenn der Punkt blinkt!';
+   let k=0;const tick=()=>{if(!alive('sat',t)||phase!=='free')return;beat();drum('hat',ac().currentTime+BEAT/2);k++;setTimeout(tick,Math.max(0,t0+k*BEAT*1000-performance.now()));};tick();
+   setTimeout(()=>{if(!alive('sat',t))return;phase='done';pads.forEach(b=>b.disabled=true);const sc=correct*8+free*3,riv=Math.round(combo.length*8*.85);
+    play(sc>=riv?'s_cheer':'s_trombone',.5);showRes(res,`<h3>Kombo ${correct}/${combo.length} · Freestyle ${free}× im Takt</h3><p>Punkte: <b>${sc}</b> gegen Sterlings ${riv}. ${sc>=riv?'Runde an dich!':'Runde an Sterling.'}</p>`);},5000);};
+  const press=m=>{if(!alive('sat',t))return;
+   if(phase==='input'){const ok=combo[idx]===m,c=$('#bs'+idx);c.textContent=SMV[combo[idx]][1];c.style.background=ok?'#c8f7d9':'#ffd0d0';move(m);
+    if(ok){correct++;play('s_pump2',.25);msg('SAUBER!');}else{play('s_scratch',.3);msg('FALSCH!');}
+    if(++idx>=combo.length){phase='wait';setTimeout(()=>alive('sat',t)&&freestyle(),700);}}
+   else if(phase==='free'){const p=((performance.now()-t0)/1000)%BEAT,d=Math.min(p,BEAT-p);move(m);if(d<.13){free++;msg('ON BEAT! ×'+free);}else msg('daneben');}};
+  pads.forEach(b=>b.onpointerdown=e=>{e.preventDefault();if(!b.disabled)press(b.dataset.mv);});
+  KEYS.sat=e=>{const m=Object.keys(SMV).find(k=>SMV[k][2]===e.code);if(m){e.preventDefault();if(!e.repeat)press(m);}};}},
+C:{name:'Runde 2 · Dreirad-Duell (neu)',how:'Du und Sterling fahren <b>gleichzeitig auf drei Rädern</b>. Halt den Knopf (oder Leertaste), um deine Seite zu heben. Wer länger im <b>grünen Bereich</b> bleibt, gewinnt. Wer kippt, verliert sofort. Die Straße hat Schlaglöcher, für beide.',
+ ingame:'Würde das Switch-Battle ersetzen. Mehr Batterien = stärkere, aber zappeligere Hydraulik. Sterlings Tricks (Öl, Lautsprecher) wirken hier als Schubser.',
+ start(box,res,t){
+  const P=()=>({a:0,v:0,z:0,tip:false});const me=P(),st=P();let hold=false,last=performance.now(),t0=last,over=false,nextBump=t0+1600,pumpT=0;
+  const skill=rnd(.75,.95);
+  box.innerHTML=`<div class="hud"><span>Du: <b id="cd-me">0.0</b> s im grünen Bereich</span><span>Zeit: <b id="cd-t">15.0</b> s</span><span>Sterling: <b id="cd-st">0.0</b> s</span></div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;height:300px;background:linear-gradient(#fdf1d2 0 80%,#4a4a4a 80%)">
+    <div style="display:grid;justify-items:center;align-content:end;gap:4px"><div style="font-weight:bold">DU</div><div id="cd-mbar" class="meter" style="width:200px;height:14px"><i style="left:${14/38*100}%;width:${10/38*100}%;background:#2fbf71"></i><b id="cd-mm" style="width:0;background:var(--pink);opacity:.8"></b></div><div id="cd-mc"></div></div>
+    <div style="display:grid;justify-items:center;align-content:end;gap:4px"><div style="font-weight:bold">STERLING LUX</div><div class="meter" style="width:200px;height:14px"><i style="left:${14/38*100}%;width:${10/38*100}%;background:#2fbf71"></i><b id="cd-sm" style="width:0;background:#555;opacity:.8"></b></div><div id="cd-sc"></div></div></div>
+   <div style="text-align:center;padding:10px"><button class="pk big" id="cd-btn">Halten = Seite hoch</button></div>`;
+  const btn=$('#cd-btn');const down=e=>{e&&e.preventDefault();hold=true;};const up=()=>{hold=false;};
+  btn.onpointerdown=down;btn.onpointerup=up;btn.onpointerleave=up;
+  KEYS.sat=e=>{if(e.code==='Space'){e.preventDefault();if(!e.repeat)down();}};KEYUPS.sat=e=>{if(e.code==='Space')up();};
+  const step=(p,h,dt)=>{p.v+=(h?38:-40)*dt-(p.a>0?p.a*1.4*dt:0);p.a+=p.v*dt;if(p.a<=0){p.a=0;p.v=Math.max(0,p.v);}if(p.a>=38)p.tip=true;if(p.a>=14&&p.a<=24)p.z+=dt;};
+  const end=why=>{over=true;const win=!me.tip&&(st.tip||me.z>st.z);play(win?'s_cheer':'s_trombone',.5);
+   showRes(res,`<div class="row"><img class="fig" style="height:110px" src="${FACE(win?'laugh':'shock')}"><div><h3>${win?'Duell gewonnen!':'Sterling gewinnt das Duell.'}</h3><p>${why}</p><p class="muted">Du: ${me.z.toFixed(1)} s${me.tip?' (gekippt)':''} · Sterling: ${st.z.toFixed(1)} s${st.tip?' (gekippt)':''}</p></div></div>`);};
+  const loop=now=>{if(!alive('sat',t)||over)return;const dt=Math.min(.05,(now-last)/1000);last=now;
+   if(now>nextBump){const k=(Math.random()<.5?-1:1)*rnd(10,18);me.v+=k;st.v+=k*rnd(.6,1.2);nextBump=now+rnd(1200,2200);}
+   /* Sterling: a decent driver who anticipates; skill sets how often he misreads his own speed */
+   const sh=Math.random()<skill?((st.a<17&&st.v<12)||st.a<12):Math.random()<.5;
+   step(me,hold,dt);step(st,sh,dt);
+   if(hold&&now>pumpT){play('s_pump2',.2);pumpT=now+700;}
+   $('#cd-mc').innerHTML=lrRear2(0,me.tip?80:me.a*3.2,0,'#7b2cbf',200,'LOW 1');$('#cd-sc').innerHTML=lrRear2(0,st.tip?80:st.a*3.2,0,'#1d1d24',200,'LUX');
+   $('#cd-mm').style.width=Math.min(100,me.a/38*100)+'%';$('#cd-sm').style.width=Math.min(100,st.a/38*100)+'%';
+   $('#cd-me').textContent=me.z.toFixed(1);$('#cd-st').textContent=st.z.toFixed(1);
+   const left=15-(now-t0)/1000;$('#cd-t').textContent=Math.max(0,left).toFixed(1);
+   if(me.tip){end('Du bist umgekippt. Sterling lacht so laut, dass sein Toupet verrutscht.');return;}
+   if(st.tip){end('Sterling ist umgekippt! Sein Anzug hat jetzt Reifenspuren.');return;}
+   if(left<=0){end(me.z>st.z?'Länger im grünen Bereich: die Straße tobt.':'Er war länger oben. Knapp ist auch verloren.');return;}
+   requestAnimationFrame(loop);};
+  requestAnimationFrame(loop);}}};
+
 /* ================= frame ================= */
 /* Space goes to the game you touched last; each game registers its own handlers. */
 const KEYS={},KEYUPS={};let ACTIVE='spin';
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;KEYS[ACTIVE]&&KEYS[ACTIVE](e);});addEventListener('keyup',e=>KEYUPS[ACTIVE]&&KEYUPS[ACTIVE](e));
-const GAMES={spin:SPIN,haggle:HAGGLE},CUR={spin:'A',haggle:'A'};
+const GAMES={spin:SPIN,haggle:HAGGLE,sat:SAT},CUR={spin:'D',haggle:'B',sat:'C'};
 let FAV=JSON.parse(localStorage.getItem('felgen-lab-fav')||'{}');
 function showRes(el,html){el.innerHTML=html;el.classList.add('on');}
 function start(g){const G=GAMES[g][CUR[g]];TOK[g]++;KEYS[g]=null;KEYUPS[g]=null;ACTIVE=g;
@@ -397,14 +507,14 @@ function tabs(){document.querySelectorAll('.tabs').forEach(tb=>{const g=tb.datas
   tb.innerHTML=Object.entries(GAMES[g]).map(([k,G])=>`<button data-tab="${g}" data-k="${k}" class="${CUR[g]===k?'on':''}">${G.name}${FAV[g]===k?'<span class="fav">♥</span>':''}</button>`).join('');});
   document.querySelectorAll('[data-fav]').forEach(b=>{const g=b.dataset.fav;b.classList.toggle('on',FAV[g]===CUR[g]);b.textContent=FAV[g]===CUR[g]?'♥ Favorit':'♥ Die gefällt mir';});
   const n=g=>FAV[g]?GAMES[g][FAV[g]].name:'—';
-  $('#choice').innerHTML=`<span>Deine Wahl:</span><span>Spin-Test <b>${n('spin')}</b></span><span>Feilschen <b>${n('haggle')}</b></span><span class="muted" style="color:#bbb">Sag Claude einfach diese zwei Namen.</span>`;}
+  $('#choice').innerHTML=`<span>Deine Wahl:</span><span>Spin-Test <b>${n('spin')}</b></span><span>Feilschen <b>${n('haggle')}</b></span><span>Samstag <b>${n('sat')}</b></span><span class="muted" style="color:#bbb">Sag Claude einfach diese Namen.</span>`;}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.tab){CUR[b.dataset.tab]=b.dataset.k;start(b.dataset.tab);}
   else if(b.dataset.again)start(b.dataset.again);
   else if(b.dataset.fav){const g=b.dataset.fav;FAV[g]=FAV[g]===CUR[g]?null:CUR[g];localStorage.setItem('felgen-lab-fav',JSON.stringify(FAV));tabs();}});
 /* the keyboard follows the game you touched last */
-['spin','haggle'].forEach(g=>$(`#${g}`).addEventListener('pointerdown',()=>{ACTIVE=g;}));
-start('haggle');start('spin');
+['spin','haggle','sat'].forEach(g=>$(`#${g}`).addEventListener('pointerdown',()=>{ACTIVE=g;}));
+start('sat');start('haggle');start('spin');
 </script>
 </body>
 </html>
