@@ -2,6 +2,8 @@
 
 Licenses checked: 2026-12-16 and 2026-12-17, on each asset's own page. Before the game is shared publicly, open every link once more, because authors can change their terms.
 
+**Next to the files:** every asset folder has its own README with the credits for the files in it: `public/art/README.md`, `public/audio/README.md`, `public/fonts/README.md`.
+
 **In the game:** the credits roll ("Abspann": from the intro, the rules and every ending) lists what is really in the game and thanks every author below by name. When an asset from the lists below goes into the game, add its required credit line to `CR_IN` in index.html.
 
 **Two kinds of credits:**
@@ -73,8 +75,6 @@ Licenses checked on 2026-12-17 on each page. Files live in `audio/`, cut and con
 |---|---|---|---|
 | [Urban Shop](https://opengameart.org/content/urban-shop) | **MintoDog** | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Shop playlist (`m_shop_urban`) |
 | [Funky Hip Hop Lofi Jam](https://opengameart.org/content/funky-hip-hop-lofi-jam) | **omfgdude** | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Shop playlist (`m_shop_lofi`) |
-| [Lowrider Gang](https://pixabay.com/music/beats-colt-fingaz-lowrider-gang-403801/) | **Colt_Fingaz** (Pixabay) | [Pixabay Content License](https://pixabay.com/service/license-summary/): free use in projects, no credit required, no standalone redistribution | Shop playlist, block party (`m_shop_lowrider`) |
-| [G Funk I](https://pixabay.com/music/beats-g-funk-i-277088/) | **HarmonixHub** (Pixabay) | [Pixabay Content License](https://pixabay.com/service/license-summary/) | Shop playlist, credits roll (`m_shop_gfunk`) |
 
 ### Sound effects: thank-you credits (all [CC0](https://creativecommons.org/publicdomain/zero/1.0/), Freesound)
 
@@ -112,6 +112,13 @@ All 15 are in `audio/` and can be played in the game's Soundcheck. Which ones ro
 | [Air Horn Hype.wav](https://freesound.org/people/zar.265/sounds/581334/) | **zar.265** | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | `s_h13` |
 | [Shouting Yeah.wav](https://freesound.org/people/tonsil5/sounds/416843/) | **tonsil5** | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | `s_h14` |
 | [boom.wav](https://freesound.org/people/Snapper4298/sounds/157245/) | **Snapper4298** | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | `s_h15` |
+
+## Removed
+
+| Asset | Author | Why |
+|---|---|---|
+| [Lowrider Gang](https://pixabay.com/music/beats-colt-fingaz-lowrider-gang-403801/) | Colt_Fingaz (Pixabay) | Pixabay Content License forbids redistributing the file on its own, so it can't sit in a public repo. Taken out on 2026-12-17; the street playlist uses the free tracks above. |
+| [G Funk I](https://pixabay.com/music/beats-g-funk-i-277088/) | HarmonixHub (Pixabay) | Same reason, same date. |
 
 ## Maybe later (not in the game yet)
 

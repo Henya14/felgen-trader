@@ -439,3 +439,14 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 .tchat .cl.y{align-self:flex-end;background:#e8f6ff;border-bottom-right-radius:2px}.tchat .cl.y.fit{background:#dff7e7}.tchat .cl.y.off{background:#fff0e0}
 .tchat .cl.ask{font-size:18px;background:#fff7d6;border-width:3px;box-shadow:3px 3px 0 var(--ink)}.tchat .cl.ask .muted{display:block;font-size:12px;margin-top:3px}
 .fitb{margin-left:6px;font-size:11px;background:#2fbf71;color:#fff;border:2px solid var(--ink);border-radius:8px;padding:0 5px;vertical-align:middle}
+
+/* ?lab: the mechanics lab */
+#labbar{position:fixed;left:10px;bottom:10px;z-index:900;background:#1d1d24;color:#fff;border:3px solid #000;border-radius:12px;padding:6px 8px;font-size:14px;display:flex;gap:6px;align-items:center;box-shadow:3px 3px 0 #000}
+#labbar button{font-size:13px;padding:3px 8px}
+#labmenu{position:fixed;inset:0;z-index:950;background:rgba(20,20,28,.75);overflow:auto;padding:24px 10px}
+#labmenu .lab-in{max-width:760px;margin:0 auto;background:var(--paper,#fff8e7);border:4px solid #000;border-radius:16px;padding:16px 18px;box-shadow:6px 6px 0 #000}
+.lab-opt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.lab-opt span{min-width:80px;font-weight:bold}
+.lab-opt button{font-size:13px;padding:3px 10px}.lab-opt button.on{background:var(--yel);box-shadow:inset 0 0 0 2px #000}
+.lab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:14px 0}
+.lab-card{display:flex;flex-direction:column;gap:4px;text-align:left;padding:10px 12px;min-height:72px}.lab-card b{font-size:16px}.lab-card span{font-size:12px;font-weight:normal;opacity:.8}
+.hudlab{text-decoration:none;color:inherit}
