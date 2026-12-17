@@ -87,6 +87,7 @@ Licenses checked on 2026-12-17 on each page. Files live in `audio/`, cut and con
 | [La cucaracha car Horn](https://freesound.org/people/csnmedia/sounds/388276/) | **csnmedia** | VIP arrivals, and one of the rotating customer horns (`s_cucaracha`) |
 | [record_scratch](https://freesound.org/people/simkiott/sounds/43404/) | **simkiott** | Bad reveal (MEH), customer walks out (`s_scratch`) |
 | [cartoon-sound-double-boing](https://freesound.org/people/sdroliasnick/sounds/731261/) | **sdroliasnick** | Hop landing, wobbly rim, if "Boing (Freesound)" is picked in the soundcheck (`s_boing1`, `s_boing2`) |
+| [Boing 2](https://freesound.org/people/magnuswaker/sounds/540790/) | **magnuswaker** | Schrott card revealed in a crate, cut to 0.6 s (`s_boing3`) |
 | [Whoosh set 2](https://freesound.org/people/sramse/sounds/342983/) | **sramse** | Windows and story scenes sliding in (`s_whoosh1-3`) |
 | [wah wah sad trombone](https://freesound.org/people/kirbydx/sounds/175409/) | **kirbydx** | Game over (`s_trombone`) |
 
