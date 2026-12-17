@@ -381,3 +381,12 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 .bp-hot{position:absolute;right:4px;bottom:3px;font-size:19px;line-height:1;filter:drop-shadow(0 0 3px #ffd23f)}
 #market .card{position:relative}#market .card .bp-hot{right:6px;bottom:auto;top:5px;font-size:20px}
 .pc .bp-hot{top:3px;bottom:auto;right:4px;font-size:16px} /* top corner: a selected chip grows sell/polish buttons at the bottom */
+/* beat: arrows instead of letters (▲ front up, ▼ back up); system font, the comic font has no arrow glyphs */
+.arw{font:900 20px/1 system-ui,sans-serif;-webkit-text-stroke:0}#bpad .arw{font-size:18px}
+/* Reklamation risk, returning customer, street gossip */
+.risk{color:#b3261e;font-weight:bold;white-space:nowrap}.bk-order .risk{display:inline-block;margin-left:6px}
+.backchip{background:#d7f5e3;font-size:14px}
+.gossip{margin:8px 0 4px;padding:8px 12px;border:3px solid var(--ink);border-radius:12px;background:#fff3d6;box-shadow:3px 3px 0 var(--ink);font-size:14px;line-height:1.45}
+.gossip .neg{color:#b3261e;margin-top:2px}.gossip .pos{color:#1b7a43;margin-top:2px}
+.claim{display:flex;gap:12px;align-items:center;margin:8px 0}.claim img{height:110px;width:auto;flex:none}
+@media(max-width:600px){.claim img{height:80px}}
