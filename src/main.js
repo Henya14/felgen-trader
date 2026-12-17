@@ -444,16 +444,15 @@ function intro(){scene('Akt 1: Die Mahnung',[['pops','faint'],['du','idle']],[
   ['du','Pops?! POPS!',{du:'shock'}],
   ['','Er steht wieder auf. Es geht ihm gut. Er wollte nur, dass du zuhörst.',{pops:'laugh',du:'angry'}],
   ['pops','Kauf Schrott. Mach ihn schön. Verkauf ihn teuer. Und denk dran: Ein Satz ist nur so gut wie sein schlechtestes Teil.',{pops:'talk',du:'think'}],
-  ['pops',`Und noch was. Wir mieten hier nur. Der Vermieter will das Haus verkaufen. Für ${money(BUILDING)}. Wer zuerst zahlt, kriegt es.`,{pops:'talk',du:'shock'}],
-  ['du','Und wenn es ein anderer kauft?',{du:'think'}],
-  ['pops','Dann reißt er die Werkstatt ab und baut eine Mall. Also: Miete zahlen, Geld sparen, Haus kaufen. Dann kann uns keiner mehr rausschmeißen.',{pops:'angry',du:'angry'}]],
+  ['pops','Und jeden Freitag will der Vermieter mehr. Können wir nicht zahlen, sind wir raus. Nach 30 Jahren.',{pops:'angry',du:'shock'}],
+  ['du','Dann verkaufen wir eben Felgen. Viele Felgen.',{du:'angry'}]],
 [{label:'Ich übernehme den Laden!',cls:'go',fn:()=>{S.phase='morning';say('pops',pick(POPS.morning));render();}},{label:'Wie spielt man?',cls:'ghost',fn:()=>{help(intro);}},{label:'Credits',cls:'ghost',fn:()=>credits(intro)}]);}
 function help(back){modal(`<h2>So läuft ein Tag</h2>
 <p><b>1. Morgens:</b> Teile beim Händler kaufen oder eine Kiste vom Schrottplatz: Karten umdrehen, die besten aussuchen (Schrottkiste 3 → 2, Jumbo 5 → 2, Mega 5 → 3 mit mehr Bling).</p>
 <p><b>2. Werkbank:</b> Im Felgen-Baukasten pro Reiter (Stern, Lippe, Nabendeckel, Finish, Größe) ein Teil antippen; die große Felge zeigt sofort das Ergebnis. Dann „Satz bauen“. Ein Satz = alle 4 Felgen. Polieren macht Teile besser und deckt „???“ auf. Ab „Bling“ gibt es Ice, bei „Legendär“ Juwelen und den Pimp-Cup.</p>
 <p><b>3. Kunden:</b> Sprechblase lesen, passenden Satz montieren, Spin-Test (halten, in der grünen Zone loslassen), dann feilschen.</p>
 <p><b>4. Altsatz:</b> Zufriedene Kunden lassen ihre alten Felgen da (sonst nur manchmal): eine Kiste mit 5 Teilen, du behältst 2. Mehr Respekt = bessere Teile.</p>
-<p><b>5. Freitag:</b> Miete zahlen. <b>Samstag:</b> Bounce-Off um den Pimp-Cup: Hop, Switch-Battle, Urteil der Straße. Wer den Cup hat, bekommt VIP-Kunden und muss ihn jeden Samstag verteidigen. Ziel: ${money(BUILDING)} und das Haus kaufen.</p>`,[{label:'Verstanden',cls:'go',fn:back},{label:'Soundcheck',cls:'ghost',fn:()=>soundcheck(()=>help(back))},{label:'Credits',cls:'ghost',fn:()=>credits(()=>help(back))}]);}
+<p><b>5. Freitag:</b> Miete zahlen. <b>Samstag:</b> Bounce-Off um den Pimp-Cup: Hop, Switch-Battle, Urteil der Straße. Wer den Cup hat, bekommt VIP-Kunden und muss ihn jeden Samstag verteidigen. ${S.haiMet?`Ziel: ${money(BUILDING)} zusammenkriegen und das Haus kaufen, bevor Sterling Lux es tut.`:'Ziel: jede Woche die Miete schaffen. (Pops sagt, da kommt noch was Größeres.)'}</p>`,[{label:'Verstanden',cls:'go',fn:back},{label:'Soundcheck',cls:'ghost',fn:()=>soundcheck(()=>help(back))},{label:'Credits',cls:'ghost',fn:()=>credits(()=>help(back))}]);}
 /* Soundcheck: hear every sound and track, and pick which boing the hop and the wobbly rim use. */
 const SC=[['Kasse (Verkauf)','cash'],['Schlagschrauber (Montieren, Satz bauen)','brrt'],['Hydraulik-Pumpe (Hop)','pump'],['Landung klein','bonk',.3],['Landung groß','bonk',1],['Felge eiert (Spin-Test)','wobble'],
   ['Kunde fährt vor (zufällige Hupe)','arrive',false],['VIP fährt vor (La Cucaracha)','arrive',true],['Schlecht gelaufen (Scratch)','fail'],['Jubel der Straße','cheer'],['Swoosh (Fenster, Karten)','whoosh'],['Game Over (Posaune)','trombone']];
@@ -498,6 +497,8 @@ function hai(){S.haiMet=true;scene('Akt 3: Sterling Lux',[['pops','idle'],['du',
   ['',`Sterling Lux${S.cup==='you'?', der Typ, dem du gerade den Pimp-Cup abgenommen hast,':', der Typ mit dem Pimp-Cup,'} steht in der Tür. Sein Anzug kostet mehr als die Werkstatt. Es riecht nach Rasierwasser und Gentrifizierung.`,{pops:'angry',du:'shock'}],
   ['sterling',`Schöne... Werkstatt. Ich sehe hier großes Potenzial. Für einen Parkplatz. Chrome Plaza Development. Wir bauen hier eine Mall.`,{sterling:'talk',du:'think'}],
   ['sterling','Das Haus kauf ich dem Vermieter sowieso ab. Ist nur eine Frage der Zeit. Und des Geldes. Ich hab beides.',{sterling:'smug'}],
+  ['pops',`(leise) Er hat recht, Kind. Wir mieten hier nur. Der Vermieter verkauft an den, der ihm zuerst ${money(BUILDING)} hinlegt.`,{pops:'sad',du:'shock'}],
+  ['du','Dann kaufen WIR das Haus. Vor ihm.',{du:'angry',sterling:'laugh'}],
   ['sterling',`Aber ich bin ja nett. Ich kauf dir jetzt deinen Laden ab, mit allem Drum und Dran, und du gehst freiwillig. ${money(haiOffer())}. Heute.`,{sterling:'cash',du:'shock'}],
   ['pops','(flüstert) Kind. Wenn du das unterschreibst, bin ich nicht enttäuscht. Ich bin dann einfach nicht mehr da. Emotional.',{pops:'sad',du:'sad'}]],
 [{label:`Unterschreiben (${money(haiOffer())})`,cls:'bad',fn:sellOut},{label:'RAUS AUS MEINEM LADEN!',cls:'go',fn:()=>{S.haiNo=true;S.respekt+=2;fx('RESPEKT +2');say('pops','DAS ist mein Kind! *wischt sich Bremsenreiniger aus den Augen*');render();
@@ -686,7 +687,7 @@ const ACT={
     else modal(`<h2>Freitag. Miete: ${money(r)}.</h2><p>Dein Konto: ${money(S.cash)}. Das reicht nicht.</p><p>Da klingelt das Telefon. Es ist Sterling Lux. „Ich hab gehört, es läuft nicht so... Ich übernehm alles. ${money(haiOffer())}. Unterschreib einfach.“</p><p>Pops schaut dich an. Er sagt nichts. Er muss nichts sagen.</p>`,
       [{label:'Unterschreiben',cls:'bad',fn:sellOut},{label:'Mit Würde untergehen',cls:'ghost',fn:bankrupt}]);},
   haiCall(){modal(`<h2>Sterling Lux anrufen?</h2><p>Er geht nach dem ersten Klingeln ran. Natürlich tut er das.</p><p><b>STERLING LUX:</b> „${money(haiOffer())}. Und ich lass dich sogar im Kiosk arbeiten.“</p>`,[{label:'Unterschreiben',cls:'bad',fn:sellOut},{label:'Aufleg-en. Dramatisch.',cls:'go',fn:()=>say('pops','Hast du gerade... STERLING LUX angerufen?! Ich geh in den Keller.')}]);},
-  house(){if(S.cash>=BUILDING)buyHouse();},
+  house(){if(S.haiMet&&S.cash>=BUILDING)buyHouse();},
   bStart(){if(S.cash<50)return;S.cash-=50;S.bounce.state='hop';render();},
   bSwitch(){S.bounce.state='switch';render();},
   bVerdict(){bVerdict();},
@@ -741,7 +742,7 @@ function render(){renderHUD();renderStage();renderBench();renderSides();saveGame
 function renderAll(){render();}
 function renderHUD(){
   const pc=Math.max(0,Math.min(100,Math.round(S.cash/BUILDING*100)));
-  $('#hud').innerHTML=`<span data-act="hud" data-id="cash">💰 ${money(S.cash)}</span><span data-act="hud" data-id="resp">✊ Respekt ${S.respekt}</span><span data-act="hud" data-id="day">📅 Woche ${S.week} · ${S.phase==='bounce'?'Samstag':DAYS[S.day]}</span><span data-act="hud" data-id="rent">🏠 Miete Fr: ${money(rent())}</span>${S.acts.cup||S.cup==='you'?`<span data-act="hud" data-id="cup">🏆 Cup: ${S.cup==='you'?'bei dir':'bei Sterling'}</span>`:''}<span data-act="hud" data-id="house">🏢 Haus<i class="bar"><b style="width:${pc}%"></b></i>${money(BUILDING)}</span>${S.haiNo?'<span style="color:#ff8a8a">🦈 Chrome-Chain gegenüber</span>':''}<span class="sp"></span><span class="hbtn"><button data-act="snd" class="${SND.on?'':'off'}" title="Ton ${SND.on?'aus':'an'}">🔊</button><button data-act="mus" class="${MUS.on&&SND.on?'':'off'}" title="Musik ${MUS.on&&SND.on?'aus':'an'}">🎵</button><button data-act="credits" title="Wer hat was gemacht">Credits</button><button data-act="help" title="Regeln">Regeln</button><button data-act="restart">Neu</button></span>`;
+  $('#hud').innerHTML=`<span data-act="hud" data-id="cash">💰 ${money(S.cash)}</span><span data-act="hud" data-id="resp">✊ Respekt ${S.respekt}</span><span data-act="hud" data-id="day">📅 Woche ${S.week} · ${S.phase==='bounce'?'Samstag':DAYS[S.day]}</span><span data-act="hud" data-id="rent">🏠 Miete Fr: ${money(rent())}</span>${S.acts.cup||S.cup==='you'?`<span data-act="hud" data-id="cup">🏆 Cup: ${S.cup==='you'?'bei dir':'bei Sterling'}</span>`:''}${S.haiMet?`<span data-act="hud" data-id="house">🏢 Haus<i class="bar"><b style="width:${pc}%"></b></i>${money(BUILDING)}</span>`:''}${S.haiNo?'<span style="color:#ff8a8a">🦈 Chrome-Chain gegenüber</span>':''}<span class="sp"></span><span class="hbtn"><button data-act="snd" class="${SND.on?'':'off'}" title="Ton ${SND.on?'aus':'an'}">🔊</button><button data-act="mus" class="${MUS.on&&SND.on?'':'off'}" title="Musik ${MUS.on&&SND.on?'aus':'an'}">🎵</button><button data-act="credits" title="Wer hat was gemacht">Credits</button><button data-act="help" title="Regeln">Regeln</button><button data-act="restart">Neu</button></span>`;
   document.documentElement.style.setProperty('--hudh',$('#hud').offsetHeight+'px');}
 const HUDTXT={
  cash:()=>'<b>Dein Geld.</b> Davon kaufst du Teile und Kisten, polierst und zahlst die Miete.',
@@ -836,7 +837,7 @@ function renderStage0(){
     <div class="cards">${RSHOP.map(r=>`<div class="card" style="max-width:200px"><b>${r.n}</b><p class="muted" style="font-size:12px;margin:4px 0">${r.t}</p><button class="sm" data-act="rshop" data-id="${r.k}" ${S.respekt<r.cost||(r.once&&S.perkNext&&S.perkNext[r.k])||(r.k==='kiste'&&S.pack)?'disabled':''}>${r.once&&S.perkNext&&S.perkNext[r.k]?'Gebucht ✓':`✊ ${r.cost}`}</button></div>`).join('')}</div>
     <h3>Hydraulik</h3><p>Im Kofferraum: <b>${BATT[S.batt].n} Batterien</b>. Mehr Batterien = höhere Hops. Die Hitze bleibt gleich: einfach nicht hämmern.</p>${S.batt<BATT.length-1?`<button class="sm" data-act="batt" ${S.cash<BATT[S.batt+1].cost?'disabled':''}>Auf ${BATT[S.batt+1].n} Batterien (${money(BATT[S.batt+1].cost)})</button>`:''}
     <div class="row" style="margin-top:16px">${fri?`<button class="go" data-act="rent">Miete zahlen (${money(rent())})</button>`:`<button class="go" data-act="sleep">Schlafen gehen</button>`}
-    <button class="pk" data-act="house" ${S.cash<BUILDING?'disabled':''}>DAS HAUS KAUFEN (${money(BUILDING)})</button>
+    ${S.haiMet?`<button class="pk" data-act="house" ${S.cash<BUILDING?'disabled':''}>DAS HAUS KAUFEN (${money(BUILDING)})</button>`:''}
     ${S.haiMet?`<button class="bad" data-act="haiCall">Sterling Lux anrufen</button>`:''}</div>`;return;}
   if(S.phase==='bounce'){renderBounce(st);return;}
   // customer
