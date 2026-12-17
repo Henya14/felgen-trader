@@ -461,3 +461,10 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 #swnext.pop{animation:swpop .25s ease-out}@keyframes swpop{from{transform:scale(1.4)}to{transform:scale(1)}}
 #swpad button.go{background:var(--yel);box-shadow:0 0 0 4px var(--pink),3px 3px 0 #000;transform:translateY(-3px)}
 #swmsg{margin-left:12px}
+.street.party{padding-top:36cqw;margin:6px 0 12px}
+.street.party .crowd{height:34cqw;bottom:17cqw;justify-content:center;padding:0 16% 0 18%}.street.party .crowd .cf{height:100%;width:auto;margin:0 -1.6cqw}
+.street.party .carlayer{width:48%;margin:0 0 0 33%}.street.party .graf{left:30%;top:6%}
+.street.party .fam{position:absolute;left:1%;bottom:1%;height:40cqw;display:flex;align-items:flex-end;z-index:3}.street.party .fam .cf{height:100%;width:auto;margin-right:-3cqw}
+.street.party .sterl{position:absolute;right:1%;bottom:1%;height:40cqw;z-index:3}.street.party .sterl .cf{height:100%;width:auto;animation:sterlrage .25s linear infinite alternate}
+@keyframes sterlrage{from{transform:translateX(-2px) rotate(-2deg)}to{transform:translateX(2px) rotate(2deg)}}
+.street.party .sterl .bub{position:absolute;right:75%;top:-2%;width:max-content;max-width:30cqw;background:#fff;border:2px solid #000;border-radius:10px;padding:3px 7px;font-weight:bold;font-size:clamp(11px,2.4cqw,15px);color:#c0122c}
