@@ -459,15 +459,19 @@ const wishBits=w=>[w.stern,w.size,w.finish,w.lippe?'Lippe '+w.lippe:null,w.spinn
 function spark(x,y,s,d,c='#fff'){return `<path class="tw" style="animation-delay:${d}s" d="M${x} ${y-s}L${x+s*.25} ${y-s*.25}L${x+s} ${y}L${x+s*.25} ${y+s*.25}L${x} ${y+s}L${x-s*.25} ${y+s*.25}L${x-s} ${y}L${x-s*.25} ${y-s*.25}Z" fill="${c}" stroke="#000" stroke-width=".4"/>`;}
 function gem(x,y,r,c){return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${c}" stroke="#000" stroke-width=".5"/><circle cx="${(x-r*.35).toFixed(1)}" cy="${(y-r*.35).toFixed(1)}" r="${(r*.35).toFixed(2)}" fill="#fff" opacity=".85"/>`;}
 /* Top-level cars wear one gold thing on the hood. Each customer always brings the same one (hash of the figure),
-   so the street gets variety: the Pimp-Cup chalice, a pimp cane, a golden apple, a golden bottle, a crown. */
-const ACC=['cup','cane','apple','bottle','crown'];
-const accOf=c=>{const k=String(c&&(c.fig||c.name)||'');let h=0;for(const ch of k)h=(h*31+ch.charCodeAt(0))>>>0;return ACC[h%ACC.length];};
+   so the street gets variety: the Pimp-Cup chalice, a pimp cane, a golden apple, a golden bottle, a crown, a huge diamond, a big ruby. */
+const ACC=['cup','cane','apple','bottle','crown','diamond','ruby'];
+/* the five VIPs each get their own; anyone else on a top car gets one by hash */
+const VIPACC={baron:'cane',chantal:'diamond',ilona:'ruby',gisela:'cup',doris:'bottle'};
+const accOf=c=>{if(c&&VIPACC[c.fig])return VIPACC[c.fig];const k=String(c&&(c.fig||c.name)||'');let h=0;for(const ch of k)h=(h*31+ch.charCodeAt(0))>>>0;return ACC[h%ACC.length];};
 const GOLD='fill="#ffd23f" stroke="#000" stroke-width="1.4"';
 function accSVG(k){switch(k){
   case 'cane':return `<path d="M289 60L299 38" stroke="#000" stroke-width="4.4" stroke-linecap="round"/><path d="M289 60L299 38" stroke="#ffd23f" stroke-width="2.4" stroke-linecap="round"/><path d="M299 38q3-6 8-3q3 3-1 6" fill="none" stroke="#000" stroke-width="4"/><path d="M299 38q3-6 8-3q3 3-1 6" fill="none" stroke="#ffd23f" stroke-width="2"/><circle cx="298" cy="41" r="2.2" fill="#fff" stroke="#000" stroke-width="1"/>`;
   case 'apple':return `<circle cx="295" cy="52" r="7" ${GOLD}/><path d="M295 45q1-4 3-5" stroke="#000" stroke-width="1.6" fill="none"/><path d="M297 42q5-3 7 1q-4 2-7-1z" fill="#2fbf71" stroke="#000" stroke-width="1"/><circle cx="292" cy="49" r="1.6" fill="#fff" opacity=".9"/>`;
   case 'bottle':return `<rect x="290" y="45" width="11" height="15" rx="3" ${GOLD}/><rect x="293.5" y="37" width="4" height="9" ${GOLD}/><rect x="292" y="35" width="7" height="3" rx="1" fill="#d4148a" stroke="#000" stroke-width="1"/><rect x="291.5" y="49" width="8" height="5" fill="#d4148a"/><path d="M292 47v10" stroke="#fff" stroke-width="1.2" opacity=".8"/>`;
   case 'crown':return `<path d="M286 58L286 46L291 51L295.5 42L300 51L305 46L305 58Z" ${GOLD}/><circle cx="295.5" cy="54" r="1.8" fill="#ff3fa4" stroke="#000" stroke-width=".8"/><circle cx="289.5" cy="55" r="1.3" fill="#00e5ff"/><circle cx="301.5" cy="55" r="1.3" fill="#00e5ff"/>`;
+  case 'diamond':return `<path d="M285 47L289 41H303L307 47L296 61Z" fill="#dff8ff" stroke="#000" stroke-width="1.4"/><path d="M285 47H307M289 41L292.5 47L296 41L299.5 47L303 41M292.5 47L296 61L299.5 47" fill="none" stroke="#5bc8e6" stroke-width="1"/><path d="M290 43l2 3" stroke="#fff" stroke-width="1.6"/>`;
+  case 'ruby':return `<path d="M288 46L293 40H299L304 46L304 53L299 60H293L288 53Z" fill="#e0115f" stroke="#000" stroke-width="1.4"/><path d="M291.5 47L294 44H298L300.5 47V52L298 55H294L291.5 52Z" fill="#ff4d8d" stroke="#8a0a3a" stroke-width=".8"/><path d="M290.5 45.5l2.5-3" stroke="#fff" stroke-width="1.6"/>`;
   default:return `<g transform="translate(287 41) scale(.48)">${cupSVG(30).replace(/<\/?svg[^>]*>/g,'')}</g>`;}}
 function cupSVG(px=34){return `<svg viewBox="0 0 40 50" width="${px}" height="${px*1.25}"><path d="M6 5H34Q34 26 20 28Q6 26 6 5Z" fill="#f4b400" stroke="#000" stroke-width="1.5"/><rect x="17.5" y="28" width="5" height="10" fill="#f4b400" stroke="#000" stroke-width="1.2"/><ellipse cx="20" cy="42" rx="11" ry="4" fill="#f4b400" stroke="#000" stroke-width="1.5"/>${gem(12,11,2.6,GEMS[0])}${gem(20,14,3,GEMS[1])}${gem(28,11,2.6,GEMS[2])}${gem(20,42,2,GEMS[3])}<rect x="6" y="4" width="28" height="3" fill="#eafaff" stroke="#000" stroke-width=".6"/>${spark(33,5,4,0)}${spark(8,30,3,.5)}</svg>`;}
 function rimInner(p){
