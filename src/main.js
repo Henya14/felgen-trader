@@ -16,7 +16,12 @@ const VC=TEXT?(()=>{let now=0,id=1;const q=[];
   window.clearTimeout=window.clearInterval=clr;
   window.requestAnimationFrame=fn=>add(()=>fn(now),16,[],false,true);window.cancelAnimationFrame=clr;
   const D0=Date.now();performance.now=()=>now;Date.now=()=>D0+now;
-  HTMLMediaElement.prototype.play=function(){return Promise.resolve();};window.AudioContext=window.webkitAudioContext=undefined;
+  HTMLMediaElement.prototype.play=function(){return Promise.resolve();};
+  /* CSS animations run on real time: jump them to their end state, or a card can still be see-through when the clock has moved on */
+  document.head.insertAdjacentHTML('beforeend','<style>*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important;transition-delay:0s!important}</style>');
+  const anim0=Element.prototype.animate; /* the same for el.animate(): finish at once (endless ones run a single round) */
+  Element.prototype.animate=function(k,o){const opt=typeof o==='object'&&o?{...o}:{};opt.duration=0;opt.delay=0;opt.endDelay=0;if(!isFinite(opt.iterations))opt.iterations=1;
+    const a=anim0.call(this,k,opt);try{a.finish();}catch(e){}return a;};window.AudioContext=window.webkitAudioContext=undefined;
   const sd=parseInt(new URLSearchParams(location.search).get('seed'));
   const seed=n=>{let a=n>>>0;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};};
   if(isFinite(sd))seed(sd);
@@ -1668,7 +1673,7 @@ document.addEventListener('pointerout',e=>{if(e.pointerType!=='mouse')return;con
    Same buttons and rules as a player: every action goes through the normal click handler. */
 if(TEXT){
   const META=new Set(['album','help','hud','credits','fb','mus','snd','qh','hp','pv','restart']);
-  const vis=el=>el.checkVisibility?el.checkVisibility({visibilityProperty:true}):!!el.getClientRects().length;
+  const vis=el=>el.checkVisibility?el.checkVisibility({visibilityProperty:true,opacityProperty:true}):!!el.getClientRects().length; /* opacity too: crate cards wait see-through until they are revealed */
   const one=t=>(t||'').replace(/\s+/g,' ').trim();
   const block=t=>(t||'').split('\n').map(x=>x.replace(/[ \t]+/g,' ').trim()).filter(Boolean).join('\n');
   const yieldNow=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>r();c.port2.postMessage(0);});
@@ -1683,7 +1688,8 @@ if(TEXT){
   const sig=()=>acts().map(a=>a.label).join('|')+(price()?'|P':'');
   /* run the clock until the game waits for the player again: no mini-game frame pending and the same actions for 1.5 s */
   const settle=async()=>{let last='',same=0;const r0=VC.real.now();for(let t=0;t<240000&&VC.real.now()-r0<8000;t+=50){ /* backstop: never more than 8 s real time per step */VC.advance(50);await yieldNow();
-      const s=sig();if(s&&s===last&&!VC.busy()){if((same+=50)>=1500)return;}else same=0;last=s;}};
+      const s=sig(),opening=S.pack&&S.pack.open.length<S.pack.parts.length; /* a crate still turns its cards one by one */
+      if(s&&s===last&&!VC.busy()&&!opening){if((same+=50)>=1500)return;}else same=0;last=s;}};
   /* what you own, on every screen (the same things the Werkbank, Lager, Schaufenster and crew panel show) */
   const pt=p=>p.hidden?'???':`${p.v} (${TIERS[p.tier]})`;
   const setTxt=st=>SK.map(k=>pt(st.parts[k])).join(' / ');
@@ -1704,7 +1710,7 @@ if(TEXT){
     return out.join('\n');};
   const act=async x=>{const s=String(x).trim();let m=s.match(/^preis\s+(\d+)$/i);
     if(m){const p=price();if(!p)return 'Kein Preis-Regler zu sehen.\n'+view();p.value=m[1];p.dispatchEvent(new Event('input',{bubbles:true}));await settle();return view();}
-    const A=acts(),a=/^\d+$/.test(s)?A[+s-1]:A.find(o=>o.label.toLowerCase().includes(s.toLowerCase()));
+    const A=acts(),w=s.toLowerCase(),a=/^\d+$/.test(s)?A[+s-1]:(A.find(o=>o.label.toLowerCase().startsWith(w))||A.find(o=>o.label.toLowerCase().includes(w))); /* a label that starts with the word wins: 'Nehmen' is the button, not a card saying ✓ NEHMEN */
     if(!a)return `Keine Aktion "${s}".\n`+view();
     a.el.click();await settle();return view();};
   window.TXT={view:async()=>{await settle();return view(true);}, /* do() answers with the short screen (no side panels) to keep it cheap */do:act,actions:()=>acts().map(a=>a.label),hasPrice:()=>!!price(),
