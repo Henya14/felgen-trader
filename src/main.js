@@ -408,7 +408,7 @@ function carSVG(type,lv,rim,id=''){
   body+=`<path d="M32 69L104 65M246 65L308 68M142 38L204 38" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity="${chrome?.8:.3}"/>`;
   if(lv===4&&!blk) body+=spark(60,52,8,0)+spark(200,22,9,.4)+spark(300,34,7,.8)+spark(120,28,6,.2);
   const glow=lv>=3&&!blk?`<ellipse class="glow" cx="170" cy="119" rx="150" ry="9" fill="${lv>=4?'#ff3fa4':'#e040fb'}"/>`:'';
-  return `<svg class="carsvg lv${blk?0:lv}" viewBox="0 0 340 135" ${id?`id="${id}"`:''} style="width:100%;overflow:visible"><ellipse cx="170" cy="120" rx="158" ry="6" fill="#000" opacity=".18"/>${glow}${[[82,'wr'],[258,'wf']].map(([x,c])=>`<rect class="${c}" x="${x-4}" y="58" width="8" height="46" fill="#cfd8dc" stroke="#000" stroke-width="1.5"/>`).join('')}<g class="body">${SH.lift?`<g transform="translate(0 ${SH.lift})">${body}</g>`:body}</g>${wheel(82,'wr')}${wheel(258,'wf')}</svg>`;
+  return `<svg class="carsvg lv${blk?0:lv}" viewBox="0 0 340 135" ${id?`id="${id}"`:''} style="width:100%;overflow:visible"><ellipse cx="170" cy="120" rx="158" ry="6" fill="#000" opacity=".18"/>${glow}${[[82,'wr'],[258,'wf']].map(([x,c])=>`<rect class="${c}" x="${x-4}" y="72" width="8" height="32" fill="#cfd8dc" stroke="#000" stroke-width="1.5"/>`).join('')}<g class="body">${SH.lift?`<g transform="translate(0 ${SH.lift})">${body}</g>`:body}</g>${wheel(82,'wr')}${wheel(258,'wf')}</svg>`;
 }
 const partLabel=p=>`${p.v} · <span class="tier" style="color:${p.hidden?'#555':TCOL[p.tier]}">${p.hidden?'???':TIERS[p.tier]}</span>`;
 const qLabel=set=>setKnown(set)?`<span class="tier" style="color:${TCOL[setQ(set)]}">${TIERS[setQ(set)]}</span>`:'<span class="tier">???</span>';
@@ -973,7 +973,7 @@ function renderStage0(){
   if(c.step==='arrive'){const ok=S.sets.some(x=>matchInfo(x,c.wish).all);h+=`<p class="muted" style="margin:10px 0 0">${S.sets.length?`Im Lager: ${S.sets.length} ${S.sets.length===1?'Satz':'Sätze'}${ok?', einer passt genau!':'.'}`:'Das Lager ist leer: du musst einen Satz bauen.'}</p><div class="row"><button class="go big-next" data-act="fetch">🔧 Felge holen</button><button class="ghost" data-act="away">Kunde wegschicken (−1 ✊)</button></div>`;st.innerHTML=h;return;}
   if(c.step==='spin'){
     if(c.spinRes){h+=`<h3>Hydraulik-Beat</h3><p class="big" style="font-size:19px">${c.spinRes}</p><div class="row"><button class="pk big-next" data-act="toHaggle">Weiter: Feilschen!</button></div>`;st.innerHTML=h;return;}
-    h+=`<h3>Hydraulik-Beat</h3><p class="muted" style="margin-top:0">Zeig ${c.fem?'ihr, wie ihre':'ihm, wie seine'} Felgen tanzen. Drück, wenn ein Pfeil die <b>gelbe Linie</b> trifft: ${(()=>{const kb=matchMedia('(hover: hover) and (pointer: fine)').matches;return `▲ Vorne${kb?' (Pfeil hoch)':''}, ▼ Hinten${kb?' (Pfeil runter)':''}, 💥 Hüpf${kb?' (Leertaste)':''}`;})()}.</p>
+    h+=`<h3>Hydraulik-Beat</h3><p class="muted" style="margin-top:0">Zeig ${c.fem?'ihr, wie ihre':'ihm, wie seine'} Felgen tanzen. Drück, wenn ein Pfeil die <b>gelbe Linie</b> trifft: ${(()=>{const kb=matchMedia('(hover: hover) and (pointer: fine)').matches;return `▲ Vorne${kb?' (Pfeil hoch)':''}, ▼ Hinten${kb?' (Pfeil runter)':''}, 💥 Hüpf${kb?' (Leertaste)':''}`;})()}. Wildes Drücken kostet Punkte.</p>
     <div class="beatlane" id="blane"><i class="bline"></i><div id="bnotes"></div></div>
     <div class="row" id="bpad"><button class="pk" data-bm="V">▲ Vorne</button><button class="pk" data-bm="H">▼ Hinten</button><button class="go" data-bm="J">💥 Hüpf</button><span id="bjudge" class="big" style="font-size:20px;min-width:120px"></span></div>
     <div class="row"><button class="big-next" id="bgo">▶ Beat starten</button></div>`;st.innerHTML=h;beatTest(c);return;}
@@ -1006,7 +1006,7 @@ function beatTest(c){
   const endBeat=notes[N-1].beat+1.5,GOOD=.15+.01*Math.min(q,4),PERF=.09;
   /* The page clock drives the notes: the audio clock stays frozen while the browser blocks sound, and the beat must run anyway. */
   const clock=()=>performance.now()/1000;
-  let t0=0,started=false,perf=0,good=0,miss=0;
+  let t0=0,started=false,perf=0,good=0,miss=0,junk=0;
   const lane=$('#blane'),notesEl=$('#bnotes'),judgeEl=$('#bjudge'),car=$('#ccar');
   const hop=()=>{car&&car.animate([{transform:'translateY(0)'},{transform:'translateY(-24px)'},{transform:'translateY(0)'}],{duration:200,easing:'ease-out'});};
   const move=k=>{if(!car)return;if(k==='J')hop();else carMove(car,k);};
@@ -1017,15 +1017,16 @@ function beatTest(c){
     let best=null,bd=9;for(const n of notes)if(!n.j&&n.k===k){const d=Math.abs(n.beat-now)*SPB;if(d<bd){bd=d;best=n;}}
     if(best&&bd<PERF){best.j='p';perf++;judgeEl.textContent='PERFEKT!';flashLine('p');play('tick');}
     else if(best&&bd<GOOD){best.j='g';good++;judgeEl.textContent='gut';flashLine('g');}
-    else judgeEl.textContent='daneben';};
+    /* a press with no arrow near the line costs: mashing every button must not score */
+    else{junk++;judgeEl.textContent='daneben gedrückt';lane.animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],{duration:120});}};
   document.querySelectorAll('#bpad [data-bm]').forEach(bt=>bt.addEventListener('pointerdown',e=>{e.preventDefault();judge(bt.dataset.bm);}));
   keyAct=e=>{const k={ArrowUp:'V',KeyW:'V',ArrowDown:'H',KeyS:'H',Space:'J'}[e.code];if(!k)return false;if(!e.repeat)judge(k);return true;};
-  const finish=()=>{const r=(perf*2+good)/(N*2);c.spinR=r;let mult,txt;
+  const finish=()=>{const r=Math.max(0,(perf*2+good-junk*1.5)/(N*2));c.spinR=r;let mult,txt;
     if(r>=.75){mult=1.25;c.patience++;txt='Die Straße tanzt mit! Kunde zahlt mehr, Geduld +1.';play('good');say('pops',pick(POPS.spinPerfect));}
     else if(r>=.45){mult=1;txt='Sauber im Takt.';say('pops',pick(POPS.spinGood));}
     else if(r>=.25){mult=.9;txt='Etwas aus dem Takt. Kunde zahlt etwas weniger.';say('pops',pick(POPS.spinGood));}
     else{mult=.75;c.patience=Math.max(1,c.patience-1);txt='Hydraulik-Salat! Kunde zahlt weniger, Geduld −1.';play('wobble');say('pops',pick(POPS.spinMiss));}
-    c.max=r10(c.base*mult);c.spinRes=`${txt} <span class="muted">(${perf} perfekt, ${good} gut, ${miss} verpasst)</span>`;renderStage();};
+    c.max=r10(c.base*mult);c.spinRes=`${txt} <span class="muted">(${perf} perfekt, ${good} gut, ${miss} verpasst${junk?`, ${junk}× daneben gedrückt`:''})</span>`;renderStage();};
   $('#bgo').addEventListener('click',()=>{if(started)return;started=true;$('#bgo').parentElement.remove();const ctx=ac();t0=clock()+.2;
     if(ctx&&SND.on)for(let i=0;i<Math.ceil(endBeat)*2;i++){const at=.2+i*SPB/2;if(i%4===0||i%8===5)SFX.kick(at);if(i%4===2)SFX.clap(at);SFX.hat(at);}});
   let lastB=-1;
