@@ -333,7 +333,7 @@ const custPerDay=()=>3+(S.crew.promoter?1:0)+(S.perkToday&&S.perkToday.cust?1:0)
 /* Today's customers are decided in the morning (and saved), so the order board can show their wishes before the shop opens.
    Perks bought with Respekt the evening before start here. */
 function todaysOrders(){const k=S.week+'-'+S.day;if(S.orders&&S.orders.k===k)return S.orders.list;
-  S.perkToday=S.perkNext||null;S.perkNext=null;if(S.perkToday&&S.perkToday.disc)S.market.forEach(m=>m.price=r10(m.price*.7));
+  S.perkToday=S.perkNext?{...S.perkNext}:null;S.perkNext=null;
   const list=Array.from({length:custPerDay()},(_,i)=>genCustomer(S.cup==='you'&&i===0));
   /* yesterday's sent-away customers come back first (after a VIP); each takes a slot, so the day doesn't get longer */
   const at=list[0]&&list[0].vip?1:0,back=(S.back||[]).slice(0,list.length-at);S.back=[];list.splice(at,back.length,...back);
@@ -621,7 +621,16 @@ function soundcheck(back){ac();
 /* A crate drawing for the shop and the opening: wood for scrap, bigger for jumbo, gold trim and glow for mega. */
 function crateSVG(k,px){const m=k==='mega',j=k==='jumbo',w=m?'#c48a2c':'#a0703c',e=m?'#ffd23f':'#6b4423';
   return `<svg viewBox="-50 -50 100 100" width="${px}" height="${px}">${m?'<circle r="46" fill="#ffd23f" opacity=".35"/>':''}<rect x="${j||m?-40:-34}" y="-26" width="${j||m?80:68}" height="58" rx="4" fill="${w}" stroke="#000" stroke-width="3"/><path d="M${j||m?-40:-34} -8h${j||m?80:68}M${j||m?-40:-34} 12h${j||m?80:68}" stroke="${e}" stroke-width="3"/><path d="M${j||m?-36:-30} -24l${j||m?72:60} 54" stroke="${e}" stroke-width="4"/><rect x="${j||m?-44:-38}" y="-36" width="${j||m?88:76}" height="14" rx="3" fill="${m?'#e0a92e':'#8b5a2b'}" stroke="#000" stroke-width="3"/><text y="${m?-40:-40}" font-size="13" text-anchor="middle" font-family="Impact" fill="#000">${m?'★ MEGA ★':j?'JUMBO':''}</text><circle cx="-8" cy="20" r="3" fill="#000"/><circle cx="10" cy="-2" r="3" fill="#000"/></svg>`;}
-function genMarket(){S.market=[];for(let i=0;i<4;i++){const t=Math.random()<.12?3:Math.random()<.45?2:1;const p=mkPart(pick(SK),null,t,false);S.market.push({p,price:r10([0,40,95,230][t]*rnd(.8,1.25))});}}
+/* The dealer's 4 parts: 1-2 of them are on today's board (wanted by several first), the rest random, then shuffled.
+   Today's customers are decided first, so the board and the dealer agree. */
+function genMarket(){const L=todaysOrders(),want=vibeList(L),hot=want.filter(w=>w[3]>=2),cold=want.filter(w=>w[3]<2);
+  const pool=[...hot.sort(()=>Math.random()-.5),...cold.sort(()=>Math.random()-.5)],n=Math.min(pool.length,Math.random()<.5?1:2);
+  const tier=()=>Math.random()<.12?3:Math.random()<.45?2:1,price=t=>r10([0,40,95,230][t]*rnd(.8,1.25));
+  S.market=[];pool.slice(0,n).forEach(([b,k,v])=>{const t=tier();S.market.push({p:mkPart(k,v,t,false),price:price(t)});});
+  while(S.market.length<4){const t=tier();S.market.push({p:mkPart(pick(SK),null,t,false),price:price(t)});}
+  S.market.sort(()=>Math.random()-.5);
+  /* Händler-Rabatt bought last evening: todaysOrders discounts the market it finds, which may be yesterday's; the new one gets it here */
+  if(S.perkToday&&S.perkToday.disc&&!S.perkToday.discDone){S.market.forEach(m=>m.price=r10(m.price*.7));S.perkToday.discDone=true;}}
 function genCustomer(vip){
   /* Nobody comes twice in a row: the last four faces are skipped. */
   const recent=S.recentCust||[],busy=new Set([...(S.back||[]).map(x=>x.fig),...(S.gossip||[]).map(x=>x.who)]);const pool=(vip?VIPR:ROSTER).filter(r=>!recent.includes(r.f)&&!busy.has(r.f)&&!busy.has(r.name));const who=pick(pool.length?pool:(vip?VIPR:ROSTER));
@@ -671,7 +680,7 @@ function nextCustomer(){
 function toEvening(){S.phase='evening';S.customer=null;
   /* the walk-in buys the window set: taken out first, then paid, so it can only sell once */
   S.winSold=null;if(S.window){const w=S.window;S.window=null;const v=winPrice(w.parts);S.cash+=v;S.today.earned+=v;S.today.sold=(S.today.sold||0)+1;S.winSold={v,q:setQ(w)};setTimeout(()=>{fx('SCHAUFENSTER: +'+v+' $');play('cash');},400);}say('pops',S.today.earned>0?`${money(S.today.earned)} heute. Ich hab schon schlechtere Tage gesehen. Gestern zum Beispiel.`:'Null Umsatz. Ich geh mal kurz in den Keller und schrei.');crewSay();render();if(S.haiMet&&!S.acts.race&&S.cash>=BUILDING*.6&&S.cash<BUILDING)actRace();}
-function endWeek(){S.week++;S.day=0;S.phase='morning';S.served=0;S.today={sold:0,earned:0};S.bounce=null;genMarket();morningNews();say('pops',pick(POPS.morning));render();
+function endWeek(){S.week++;S.day=0;S.phase='morning';S.served=0;S.today={sold:0,earned:0};S.bounce=null;morningNews();genMarket();say('pops',pick(POPS.morning));render();
   if(S.week===2&&!S.haiMet)hai();showClaims();}
 function hai(){S.haiMet=true;scene('Akt 3: Sterling Lux',[['pops','idle'],['du','idle'],['sterling','smug']],[
   ['',`Sterling Lux${S.cup==='you'?', der Typ, dem du gerade den Pimp-Cup abgenommen hast,':', der Typ mit dem Pimp-Cup,'} steht in der Tür. Sein Anzug kostet mehr als die Werkstatt. Es riecht nach Rasierwasser und Gentrifizierung.`,{pops:'angry',du:'shock'}],
@@ -925,7 +934,7 @@ const ACT={
     if(c&&c.step==='left'&&c._leftAt){const rest=1800-(performance.now()-c._leftAt);if(rest>0){NEXTING=true;setTimeout(go,rest);return;}}
     if(c&&c.step==='done'&&car&&!matchMedia('(prefers-reduced-motion: reduce)').matches){NEXTING=true;car.classList.add('driveout');play('arrive');$('.custfig')?.classList.add('walkout');setTimeout(go,1300);}else go();},
   hire(k){const C=CREW[k];if(S.crew[k]||S.cash<C.cost)return;S.cash-=C.cost;S.crew[k]=true;fx(C.name.toUpperCase()+'!');play('fanfare');say(k,pick(['Ich bin dabei. Wo ist die Kaffeemaschine?','Bin am Start. Wer hat hier so geparkt?','Endlich. Ich hab die Musik schon mitgebracht.','Ich bin dabei. Mein Spind kriegt Neonlicht.']),'hyped');render();},
-  sleep(){if(S.phase!=='evening')return; /* a double click must not skip a day */BK.last=null;VIEW='scene';S.day++;S.phase='morning';S.served=0;S.today={sold:0,earned:0};genMarket();morningNews();say('pops',pick(POPS.morning));render();showClaims();},
+  sleep(){if(S.phase!=='evening')return; /* a double click must not skip a day */BK.last=null;VIEW='scene';S.day++;S.phase='morning';S.served=0;S.today={sold:0,earned:0};morningNews();genMarket();say('pops',pick(POPS.morning));render();showClaims();},
   rent(){VIEW='scene';const r=rent();if(S.cash>=r){S.cash-=r;S.loan=0;fx('MIETE BEZAHLT!');play('cash');say('pops','Miete bezahlt. Ich lieb dich. Sag’s keinem.');const go=()=>{S.phase='bounce';S.bounce=newBounce();render();};if(S.acts.cup)go();else{render();actCup(go);}}
     else modal(`<h2>Freitag. Miete: ${money(r)}.</h2><p>Dein Konto: ${money(S.cash)}. Das reicht nicht.</p><p>Da klingelt das Telefon. Es ist Sterling Lux. „Ich hab gehört, es läuft nicht so... Ich übernehm alles. ${money(haiOffer())}. Unterschreib einfach.“</p><p>Pops schaut dich an. Er sagt nichts. Er muss nichts sagen.</p>`,
       [...(S.loanUsed?[]:[{label:`Tante Gisela fragen (leiht ${money(r-S.cash)}, nächsten Freitag +${money(Math.ceil((r-S.cash)*1.5/10)*10)} zurück)`,cls:'go',fn:()=>ACT.loan()}]),
