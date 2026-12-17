@@ -707,12 +707,13 @@ function actCup(then){S.acts.cup=true;scene('Akt 2: Der Pimp-Cup',[['pops','idle
   ['pops','Ich hatte damals eine Batterie und Mut. Okay, und drei Batterien. Aber vor allem Mut.',{pops:'smug',du:'smug'}]],
   [{label:'Auf zum Bounce-Off!',cls:'go',fn:then}]);}
 /* Zwischenspiel: first time the cup comes home. */
-function actCupHome(){S.acts.home=true;scene('Zwischenspiel: Der Cup kommt heim',[['pops','idle'],['du','idle'],['sterling','smug']],[
+function actCupHome(){S.acts.home=true;scene('Zwischenspiel: Der Cup kommt heim',[['pops','idle'],['du','idle'],['sterling','sad']],[
   ['','Sonntag. Der Pimp-Cup steht im Schaufenster. Pops poliert ihn. Seit sechs Stunden. Er hat ihm einen Namen gegeben: „Chantal“.',{pops:'smug'}],
   ['pops','Kind. Weißt du, was du da getan hast?',{pops:'idle',du:'shock'}],
   ['du','Ich hab gehüpft.',{du:'smug'}],
   ['pops','Du hast die Ehre dieser Familie zurückgehüpft. Ich ruf deine Tante an. Alle Tanten.',{pops:'cry',du:'hyped'}],
-  ['','Gegenüber zieht Sterling Lux die Jalousien runter. Man hört etwas Teures zerbrechen.',{sterling:'shock'}]],
+  ['','Gegenüber zieht Sterling Lux die Jalousien runter. Man hört etwas Teures zerbrechen.',{sterling:'shock'}],
+  ['sterling','(durch die Jalousie) Genießt es, solange er bei euch steht! Samstag hol ich ihn mir zurück. Mit Zinsen!',{sterling:'angry',pops:'smug',du:'smug'}]],
   [{label:'Weiter',cls:'go'}]);}
 /* Akt 4: when the house gets within reach, Sterling races you for it. */
 function actRace(){S.acts.race=true;scene('Akt 4: Wettlauf ums Haus',[['pops','idle'],['du','idle'],['sterling','smug']],[
