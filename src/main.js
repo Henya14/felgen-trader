@@ -103,6 +103,13 @@ function custMood(c){if(c.step==='left')return 'leave';if(c.step==='done')return
   return c.mood||(c.step==='arrive'?'idle':'talk');}
 const custSrc=c=>{const f=c.fig||CFIG[c.name]||CTYPE[c.type];let m=custMood(c);if(m==='idle'&&!IDLEPIC.has(f))m='talk';return `art/cust_${f}${m==='idle'?'':'_'+m}.webp`;};
 let NEXTING=false; /* the leaving car is on screen; a second click must not skip a customer */
+/* The customer flow is a row of screens. VIEW only says whether the "Felge holen" screen is open while a
+   customer waits; it is UI state, never saved, and falls back to the scene as soon as the step or customer changes. */
+let VIEW='scene',VIEWC=null;
+function curView(){const c=S.customer;
+  if(S.phase!=='customer'||!c)return S.phase;
+  if(VIEWC!==c||c.step!=='arrive'){VIEWC=c;VIEW='scene';}
+  return VIEW;}
 let LASTCUST='',DROVE=null,LEFTC=null;const custReactOnce=c=>{const s=custSrc(c);if(DROVE!==c)return 'walkin';if(s===LASTCUST)return '';LASTCUST=s;return custReact(c);};
 const driveIn=c=>{if(DROVE===c)return '';DROVE=c;LASTCUST=custSrc(c);return ' drivein';};
 function custReact(c){for(const [k,cl] of [['laugh','shake'],['sweat','sweat'],['close','shake'],['leave','leave'],['fair','jump'],['cheap','jump'],['greedy','jump']])if(CUST[k].includes(c.msg))return cl;return '';}
@@ -659,7 +666,9 @@ const ACT={
   dism(id){const i=S.sets.findIndex(x=>x.id==id);if(i<0)return;SK.forEach(k=>S.parts.push(S.sets[i].parts[k]));S.sets.splice(i,1);renderAll();},
   box(id){const i=S.boxes.findIndex(x=>x.id==id);if(i<0)return;const b=S.boxes[i];S.boxes.splice(i,1);
     const ps=SK.map(k=>{let v=null;if(k==='stern'&&Math.random()<.6)v=TYPES[b.type].stern;if(k==='size'&&Math.random()<.6)v=TYPES[b.type].size;return mkPart(k,v,rollTier(-.05),false);});if(S.pack){S.boxes.splice(i,0,b);openPack();return;}S.pack={title:'Altsatz von '+b.from,kind:'schrott',take:2,open:[],pick:[],parts:ps};play('clonk');renderAll();openPack();},
-  mount(id){const c=S.customer;if(!c||c.step!=='arrive')return;const i=S.sets.findIndex(x=>x.id==id);if(i<0)return;
+  build(){if(!S.customer||S.customer.step!=='arrive')return;VIEW='build';play('whoosh');render();scrollTo({top:0,behavior:'smooth'});},
+  back(){VIEW='scene';render();scrollTo({top:0,behavior:'smooth'});},
+  mount(id){const c=S.customer;if(!c||c.step!=='arrive')return;VIEW='scene';scrollTo({top:0,behavior:'smooth'});const i=S.sets.findIndex(x=>x.id==id);if(i<0)return;
     const set=S.sets.splice(i,1)[0];allParts(set).forEach(p=>p.hidden=false);c.set=set;c.m=matchInfo(set,c.wish);c.q=setQ(set);
     c.base=c.budget*(.25+.95*Math.pow(c.m.ratio,1.5))*(c.m.all?1.2:1)*QMULT[c.q]; /* a set that ignores the wish pays far less */
     c.step='spin';
@@ -744,7 +753,7 @@ document.addEventListener('keyup',e=>{if(e.code==='Space'&&keyHold){e.preventDef
 
 /* ---------- render ---------- */
 document.addEventListener('click',e=>{const t=$('#hudtip');if(t&&!e.target.closest('[data-act=hud]'))t.remove();},true);
-function render(){renderHUD();renderStage();renderBench();renderSides();saveGame();musicStart(musicFor());maybeTour();}
+function render(){document.body.dataset.view=curView();document.body.dataset.step=S.phase==='customer'&&S.customer?S.customer.step:'';renderHUD();renderStage();renderBench();renderSides();saveGame();musicStart(musicFor());maybeTour();}
 function renderAll(){render();}
 function renderHUD(){
   const pc=Math.max(0,Math.min(100,Math.round(S.cash/BUILDING*100)));
@@ -784,7 +793,8 @@ const TOURS={
   ['.lager-row','Fertige Sätze landen im Lager. Einen hab ich dir schon hingestellt.'],
   ['[data-act=open]','Wenn du fertig bist: LADEN AUF! Dann kommen die Kunden.']],
  tour2:[['.bubble','Der Kunde sagt, was er will. Je mehr davon passt, desto mehr zahlt er.'],
-  ['.lager-row','Im Lager steht bei jedem Satz, wie viel davon passt. Mit „Montieren“ zeigst du ihm den Satz.'],
+  ['[data-act=build]','Hier geht’s in die Werkstatt: Lager und Werkbank.']],
+ tour3:[['.lager-row','Im Lager steht bei jedem Satz, wie viel davon passt. Mit „Montieren“ zeigst du ihm den Satz.'],
   ['.bk-order','Passt nichts? Bau schnell einen. Sein Auftrag steht hier, passende Teile haben ein ♥.']]};
 /* One step at a time: outline the element, scroll it into view, Pops explains. Skipping or finishing marks it done. */
 function tour(key){const steps=TOURS[key];if(!steps||S.tips[key]||$('#tour'))return;let i=0,el=null,raf=0;
@@ -813,10 +823,11 @@ function tour(key){const steps=TOURS[key];if(!steps||S.tips[key]||$('#tour'))ret
   addEventListener('resize',place);follow();show();}
 function maybeTour(){setTimeout(()=>{if($('#tour')||!$('#modal').hidden)return;
   if(S.phase==='morning'&&S.week===1&&S.day===0&&!S.tips.tour1){S.tips.morning=true;$('#tip')?.remove();tour('tour1');}
-  else if(S.phase==='customer'&&S.customer&&S.customer.step==='arrive'&&!S.tips.tour2){S.tips.arrive=true;$('#tip')?.remove();tour('tour2');}},500);}
+  else if(S.phase==='customer'&&S.customer&&S.customer.step==='arrive'&&VIEW==='scene'&&!S.tips.tour2){S.tips.arrive=true;$('#tip')?.remove();tour('tour2');}
+  else if(S.phase==='customer'&&S.customer&&S.customer.step==='arrive'&&VIEW==='build'&&!S.tips.tour3){tour('tour3');}},500);}
 const TIPS={
  morning:'Kauf eine <b>Kiste vom Schrottplatz</b> (ab 30 $, du suchst dir Teile aus) oder Teile beim Händler. Unten im <b>Felgen-Baukasten</b>: in jedem Reiter ein Teil antippen, die große Felge zeigt das Ergebnis. Dann „Satz bauen“. Einen Startsatz hast du schon im Lager.',
- arrive:'Vergleich die <b>Wünsche</b> (Stern, Lippe, Größe, Finish, manchmal ein Spinner) mit deinen Sätzen im Lager. Je mehr passt, desto mehr zahlt der Kunde. Dann „Montieren“.',
+ arrive:'Lies die <b>Wünsche</b> (Stern, Lippe, Größe, Finish, manchmal ein Spinner). Je mehr passt, desto mehr zahlt der Kunde. Dann unten <b>„Felge holen“</b>.',
  spin:'<b>Gedrückt halten</b> (Maus, Finger oder Leertaste) und in der <b>grünen Zone</b> loslassen. Perfekt = mehr Geld.',
  haggle:'Schieb den Preis und sag ihn an. Zu hoch kostet <b>Geduld</b> (❤️). Ohne Herzen geht der Kunde. Die Schätzung von Pops ist nur eine Schätzung.',
  evening:'Abends: <b>Crew anheuern</b> und <b>Batterien</b> kaufen. Freitags ist Miete fällig, samstags ist Bounce-Off.'};
@@ -848,11 +859,14 @@ function renderStage0(){
   if(S.phase==='bounce'){renderBounce(st);return;}
   // customer
   const c=S.customer,T=TYPES[c.type];
+  if(c.step==='arrive'&&VIEW==='build'){
+    st.innerHTML=`<div class="strip">${ART==='gemini'?`<img class="stripfig${mir(custSrc(c),'R')}" src="${custSrc(c)}" alt="">`:''}<div class="strip-txt"><h2 style="margin:0">Felge für ${c.name}</h2><p class="muted" style="margin:2px 0 0">Nimm einen passenden Satz aus dem Lager und klick <b>„Montieren“</b>. Keiner da? Bau einen an der Werkbank.</p></div></div>
+    <div class="row"><button class="ghost" data-act="back">← Zurück zum Kunden</button></div>`;return;}
   const lv=c.set?Math.max(c.q,c.oldLv):c.oldLv, rim=c.set?c.set.parts:null; // before: tired steel wheels
   const chips=c.m?c.m.c.map(x=>`<span class="chip ${x.ok?'ok':'no'}">${x.ok?'✓':'✗'} ${x.k}</span>`).join(' '):[`Stern: ${c.wish.stern}`,`Größe: ${c.wish.size}`,`Finish: ${c.wish.finish}`].concat(c.wish.lippe?[`Lippe: ${c.wish.lippe}`]:[],c.wish.spinner?['Spinner!']:[]).map(x=>`<span class="chip">${x}</span>`).join(' ');
   let h=`<div class="row" style="justify-content:space-between"><h2>Kunde ${S.served}/${custPerDay()}: ${c.name}${c.vip?' <span class="chip" style="background:var(--yel);font-size:16px">VIP</span>':''}</h2><span class="muted">${T.name} · ${T.car}</span></div>
   <div class="scene${ART==='gemini'?' g':''}">${(()=>{const d=driveIn(c);c._drv=d?1:0;c._out=c.step==='left'?(LEFTC===c?2:(LEFTC=c,1)):0;return '';})()}${ART==='gemini'?`<img class="custfig ${c._drv?'walkin':c._out===1?'walkout':c._out===2?'gone':custReactOnce(c)}${mir(custSrc(c),c.step==='left'?'L':'R')}" src="${custSrc(c)}" alt="">`:''}<div class="carbox${c._drv?' drivein':c._out===1?' driveout':c._out===2?' gone':''}">${carArt(c.type,lv,rim,'ccar')}</div><div style="flex:1;min-width:220px"><div class="bubble">${c.msg}<div style="margin-top:6px">${chips}</div><div class="muted" style="margin-top:4px">${budgetTxt(c)}</div></div></div></div>`;
-  if(c.step==='arrive'){h+=`<p style="margin-top:16px"><b>Wähl im Lager einen Satz und klick „Montieren“.</b> Kein passender da? Schnell einen im Baukasten bauen.</p><button class="ghost" data-act="away">Kunde wegschicken</button>`;st.innerHTML=h;return;}
+  if(c.step==='arrive'){const ok=S.sets.some(x=>matchInfo(x,c.wish).all);h+=`<p class="muted" style="margin:10px 0 0">${S.sets.length?`Im Lager: ${S.sets.length} ${S.sets.length===1?'Satz':'Sätze'}${ok?', einer passt genau!':'.'}`:'Das Lager ist leer: du musst einen Satz bauen.'}</p><div class="row"><button class="go big-next" data-act="build">🔧 Felge holen</button><button class="ghost" data-act="away">Kunde wegschicken</button></div>`;st.innerHTML=h;return;}
   if(c.step==='spin'){h+=`<h3>Spin-Test</h3><div class="row"><div id="bigrimwrap">${rimSVG(c.set.parts,150,'bigrim')}</div><div style="flex:1;min-width:220px"><div class="big" id="rpm" style="font-size:26px">0 RPM</div><div id="meter"></div><div id="spinres"></div></div></div>`;st.innerHTML=h;spinTest(c);return;}
   if(c.step==='haggle'){
     const hint=S.crew.cousine?`Keke flüstert: <b>${money(c.kLo)} bis ${money(c.kHi)}</b>`:`Pops schätzt: <b>~${money(c.est)}</b> (Pops schätzt oft falsch)`;
