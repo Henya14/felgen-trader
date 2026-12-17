@@ -725,7 +725,7 @@ function intro(){scene('Akt 1: Die Mahnung',[['pops','faint'],['du','idle']],[
   ['pops','Und wenn wir genug haben, kaufen wir dem Vermieter das ganze Haus ab. Dann wirft uns keiner mehr raus. Nie wieder.',{pops:'hyped',du:'pleased'}]],
 [{label:'Ich übernehme den Laden!',cls:'go',fn:()=>{S.phase='morning';say('pops',pick(POPS.morning));render();}},{label:'Wie spielt man?',cls:'ghost',fn:()=>{help(intro);}},{label:'Credits',cls:'ghost',fn:()=>credits(intro)}]);}
 function help(back){modal(`<h2>So läuft ein Tag</h2>
-<p><b>1. Morgens:</b> Teile beim Händler kaufen oder eine Kiste vom Schrottplatz: Karten umdrehen, die besten aussuchen (Schrottkiste 3 → 1, Jumbo 5 → 2, Mega 5 → 3 mit mehr Bling).</p>
+<p><b>1. Morgens:</b> Teile beim Händler kaufen oder eine Kiste vom Schrottplatz: Karten umdrehen, die besten aussuchen (Schrottkiste 3 → 2, Jumbo 5 → 2, Mega 5 → 3 mit mehr Bling).</p>
 <p><b>2. Werkbank:</b> Im Felgen-Baukasten pro Reiter (Stern, Lippe, Nabendeckel, Finish, Größe) ein Teil antippen; die große Felge zeigt sofort das Ergebnis. Dann „Satz bauen“. Ein Satz = 4 gleiche Felgen aus 5 Teilen. <b>Das schlechteste Teil bestimmt die Qualität</b>: ein Schrott-Teil macht den ganzen Satz zu Schrott. Polieren macht Teile besser und deckt „???“ auf. Ab „Bling“ gibt es Ice, bei „Legendär“ Juwelen und den Pimp-Cup.</p>
 <p><b>3. Kunden:</b> Sprechblase lesen, „Felge holen“: einen passenden Satz bauen oder aus dem Lager nehmen. Fehlt ein Teil: Eilbestellung (teuer, einmal pro Kunde) oder Pops' Keller (gratis, rostig, ein Teil am Tag). Dann der <b>Hydraulik-Beat</b> (Knopf in der Farbe des Kreises drücken, wenn er die gelbe Linie trifft), das <b>Sprüche-Battle</b> (3 Karten: grüne Zahl = sicher, Balken = Zocken) und zum Schluss der Preis.</p>
 <p><b>Sammelalbum (📒 oben):</b> Jede Teil-Sorte, die du je hattest, klebt im Album, auch verkaufte. Volle Reihe: +2 Respekt. Reihe ganz in Sauber oder besser: Kunden zahlen für immer +5 %. Alles voll: +5 Respekt.</p>
@@ -886,9 +886,9 @@ function crateSlots(n){if(n>=SK.length){const o=SK.slice().sort(()=>Math.random(
 /* today's scrapyard: 4 crates, gone is gone. At least one Schrottkiste, at most one Mega. */
 function genCrates(){const ks=['schrott'];while(ks.length<4+(S.crew.oemer?2:0)){const r=Math.random();ks.push(r<.45?'schrott':r<.85||ks.includes('mega')?'jumbo':'mega');}
   S.crates=ks.map(k=>({k,sold:false}));}
-/* per part you keep: Schrott 15 $, Jumbo 25 $, Mega 33 $; better odds the more you pay. The Schrottkiste is a pick again
+/* per part you keep: Schrott 10 $, Jumbo 25 $, Mega 33 $; better odds the more you pay. The Schrottkiste is a pick again (2 of 3: pick 1 starved the parts supply, bot went bankrupt in week 5)
    (Henrik: keeping all three took the choice out of opening it) */
-const PACKS={schrott:{name:'Schrottkiste',n:3,take:1,price:15,shift:-.15,leg:.005,txt:'3 Teile, du nimmst 1. Eher was dir fehlt.'},
+const PACKS={schrott:{name:'Schrottkiste',n:3,take:2,price:20,shift:-.15,leg:.005,txt:'3 Teile, du nimmst 2. Eher was dir fehlt.'},
   jumbo:{name:'Jumbo-Kiste',n:5,take:2,price:50,shift:-.05,leg:.01,txt:'Von jedem Teil eins, du nimmst 2'},
   mega:{name:'Mega-Kiste',n:5,take:3,price:100,shift:.05,leg:.04,txt:'Von jedem Teil eins, du nimmst 3. Mehr Bling-Chance!'}};
 /* Opening a crate, like a booster pack: (1) the crate shakes, harder and harder, (2) it bursts with splinters,
