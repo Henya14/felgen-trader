@@ -159,8 +159,8 @@ const SFX={
   boo(){noise(1.3,{freq:380,vol:.45,type:'lowpass'});tone(130,1.1,{type:'sawtooth',vol:.07,slide:-30});},
   hat(at=0){noise(.04,{freq:8500,vol:.12,type:'highpass',at});},
   /* beat pads: short and punchy, so a press feels like a hit, not a sound effect */
-  hop(){tone(120,.07,{type:'sine',vol:.6,slide:-70});noise(.045,{freq:1900,vol:.32});},
-  tick(){tone(2600,.035,{type:'triangle',vol:.07});}};
+  tick(){tone(2600,.035,{type:'triangle',vol:.07});},
+  clap(at=0){noise(.12,{freq:1700,vol:.4,at});noise(.05,{freq:5000,vol:.15,type:'highpass',at});}};
 /* Recorded sounds (Freesound, all CC0; see CREDITS.md). Loaded once the audio context exists; until a buffer is ready,
    or if loading fails, every sound falls back to its synthesized version, so the game never goes silent. */
 /* Arrival horns: Henrik's candidates from Freesound (CREDITS.md). Which ones rotate is picked in the soundcheck and stored. */
@@ -172,7 +172,9 @@ const HORNSEL=(()=>{try{const a=JSON.parse(store.get('felgen-horns')||'null');if
 const SAMP={},SNAMES=[...HLIB.map(h=>h[0]).filter(n=>n!=='s_cucaracha'),'s_wrench1','s_wrench2','s_pump1','s_pump2','s_pump3','s_cruise','s_register','s_cheer','s_cucaracha','s_scratch','s_boing1','s_boing2','s_whoosh1','s_whoosh2','s_whoosh3','s_trombone'];
 function loadSamples(){if(SND.loading||!SND.ctx)return;SND.loading=true;
   SNAMES.forEach(n=>fetch('audio/'+n+'.mp4').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer();}).then(b=>SND.ctx.decodeAudioData(b)).then(buf=>{SAMP[n]=buf;}).catch(()=>{}));}
-function samp(n,o={}){const b=SAMP[n],c=SND.ctx;if(!b||!c)return false;const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=o.rate||1;g.gain.value=o.vol??1;s.connect(g).connect(SND.master);s.start(c.currentTime+(o.at||0));return true;}
+function samp(n,o={}){const b=SAMP[n],c=SND.ctx;if(!b||!c)return false;const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=o.rate||1;g.gain.value=o.vol??1;s.connect(g).connect(SND.master);const t0=c.currentTime+(o.at||0);
+  /* dur cuts a sample short with a quick fade, so fast pads don't pile up into mush */
+  if(o.dur){g.gain.setValueAtTime(o.vol??1,t0+o.dur*.6);g.gain.linearRampToValueAtTime(0,t0+o.dur);s.start(t0,0,o.dur);}else s.start(t0);return true;}
 const BOING={mode:store.get('felgen-boing')||'datei'};
 const SYN={...SFX};
 let lastHorn=-1;
@@ -180,7 +182,11 @@ Object.assign(SFX,{
   cash(){samp('s_register',{vol:.75})||SYN.cash();},
   brrt(at=0){samp(pick(['s_wrench1','s_wrench2']),{at,vol:.7})||SYN.brrt(at);},
   pump(){samp(pick(['s_pump1','s_pump2','s_pump3']),{vol:1.1})||SYN.pump();},
+  padV(){samp('s_pump2',{vol:1.2,rate:1.3,dur:.2})||SYN.pump();},
+  padH(){samp('s_pump3',{vol:1.3,rate:.7,dur:.22})||SYN.pssh();},
+  padJ(){samp('s_pump1',{vol:1.4,rate:.5,dur:.2});SYN.kick();},
   bonk(v=1){if(BOING.mode==='datei'&&samp(v>.6?'s_boing2':'s_boing1',{vol:.45+.55*v}))return;SYN.bonk(v);},
+  bonk1(){if(BOING.mode==='datei'&&samp('s_boing1',{vol:.75,dur:.2}))return;SYN.bonk(.45);}, /* Schrott card: only the first boing of the double-boing file */
   wobble(){if(BOING.mode==='datei'&&samp('s_boing2',{vol:.8,rate:.85}))return;SYN.wobble();},
   cheer(){samp('s_cheer',{vol:.75})||SYN.cheer();},
   fail(){samp('s_scratch',{vol:.85})||SYN.bad();},
@@ -609,6 +615,7 @@ let PKRUN=0;
 function openPack(){const P=S.pack;if(!P)return;const all=P.take>=P.parts.length,fresh=!P.open.length,run=++PKRUN;
   const cards=P.parts.map((p,i)=>`<div class="bp t${p.tier}${P.open.includes(i)?' open':''}${P.pick.includes(i)?' picked':''}${fresh?' hidden-card':''}" id="bp-${i}" data-act="flip" data-id="${i}"><div class="bp-in"><div class="bp-back">?</div><div class="bp-front"><span class="bp-word" style="color:${PKC[p.tier]}">${PKW[p.tier]}</span>${rimSVG(withPH({[p.slot]:p}),70)}<span class="sl">${SLOTS[p.slot][0]}</span><b>${p.v}</b><span class="tier" style="color:${TCOL[p.tier]}">${TIERS[p.tier]}</span></div></div><span class="bp-tick">✓ NEHMEN</span></div>`).join('');
   modal(`<h2>${P.title}</h2><p class="muted" id="bphint">${fresh?'Die Kiste wackelt …':all?'Ein Geschenk: alles gehört dir.':`Such dir <b>${P.take}</b> aus. Der Rest bleibt auf dem Schrottplatz.`}</p>
+    ${S.phase==='morning'||S.phase==='customer'?`<details class="bp-vibes" open><summary>📋 Heute gefragt</summary><div class="orders vibes">${vibes(todaysOrders())}</div></details>`:''}
     <div class="bp-stage">${fresh?`<div class="bp-crate" id="bpcrate">${crateSVG(P.kind||'schrott',150)}</div>`:''}<div class="bp-row">${cards}</div></div>
     <div class="row" style="justify-content:center;gap:8px;margin-top:14px"><button class="go" id="bptake" data-act="take"></button></div>`,[]);packUI();
   const alive=()=>run===PKRUN&&S.pack===P&&!$('#modal').hidden&&!!$('#bphint'); // another window may have replaced the crate
@@ -645,7 +652,7 @@ function partFx(p,el){const r=el&&el.getBoundingClientRect(),x=r?r.left+r.width/
     burst(x,y,46,GEMS.concat(['#fff','#ffd23f']),190,11);confetti(110);fx('JACKPOT!!!','#ff3fa4');play('fanfare');play('bling');say('pops',pick(POPS.reveal));}
   else if(p.tier>=3){burst(x,y,26,['#ffd23f','#fff3b0','#fff'],140,9);confetti(40);play('bling');say('pops',pick(POPS.reveal));}
   else if(p.tier===2){burst(x,y,12,['#2fbf9f','#bff5e8','#fff'],90,7);play('clonk');}
-  else if(p.tier===0){burst(x,y+30,10,['#a08b74','#8b7b6a','#cbbca9'],60,12);play('bonk',.45);}
+  else if(p.tier===0){burst(x,y+30,10,['#a08b74','#8b7b6a','#cbbca9'],60,12);play('bonk1');}
   else play('clonk');}
 const BK={tab:'stern',auto:false,tok:0,flash:null,bounce:null,last:null};
 /* ---------- actions ---------- */
@@ -696,7 +703,7 @@ const ACT={
   dism(id){const i=S.sets.findIndex(x=>x.id==id);if(i<0)return;SK.forEach(k=>S.parts.push(S.sets[i].parts[k]));S.sets.splice(i,1);renderAll();},
   box(id){const i=S.boxes.findIndex(x=>x.id==id);if(i<0)return;const b=S.boxes[i];S.boxes.splice(i,1);
     const ps=SK.map(k=>{let v=null;if(k==='stern'&&Math.random()<.6)v=TYPES[b.type].stern;if(k==='size'&&Math.random()<.6)v=TYPES[b.type].size;return mkPart(k,v,rollTier(-.05),false);});if(S.pack){S.boxes.splice(i,0,b);openPack();return;}S.pack={title:'Altsatz von '+b.from,kind:'schrott',take:2,open:[],pick:[],parts:ps};play('clonk');renderAll();openPack();},
-  fetch(){if(!S.customer||S.customer.step!=='arrive')return;VIEW='build';BK.last=null;play('whoosh');render();scrollTo({top:0,behavior:'smooth'});},
+  fetch(){if(!S.customer||S.customer.step!=='arrive')return;VIEW='build';BK.last=null;BK.tab=SK[0];play('whoosh');render();scrollTo({top:0,behavior:'smooth'});},
   back(){VIEW='scene';render();scrollTo({top:0,behavior:'smooth'});},
   eil(k){const c=S.customer;if(S.phase!=='customer'||!c||c.step!=='arrive'||c.eil)return;const v=wishSlots(c.wish)[k],cost=eilCost();if(!v||S.cash<cost)return;
     c.eil=true;S.cash-=cost;const p=mkPart(k,v,1,false);S.parts.push(p);S.sel[k]=p.id;BK.flash=p.id; /* c.eil is set before anything else: a double click buys once */
@@ -719,7 +726,7 @@ const ACT={
     S.respekt-=r.cost;play('cash');pow('#stage','✊ −'+r.cost,{size:26});renderAll();if(k==='kiste')openPack();},
   bagopen(){const c=S.customer;if(!c)return;c.bagSeen=true;ACT.box(c.trade);},
   bagkeep(){const c=S.customer;if(!c)return;c.bagSeen=true;pow('.lager-row','+ ALTSATZ',{size:24});play('clonk');renderAll();},
-  away(){const c=S.customer;if(!c)return;c.step='left';S.respekt=Math.max(0,S.respekt-1);c.msg=pick(CUST.leave);say('pops',pick(POPS.leave));pow('.custfig','PFFF!',{color:'#d0d0d0'});play('bad');renderAll();},
+  away(){const c=S.customer;if(!c)return;c.step='left';c._leftAt=performance.now();S.respekt=Math.max(0,S.respekt-1);c.msg=pick(CUST.leave);say('pops',pick(POPS.leave));pow('.custfig','PFFF!',{color:'#d0d0d0'});play('bad');renderAll();},
   toHaggle(){const c=S.customer;if(!c||c.step!=='spin')return;c.step='haggle';c.talk={round:1,base:c.max,deck:talkDeck(c),hand:null,done:false};
     say('pops','Erst reden, dann Preis. Erzähl ihm was Wahres über die Felgen. Bei ✗ lügst du, und das merkt er.');c.msg='Erzähl mir was über die Felgen.';renderStage();},
   line(i){const c=S.customer;if(!c||c.step!=='haggle'||!c.talk||c.talk.done)return;const T=c.talk,card=T.hand&&T.hand[+i];if(!card)return;
@@ -757,7 +764,10 @@ const ACT={
     renderStage();},
   counter(){const c=S.customer;if(c&&c.counter)deal(c.counter,true);},
   next(){if(NEXTING)return;const go=()=>{NEXTING=false;if(S.served>=custPerDay())toEvening();else nextCustomer();};
-    const car=$('.carbox'),c=S.customer;if(c&&c.step==='done'&&car&&!matchMedia('(prefers-reduced-motion: reduce)').matches){NEXTING=true;car.classList.add('driveout');play('arrive');$('.custfig')?.classList.add('walkout');setTimeout(go,1300);}else go();},
+    const car=$('.carbox'),c=S.customer;
+    /* a customer who walked off first finishes leaving (drive-out runs 1.7 s), so the next one never drives into the old car */
+    if(c&&c.step==='left'&&c._leftAt){const rest=1800-(performance.now()-c._leftAt);if(rest>0){NEXTING=true;setTimeout(go,rest);return;}}
+    if(c&&c.step==='done'&&car&&!matchMedia('(prefers-reduced-motion: reduce)').matches){NEXTING=true;car.classList.add('driveout');play('arrive');$('.custfig')?.classList.add('walkout');setTimeout(go,1300);}else go();},
   hire(k){const C=CREW[k];if(S.crew[k]||S.cash<C.cost)return;S.cash-=C.cost;S.crew[k]=true;fx(C.name.toUpperCase()+'!');play('fanfare');say(k,'Ich bin dabei. Wo ist die Kaffeemaschine?','hyped');render();},
   sleep(){BK.last=null;VIEW='scene';S.day++;S.phase='morning';S.served=0;S.today={sold:0,earned:0};genMarket();say('pops',pick(POPS.morning));render();},
   rent(){VIEW='scene';const r=rent();if(S.cash>=r){S.cash-=r;fx('MIETE BEZAHLT!');play('cash');say('pops','Miete bezahlt. Ich lieb dich. Sag’s keinem.');const go=()=>{S.phase='bounce';S.bounce=newBounce();render();};if(S.acts.cup)go();else{render();actCup(go);}}
@@ -814,7 +824,7 @@ function talkDone(c){c.talk.done=true;{const lo=c.max*rnd(.72,.95);c.kLo=r10(lo)
   if(S.crew.cousine)say('cousine',`Psst: der zahlt jetzt zwischen ${money(c.kLo)} und ${money(c.kHi)}.`,'talk');else say('pops',`Ich schätze, der zahlt irgendwas zwischen ${money(c.pLo)} und ${money(c.pHi)}. Eher in der Mitte. Glaub ich.`);
   c.msg='Na, was willst du dafür?';renderStage();}
 /* A customer who runs out of patience leaves; the set goes back to the Lager. */
-function walkOff(c){c.step='left';c.msg=pick(CUST.leave);S.respekt=Math.max(0,S.respekt-1);S.sets.push(c.set);say('pops',pick(POPS.leave));crewMood('sad');pow('.custfig','TSCHÜSS!',{color:'#ff4d4d',size:38});play('fail');renderAll();}
+function walkOff(c){c.step='left';c._leftAt=performance.now();c.msg=pick(CUST.leave);S.respekt=Math.max(0,S.respekt-1);S.sets.push(c.set);say('pops',pick(POPS.leave));crewMood('sad');pow('.custfig','TSCHÜSS!',{color:'#ff4d4d',size:38});play('fail');renderAll();}
 function deal(price,isCounter){const c=S.customer,f=price/c.max,fits=!c.m||c.m.ratio>=.6;S.cash+=price;S.today.sold++;S.today.earned+=price;S.stats.sold++;S.stats.earned+=price;
   let d=0;if(isCounter){d=1;c.msg=pick(CUST.fair);say('pops',pick(POPS.fair));}else if(f<=.7){d=2;c.msg=pick(CUST.cheap);say('pops',pick(POPS.cheap));}else if(f<=.95){d=1;c.msg=pick(CUST.fair);say('pops',pick(POPS.fair));}else{c.msg=pick(CUST.greedy);say('pops',pick(POPS.greedy));}
   if(!fits)d=0; /* Respekt only for a set that fits the wish */S.respekt+=d;crewSay();crewMood(f<=.7?'angry':f<=.95?'hyped':'smug');
@@ -991,7 +1001,8 @@ function renderStage0(){
    back down, hop). The hit rate sets the price factor exactly as the old spin test did (c.max from c.base). */
 function beatTest(c){
   const my=token,N=c.vip?16:12,BPM=92,SPB=60/BPM,LEAD=4,q=c.q;
-  const notes=[];let b=LEAD;for(let i=0;i<N;i++){notes.push({beat:b,k:i===N-1||i%6===5?'J':Math.random()<.5?'V':'H',j:null});b+=i<5?1:.75;}
+  const GAP=[1,1,1,1,1,.5,1,.5,.5,1,1,.5,1,.5,.5,1]; /* eighth-note grid: every arrow lands on the backing beat */
+  const notes=[];let b=LEAD;for(let i=0;i<N;i++){notes.push({beat:b,k:i===N-1||i%6===5?'J':Math.random()<.5?'V':'H',j:null});b+=GAP[i%GAP.length];}
   const endBeat=notes[N-1].beat+1.5,GOOD=.15+.01*Math.min(q,4),PERF=.09;
   /* The page clock drives the notes: the audio clock stays frozen while the browser blocks sound, and the beat must run anyway. */
   const clock=()=>performance.now()/1000;
@@ -1002,7 +1013,7 @@ function beatTest(c){
   /* hit feedback stays on the line and lasts a blink: a long effect would hide the next arrow */
   const flashLine=q=>{const b=lane.querySelector('.bline');b&&b.animate([{background:q==='p'?'#fff':'#ffd23f',boxShadow:`0 0 ${q==='p'?22:12}px ${q==='p'?8:4}px #ffd23f`,transform:'scaleX(2.4)'},{background:'#ffd23f',boxShadow:'none',transform:'none'}],{duration:170,easing:'ease-out'});
     judgeEl.animate([{transform:'scale(1.35)'},{transform:'none'}],{duration:150});};
-  const judge=k=>{if(!started||my!==token)return;move(k);play(k==='V'?'pump':k==='H'?'pssh':'hop');const now=(clock()-t0)/SPB;
+  const judge=k=>{if(!started||my!==token)return;move(k);play(k==='V'?'padV':k==='H'?'padH':'padJ');const now=(clock()-t0)/SPB;
     let best=null,bd=9;for(const n of notes)if(!n.j&&n.k===k){const d=Math.abs(n.beat-now)*SPB;if(d<bd){bd=d;best=n;}}
     if(best&&bd<PERF){best.j='p';perf++;judgeEl.textContent='PERFEKT!';flashLine('p');play('tick');}
     else if(best&&bd<GOOD){best.j='g';good++;judgeEl.textContent='gut';flashLine('g');}
@@ -1015,10 +1026,14 @@ function beatTest(c){
     else if(r>=.25){mult=.9;txt='Etwas aus dem Takt. Kunde zahlt etwas weniger.';say('pops',pick(POPS.spinGood));}
     else{mult=.75;c.patience=Math.max(1,c.patience-1);txt='Hydraulik-Salat! Kunde zahlt weniger, Geduld −1.';play('wobble');say('pops',pick(POPS.spinMiss));}
     c.max=r10(c.base*mult);c.spinRes=`${txt} <span class="muted">(${perf} perfekt, ${good} gut, ${miss} verpasst)</span>`;renderStage();};
-  $('#bgo').addEventListener('click',()=>{if(started)return;started=true;$('#bgo').remove();const ctx=ac();t0=clock()+.2;
-    if(ctx&&SND.on)for(let i=0;i<Math.ceil(endBeat)*2;i++){const at=.2+i*SPB/2;if(i%4===0||i%8===5)SFX.kick(at);if(i%4===2)SFX.pssh(at);SFX.hat(at);}});
+  $('#bgo').addEventListener('click',()=>{if(started)return;started=true;$('#bgo').parentElement.remove();const ctx=ac();t0=clock()+.2;
+    if(ctx&&SND.on)for(let i=0;i<Math.ceil(endBeat)*2;i++){const at=.2+i*SPB/2;if(i%4===0||i%8===5)SFX.kick(at);if(i%4===2)SFX.clap(at);SFX.hat(at);}});
+  let lastB=-1;
   (function loop(){if(my!==token)return;
     if(started){const beat=(clock()-t0)/SPB,W=lane.clientWidth-60;let h='';
+      if(beat>=0&&Math.floor(beat)>lastB){lastB=Math.floor(beat);const bl=lane.querySelector('.bline');
+        bl&&bl.animate([{boxShadow:'0 0 14px 4px #ffd23f'},{boxShadow:'none'}],{duration:220});lane.animate([{borderColor:'#ff3fa4'},{borderColor:''}],{duration:200});
+        const bd=car&&car.querySelector('.body');bd&&!bd.style.transform.includes('rotate')&&bd.animate([{translate:'0 0'},{translate:'0 4px'},{translate:'0 0'}],{duration:180});}
       for(const n of notes){const d=n.beat-beat;if(!n.j&&d<-.3){n.j='m';miss++;judgeEl.textContent='verpasst';}
         if(d>-.4&&d<4&&!n.j)h+=`<i class="bnote ${n.k}" style="left:${40+d*W/4-18}px">${n.k==='V'?'▲':n.k==='H'?'▼':'💥'}</i>`;}
       notesEl.innerHTML=h;if(beat>endBeat){finish();return;}}
@@ -1172,8 +1187,7 @@ function renderBench(){
   const open=SK.filter(k=>!selP[k]);if(!SLOTS[BK.tab])BK.tab='stern';const T=BK.tab;
   const sp=selP[T];
   let tools='';if(sp){const lab=sp.tier===2?'Ice drauf':sp.tier===3?'Juwelen drauf':'Polieren';
-    if(sp.tier<max)tools+=`<button class="sm" data-act="polish" data-id="${sp.id}" ${S.cash<POLISH[sp.tier]?'disabled':''}>${SLOTS[T][0]}: ${lab} ${POLISH[sp.tier]} $</button>`;
-    else if(sp.tier<4)tools+=`<span class="muted" style="font-size:11px">Juwelen kann nur Ice Wrench Ivy</span>`;
+    if(sp.tier>=max&&sp.tier<4)tools+=`<span class="muted" style="font-size:11px">Juwelen kann nur Ice Wrench Ivy</span>`;
     if(T==='finish'&&S.crew.airbrush)tools+=`<button class="sm pk" data-act="paint" data-id="${sp.id}" ${S.cash<60?'disabled':''}>Umlackieren 60 $</button>`;}
   const q=full?Math.min(...SK.map(k=>selP[k].tier)):null;
   /* What the customer at the counter wants, per slot (only while they wait for a set). */
@@ -1181,9 +1195,10 @@ function renderBench(){
   const wanted=p=>W[p.slot]!=null&&W[p.slot]===p.v;
   const list=S.parts.filter(p=>p.slot===T).sort((a,b)=>(wanted(b)-wanted(a))||(b.tier-a.tier));
   const chips=list.map(p=>{const on=S.sel[T]===p.id;
-    return `<div class="pc ${on?'sel':''} ${wanted(p)?'w':''} ${BK.flash===p.id?'just':''}" data-act="pick" data-id="${p.id}">${wanted(p)?'<span class="wish">♥ Wunsch</span>':''}${rimSVG(prev({...selP,[T]:p}),58)}${p.v}<br><span class="tier" style="color:${TCOL[p.tier]}">${TIERS[p.tier]}</span></div>`;}).join('')||`<span class="muted">Keine ${SLOTS[T][0]}-Teile. Kauf welche beim Händler oder eine Schrottkiste.</span>`;
+    const up=on&&p.tier<max?`<button class="pc-up" data-act="polish" data-id="${p.id}" ${S.cash<POLISH[p.tier]?'disabled':''}>⬆ ${p.tier===2?'Ice drauf':p.tier===3?'Juwelen':'Polieren'}<br>→ ${TIERS[p.tier+1]} · ${POLISH[p.tier]} $</button>`:'';
+    return `<div class="pc ${on?'sel':''} ${wanted(p)?'w':''} ${BK.flash===p.id?'just':''}" data-act="pick" data-id="${p.id}">${wanted(p)?'<span class="wish">♥ Wunsch</span>':''}${rimSVG(prev({...selP,[T]:p}),58)}${p.v}<br><span class="tier" style="color:${TCOL[p.tier]}">${TIERS[p.tier]}</span>${up}</div>`;}).join('')||`<span class="muted">Keine ${SLOTS[T][0]}-Teile. Kauf welche beim Händler oder eine Schrottkiste.</span>`;
   /* rush order: only while a customer waits, only for a wished part you don't have, once per customer, at a markup */
-  const eil=canMount&&W[T]&&!c.eil&&!S.parts.some(p=>p.slot===T&&!p.hidden&&p.v===W[T])?`<div class="eil"><button class="sm" data-act="eil" data-id="${T}" ${S.cash<eilCost()?'disabled':''}>🚚 Eilbestellung: ${T==='cap'?'Spinner':W[T]} (${TIERS[1]}) · ${money(eilCost())}</button><span class="muted">Der Kurier bringt’s sofort. Kostet extra, einmal pro Kunde.</span></div>`:'';
+  const eil=canMount&&W[T]&&!c.eil&&!S.parts.some(p=>p.slot===T&&!p.hidden&&p.v===W[T])?`<div class="eil"><button data-act="eil" data-id="${T}" ${S.cash<eilCost()?'disabled':''}>🚚 Eilbestellung: ${T==='cap'?'Spinner':W[T]} (${TIERS[1]}) · ${money(eilCost())}</button><span class="muted">Der Kurier bringt’s sofort. Kostet extra, einmal pro Kunde.</span></div>`:'';
   const order=canMount?`<div class="bk-order"><div class="bo-say"><b>📋 ${c.name}:</b> „${c.msg.replace(/<[^>]+>/g,'')}“<div class="muted" style="font-size:12px">${budgetTxt(c)}</div></div>${Object.entries(W).map(([k,v])=>{const sp=selP[k],ok=sp&&sp.v===v;return `<span class="chip ${sp?(ok?'ok':'no'):''}" data-act="tab" data-id="${k}">${sp?(ok?'✓':'✗'):'○'} ${k==='cap'?'Spinner!':SLOTS[k][0]+': '+v}</span>`;}).join('')}</div>`:'';
   bn.innerHTML=`<div class="panel"><h3 style="margin-top:0">Lager <span class="muted" style="font-size:13px">fertige Sätze</span></h3><div class="lager-row">${sets}${boxes}</div></div>
   <div class="panel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Werkbank: Felgen-Baukasten</h3></div>${order}
@@ -1196,7 +1211,7 @@ function renderBench(){
     <div class="bk-last"><span>${BK.last||'Tipp ein Teil an: es wandert sofort in die große Felge.'}</span></div>
     <div class="bk-chips" data-tab="${T}">${chips}</div>${eil}
     ${(()=>{const nx=SK.find((k,i)=>i>SK.indexOf(T)&&!selP[k])||SK.find(k=>k!==T&&!selP[k]);/* all five in: the bottom button builds too (it used to sit there greyed out) */
-      if(!nx&&full)return `<button class="bk-next go" data-act="build">${canMount?'Alle Teile drin: bauen &amp; montieren!':'Alle Teile drin: Satz bauen!'}</button>`;
+      if(!nx&&full)return ''; /* the build button sits under the big rim; a second one here only confused */
       return `<button class="bk-next ${selP[T]?'go':''}" data-act="tab" data-id="${nx||''}" ${nx?'':'disabled'}>${nx?`Nächstes Teil: ${SLOTS[nx][0]} →`:'Nächstes Teil →'}</button>`;})()}</div></div></div>`;
   const lr=$('.lager-row');if(lr){lr.scrollLeft=keepX;lr.scrollTop=keepY;}const nc=$('.bk-chips');if(nc)nc.scrollTop=keepC;
   BK.flash=null;BK.bounce=null; // animations play once, not on every later re-render

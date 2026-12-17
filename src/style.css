@@ -28,7 +28,8 @@ button.go{background:var(--grn);color:#fff}button.bad{background:var(--red);colo
    so the Lager and Baukasten below never move; the main button of a step stays visible at the bottom. */
 @media(min-width:951px){#stage{min-height:470px}
   #stage>button:last-child,#stage>.row:last-child{position:sticky;bottom:14px;z-index:3;margin-top:14px;align-self:flex-start}
-  #stage>.row:last-child{background:var(--paper);padding:8px 10px;border:2px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 rgba(0,0,0,.25)}}
+  #stage>.row:last-child{background:transparent;padding:0}}
+#stage>.row:empty{display:none} /* no empty sticky box once the beat started */
 /* Phone: Pops shrinks to a strip, the empty shop window and empty crew places step aside, so the game starts higher up. */
 @media(max-width:600px){#left .char .fig{height:66px}#left .char .rl,#right .char .rl{display:none}.char.shop:has(.cupw.muted){display:none}#right .char.empty{display:none}#right:not(:has(.char:not(.empty))){display:none}.char .fig{height:66px}}
 @media(max-width:950px){#game{grid-template-columns:minmax(0,1fr);padding:8px;gap:10px}.side{flex-direction:row!important;flex-wrap:wrap;gap:8px}.side>*{flex:1 1 150px}
@@ -279,3 +280,8 @@ body[data-step=spin] #stage>.scene.g,body[data-step=haggle] #stage>.scene.g{heig
 #hneedle{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;left:50%;background:var(--ink);border-radius:3px}
 #hneedle.in{background:#1f9e4f;box-shadow:0 0 0 3px #bff5cf}
 .eil{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:8px}.eil .muted{font-size:12px}
+/* upgrade lives on the picked part; rush order is a real button now */
+.pc-up{display:block;width:100%;margin-top:6px;padding:5px 4px;font-family:inherit;font-size:12px;font-weight:bold;line-height:1.2;border:2px solid var(--ink);border-radius:8px;background:#bfefff;cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
+.pc-up:disabled{opacity:.5;cursor:not-allowed}
+.eil button{font-size:17px;padding:10px 18px;min-height:46px}
+.bp-vibes{margin:0 0 8px;text-align:left}.bp-vibes summary{cursor:pointer;font-weight:bold;font-size:14px}.bp-vibes .orders{margin-top:6px}

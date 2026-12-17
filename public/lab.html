@@ -71,6 +71,20 @@ input[type=range]{width:100%;accent-color:var(--pink)}
 .burst{position:absolute;z-index:8;font-size:26px;pointer-events:none}
 #hd-m{transition:width .7s cubic-bezier(.3,1.5,.5,1)}
 @media(max-width:600px){.sc{width:calc(50% - 5px)}.bigpop b{font-size:44px}}
+.sc .fx{display:flex;flex-direction:column;gap:3px}
+.cbar{position:relative;display:block;height:16px;border:2px solid var(--ink);border-radius:8px;background:#ffb3b3;overflow:hidden}
+.cbar i{position:absolute;left:0;top:0;bottom:0;background:#5fd48c}.cbar em{position:absolute;left:6px;top:-1px;font-style:normal;font-weight:bold;font-size:12px}
+.odds{display:flex;gap:6px}.odds b{font-family:'Luckiest Guy',Impact;font-size:16px;padding:1px 6px;border-radius:8px;border:2px solid var(--ink)}
+.odds .w{background:#c8f7d9;color:#0d6b33}.odds .l{background:#ffd0d0;color:#9b1c1c}
+.sc.gamble{background:repeating-linear-gradient(135deg,#fff,#fff 10px,#fffbea 10px,#fffbea 20px)}
+.roller{position:absolute;z-index:9;transform:translateX(-50%);pointer-events:none;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 10px 10px;box-shadow:4px 4px 0 var(--ink)}
+.roller .rl{font-family:'Luckiest Guy',Impact;font-size:18px;text-align:center;margin-bottom:4px}
+.roller .rb{position:relative;width:300px;max-width:70vw;height:26px;border:3px solid var(--ink);border-radius:13px;background:#ff8a8a;overflow:hidden;box-shadow:3px 3px 0 var(--ink)}
+.roller .rb i{position:absolute;left:0;top:0;bottom:0;background:#3ccf73}
+.roller .rb s{position:absolute;top:-4px;bottom:-4px;width:6px;margin-left:-3px;background:var(--ink);border:1px solid #fff}
+.roller.win .rb{animation:rwin .5s}.roller.lose .rb{animation:rlose .4s}
+@keyframes rwin{50%{transform:scale(1.2);box-shadow:0 0 24px 8px #3ccf73}}
+@keyframes rlose{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 </style>
 </head>
 <body>
@@ -360,7 +374,7 @@ A:{name:'A · Pokerface',how:'Muskel-Mario hat ein geheimes Limit. Du darfst <b>
   $('#ha-deal').onclick=()=>{if(over)return;over=true;const v=+r.value;
    if(v<=max){play('s_register',.6);$('#ha-fig').src=FACE(v/max>.9?'happy':'laugh');$('#ha-say').textContent='„Deal!“';
     showRes(res,`<h3>Deal für ${money(v)}!</h3><p>Sein Limit war <b>${money(max)}</b>. Du hast <b>${Math.round(v/max*100)} %</b> rausgeholt.${poker?' (Er hatte ein Pokerface.)':''}</p>`);}
-   else{play('s_trombone',.5);$('#ha-fig').src=FACE('leave');$('#ha-say').textContent='„Tschüss.“';
+   else{play('s_scratch',.5);$('#ha-fig').src=FACE('leave');$('#ha-say').textContent='„Tschüss.“';
     showRes(res,`<h3>Kunde weg!</h3><p>Sein Limit war <b>${money(max)}</b>, du wolltest ${money(v)}.${poker?' Er hatte ein Pokerface.':''}</p>`);}};}},
 B:{name:'B · Sprüche-Battle',how:'Mario will <b>Gold, 26 Zoll, Stern</b>. Jede Runde ziehst du 3 Sprüche und spielst einen. Sprüche, die zu seinen Wünschen passen, <b>heben sein Limit</b>. Lügen und Druck können nach hinten losgehen. Nach 3 Runden nennst du den Preis. Die Laune-Leiste zeigt grob, wie spendabel er gerade ist.',
  ingame:'Im Spiel: die Wünsche aus dem Baukasten bekommen beim Verkauf eine zweite Bedeutung.',
@@ -386,7 +400,7 @@ B:{name:'B · Sprüche-Battle',how:'Mario will <b>Gold, 26 Zoll, Stern</b>. Jede
    const rg=$('#hb-rg');rg.oninput=()=>$('#hb-pv').textContent=money(+rg.value);
    $('#hb-go').onclick=()=>{if(over)return;over=true;const v=+rg.value,L=r10(lim);
     if(v<=L){play('s_register',.6);$('#hb-fig').src=FACE('laugh');showRes(res,`<h3>Deal für ${money(v)}!</h3><p>Ohne Sprüche hätte er höchstens <b>${money(base)}</b> gezahlt. Mit deinen Sprüchen lag sein Limit bei <b>${money(L)}</b>. Du hast ${Math.round(v/L*100)} % davon geholt.</p>`);}
-    else{play('s_trombone',.5);$('#hb-fig').src=FACE('leave');showRes(res,`<h3>Zu viel!</h3><p>Sein Limit lag bei <b>${money(L)}</b> (ohne Sprüche ${money(base)}). Du wolltest ${money(v)}.</p>`);}};};
+    else{play('s_scratch',.5);$('#hb-fig').src=FACE('leave');showRes(res,`<h3>Zu viel!</h3><p>Sein Limit lag bei <b>${money(L)}</b> (ohne Sprüche ${money(base)}). Du wolltest ${money(v)}.</p>`);}};};
   const hand=()=>{if(pat<=0){over=true;$('#hb-fig').src=FACE('leave');$('#hb-hand').innerHTML='';showRes(res,'<h3>Er hat genug!</h3><p>Zu viel Druck: Geduld leer, Kunde weg.</p>');play('s_trombone',.5);return;}
    if(round>3){deal();return;}$('#hb-r').textContent=round;
    const hd=draw();$('#hb-hand').innerHTML=hd.map((c,i)=>`<button class="lcard" data-i="${i}">${c.t}<br><span class="tag">${c.tag}</span></button>`).join('');
@@ -406,7 +420,7 @@ C:{name:'C · Preisleiter',how:'Der Preis <b>steigt von selbst</b>, immer schnel
   const loop=now=>{if(!alive('haggle',t)||over)return;const dt=(now-last)/1000;last=now;
    p+=(18+p*.22)*dt;$('#hc-p').textContent=money(r10(p));
    const [ps,s]=POSE(p,max);if(ps!==pose){pose=ps;$('#hc-fig').src=FACE(ps);$('#hc-say').textContent=s;}
-   if(p>max*1.04){over=true;play('s_trombone',.5);$('#hc-fig').src=FACE('leave');$('#hc-say').textContent='„Ich bin raus.“';showRes(res,`<h3>Zu gierig!</h3><p>Bei ${money(r10(p))} ist er gegangen. Sein Limit war <b>${money(max)}</b>.</p>`);return;}
+   if(p>max*1.04){over=true;play('s_scratch',.5);$('#hc-fig').src=FACE('leave');$('#hc-say').textContent='„Ich bin raus.“';showRes(res,`<h3>Zu gierig!</h3><p>Bei ${money(r10(p))} ist er gegangen. Sein Limit war <b>${money(max)}</b>.</p>`);return;}
    requestAnimationFrame(loop);};
   requestAnimationFrame(loop);}}};
 
@@ -513,9 +527,9 @@ C:{name:'Runde 2 · Dreirad-Duell (neu)',how:'Du und Sterling fahren <b>gleichze
 
 /* ================= frame ================= */
 /* Space goes to the game you touched last; each game registers its own handlers. */
-/* ===== Sprüche-Battle 2: keep 2 + draw 1, chain bonus, customer taste, closer, bluff, swap ===== */
+/* ===== Sprüche-Battle 2: keep 2 + draw 1, safe small lines vs. gambles, chain, taste, closer, swap ===== */
 HAGGLE.D={name:'D · Sprüche-Battle 2 ✨',
- how:'Jede Karte zeigt oben rechts, <b>was sie bringt</b>, schon mit allen Boni drin. Du behältst die 2 anderen Karten, 1 neue kommt dazu. <b>Kette:</b> wahre ✓-Sprüche hintereinander bringen extra. <b>Geschmack ♥:</b> die Lieblings-Sorte des Kunden zählt doppelt. <b>Closer:</b> Runde 3 zählt ×1,5. <b>Bluff:</b> eine Lüge (✗) klappt nur über der Bluff-Linie. <b>Tausch:</b> einmal neue Hand für 1 ❤️.',
+ how:'<b>Sichere Karten</b> bringen wenig (die Zahl wird gewürfelt). <b>Zock-Karten</b> zeigen einen Chance-Balken: grün = Gewinn, rot = Verlust. Beim Ausspielen pendelt eine Nadel und landet. <b>Bluff:</b> je besser die Laune, desto größer die Chance. <b>Kette:</b> Wahrheiten hintereinander bringen extra. <b>Geschmack ♥:</b> Lieblings-Sorte ×2 (auch beim Verlust!). <b>Closer:</b> Runde 3 ×1,5. <b>Tausch:</b> einmal neue Hand für 1 ❤️.',
  ingame:'Im Spiel: würde den jetzigen Sprüche-Battle ersetzen.',
  start(box,res,t){
   const PPL=[
@@ -524,49 +538,54 @@ HAGGLE.D={name:'D · Sprüche-Battle 2 ✨',
    {f:'erik',n:'Excel-Erik',like:'Qualität',hi:'„Ich zahle für Qualität. Nachweisbare Qualität. Ich hab eine Spalte dafür.“'},
    {f:'mario',n:'Muskel-Mario',like:'Charme',hi:'„Ich bin innen drin ein Softie, Bro. Sei nett zu mir.“'}];
   const P=PPL[Math.floor(Math.random()*PPL.length)],F=p=>`art/cust_${P.f}_${p}.webp`,er=P.fem?'sie':'er';
-  const W=[['Stern','Wire',.09,'„Wire-Speichen, genau wie du wolltest. Handverlesen.“','„Das sind Wire-Speichen. Guck nicht so genau hin.“','„Das sind doch keine Wire!“'],
-   ['Größe','26"',.08,'„26 Zoll. Größer geht im ganzen Viertel nicht.“','„Das sind 26 Zoll. Ehrlich. Ungefähr.“','„Ich kann messen!“'],
-   ['Finish','Gold',.09,'„Gold wie im Musikvideo.“','„Das glänzt wie Gold. Bei Nacht.“','„Das ist doch kein Gold!“'],
-   ['Lippe','tief',.07,'„Lippe tief: da passt deine Faust rein.“','„Die Lippe ist tief. Wenn du die Augen zukneifst.“','„Die Lippe ist ganz anders!“']];
+  const W=[['Stern','Wire','„Wire-Speichen, genau wie du wolltest. Handverlesen.“','„Das sind Wire-Speichen. Guck nicht so genau hin.“','„Das sind doch keine Wire!“'],
+   ['Größe','26"','„26 Zoll. Größer geht im ganzen Viertel nicht.“','„Das sind 26 Zoll. Ehrlich. Ungefähr.“','„Ich kann messen!“'],
+   ['Finish','Gold','„Gold wie im Musikvideo.“','„Das glänzt wie Gold. Bei Nacht.“','„Das ist doch kein Gold!“'],
+   ['Lippe','tief','„Lippe tief: da passt deine Faust rein.“','„Die Lippe ist tief. Wenn du die Augen zukneifst.“','„Die Lippe ist ganz anders!“']];
   /* 1 or 2 wishes missed, so there is always something to bluff about */
   const met=W.map(()=>true);[0,1,2,3].sort(()=>Math.random()-.5).slice(0,Math.random()<.5?1:2).forEach(i=>met[i]=false);
-  const base=r10(rnd(300,380));let lim=base,round=1,pat=3,over=false,chain=0,boost=false,swapped=false,busy=false;const log=[];
+  const base=r10(rnd(300,380));let lim=base,round=1,pat=3,over=false,chain=0,boost=false,trust=0,swapped=false,busy=false;const log=[];
   let id=0;const deck=[],add=o=>deck.push({id:id++,...o});
-  W.forEach(([tag,v,d,tr,li,re],i)=>add(met[i]?{kind:'wish',tag,t:tr,d}:{kind:'lie',tag,t:li,d,r:re}));
-  add({kind:'honor',tag:'Ehre',t:'„Pops hat sie persönlich poliert.“',d:.04,r:'„Respekt an Pops.“'});
-  add({kind:'charm',tag:'Charme',t:'„Für dich mach ich’s mit Liebe.“',d:.04,r:'„Hör auf, ich werd rot.“'});
-  add({kind:'shine',tag:'Qualität',t:'„So sauber, du siehst dein Gehalt drin.“',d:.05,r:'„Ich seh mich da drin!“'});
+  W.forEach(([tag,v,tr,li,re])=>{const i=W.findIndex(w=>w[0]===tag);add(met[i]?{kind:'wish',tag,t:tr}:{kind:'lie',tag,t:li,r:re});});
+  add({kind:'honor',tag:'Ehre',t:'„Pops hat sie persönlich poliert.“',r:'„Respekt an Pops.“'});
+  add({kind:'charm',tag:'Charme',t:'„Für dich mach ich’s mit Liebe.“',r:'„Hör auf, ich werd rot.“'});
+  add({kind:'shine',tag:'Qualität',t:'„So sauber, du siehst dein Gehalt drin.“',r:'„Ich seh mich da drin!“'});
+  add({kind:'trust',tag:'Kompliment',t:'„Dein Schlitten hat Seele, Bruder. Das sieht man selten.“',r:'„Endlich sagt’s mal einer.“'});
   add({kind:'risk',tag:'Risiko',t:'„Die hatte schon ein Rapper drauf.“'});
+  add({kind:'jack',tag:'Alles oder nichts',t:'„Nimm sie jetzt. Sonst holt Sterling Lux sie heute Abend.“'});
   add({kind:'push',tag:'Druck',t:'„Nur heute! Morgen doppelt so teuer.“'});
   add({kind:'calm',tag:'Kaffee',t:'„Setz dich erstmal. Kaffee?“'});
   add({kind:'hype',tag:'Pops ruft',t:'Pops ruft aus der Werkstatt: „Der Junge hat Gold in den Händen!“'});
-  const KM={wish:['✓','Wahrheit'],lie:['✗','Bluff'],honor:['🙏','Ehre'],charm:['💋','Charme'],shine:['✨','Qualität'],risk:['🎲','Risiko'],push:['⏰','Druck'],calm:['☕','Kaffee'],hype:['📣','Pops ruft']};
-  const RULE={wish:c=>`Stimmt: ${c.tag} ist ✓. Wahrheiten hintereinander = Kette.`,lie:c=>`Gelogen: ${c.tag} ist ✗. Klappt nur über der Bluff-Linie.`,honor:()=>'Kleiner Bonus.',charm:()=>'Kleiner Bonus.',shine:()=>'Kleiner Bonus.',
-   risk:()=>'50/50: Glück oder Pech.',push:()=>'Bonus, kostet aber 1 ❤️ Geduld.',calm:()=>'Kein Geld, aber 1 ❤️ zurück.',hype:()=>'Nächster Spruch zählt doppelt. Auch Pech!'};
-  const pc=x=>`${x>0?'+':x<0?'−':'±'}${Math.round(Math.abs(x)*100)} %`;
-  let pile=deck.slice().sort(()=>Math.random()-.5);const draw=()=>pile.shift();
-  let hand=[draw(),draw(),draw()];
+  const KM={wish:['✓','Wahrheit'],lie:['✗','Bluff'],honor:['🙏','Ehre'],charm:['💋','Charme'],shine:['✨','Qualität'],trust:['🤝','Kompliment'],risk:['🎲','Risiko'],jack:['💰','Alles oder nichts'],push:['⏰','Druck'],calm:['☕','Kaffee'],hype:['📣','Pops ruft']};
   const moodPct=(L=lim)=>clamp(50+(L/base-1)*160,5,100);
-  const moodFace=()=>{const m=moodPct();return m<25?'angry':m<42?'shock':m<65?'talk':m<85?'happy':'laugh';};let settleT=0;
-  const settle=()=>{clearTimeout(settleT);settleT=setTimeout(()=>{if(!over&&alive('haggle',t))$('#hd-fig').src=F(moodFace());},1100);};
-  /* the one place that knows what a line does: used for the badge (preview) and for playing it */
-  const calc=(c,luck)=>{let d=0,how='';
-   switch(c.kind){
-    case 'wish':d=c.d;how='✓ wahr';break;
-    case 'lie':if(moodPct()>=75){d=c.d;how='Bluff klappt';}else{d=-.15;how='Bluff fliegt auf';}break;
-    case 'risk':d=luck?.12:-.08;how=luck?'Glück':'Pech';break;
-    case 'push':d=.06;how='Druck';break;
-    case 'calm':case 'hype':break;
-    default:d=c.d;how=c.tag;}
-   const mods=[];
-   if(c.tag===P.like&&d){d*=2;mods.push('♥ ×2 Geschmack');}
-   if(c.kind!=='hype'&&boost&&d){d*=2;mods.push('📣 ×2 Pops');}
-   if(round===3&&d){d*=1.5;mods.push('🎯 ×1,5 Closer');}
-   if(c.kind==='wish'&&chain>=1){const cb=chain>=2?.06:.03;d+=cb;mods.push(`🔗 Kette ${pc(cb)}`);}
-   return {d,how,mods};};
-  const badge=c=>{if(c.kind==='calm')return ['+1 ❤️','neu'];if(c.kind==='hype')return ['×2 ➜','neu'];
-   if(c.kind==='risk'){const a=calc(c,true).d,b=calc(c,false).d;return [`${pc(a)} / ${pc(b)}`,'mix'];}
-   const d=calc(c).d;return [pc(d)+(c.kind==='push'?' −❤️':''),d>0?'pos':'neg'];};
+  /* Every card is a profile: chance p to win, a win range and a loss range (rolled when played).
+     Safe cards have p=1 and small numbers; the big numbers only come with a real chance to lose. */
+  const prof=c=>{switch(c.kind){
+    case 'wish':return {p:1,win:[.05,.09]};
+    case 'honor':case 'charm':case 'shine':return {p:1,win:[.02,.07]};
+    case 'trust':return {p:1,win:[.01,.04]};
+    case 'push':return {p:1,win:[.07,.12]};
+    case 'lie':return {p:clamp(.25+(moodPct()-50)/50*.35+trust,.15,.9),win:[.18,.28],lose:[-.3,-.2]};
+    case 'risk':return {p:.5,win:[.1,.16],lose:[-.12,-.06]};
+    case 'jack':return {p:.3,win:[.35,.45],lose:[-.18,-.12]};
+    default:return {p:1,win:[0,0]};}};
+  const mult=c=>{let m=1;const mods=[];
+   if(c.tag===P.like){m*=2;mods.push('♥ ×2 Geschmack');}
+   if(boost&&c.kind!=='hype'){m*=2;mods.push('📣 ×2 Pops');}
+   if(round===3){m*=1.5;mods.push('🎯 ×1,5 Closer');}
+   return {m,mods};};
+  const chainB=c=>c.kind==='wish'&&chain>=1?(chain>=2?.06:.03):0;
+  const pc=x=>`${x>0?'+':x<0?'−':'±'}${Math.round(Math.abs(x)*100)} %`;
+  const rng=([a,b],m,add=0)=>{let lo=a*m+add,hi=b*m+add;if(Math.abs(lo)>Math.abs(hi))[lo,hi]=[hi,lo]; /* small number first, also for losses */return Math.round(lo*100)===Math.round(hi*100)?pc(lo):`${pc(lo)}…${Math.round(Math.abs(hi)*100)} %`;};
+  const RULE={wish:c=>`Stimmt: ${c.tag} ist ✓. Sicher. Hintereinander = Kette.`,lie:c=>`Gelogen: ${c.tag} ist ✗. Bessere Laune = bessere Chance. Verlust kostet 1 ❤️.`,
+   honor:()=>'Sicher, aber klein.',charm:()=>'Sicher, aber klein.',shine:()=>'Sicher, aber klein.',trust:()=>'Klein. Aber dein nächster Bluff klappt öfter (+20 %).',
+   risk:()=>'Münzwurf.',jack:()=>'Selten, aber dann richtig.',push:()=>'Sicher, kostet aber 1 ❤️ Geduld.',calm:()=>'Kein Geld, aber 1 ❤️ zurück.',hype:()=>'Nächster Spruch zählt doppelt. Auch ein Verlust!'};
+  /* the card face: safe = one green range; gamble = a chance bar with both outcomes */
+  const face=c=>{if(c.kind==='calm')return `<span class="badge neu">+1 ❤️</span>`;if(c.kind==='hype')return `<span class="badge neu">×2 ➜</span>`;
+   const pr=prof(c),{m}=mult(c),cb=chainB(c);
+   if(pr.p>=1)return `<span class="badge pos">${rng(pr.win,m,cb)}${c.kind==='push'?' −❤️':''}</span>`;
+   const pp=Math.round(pr.p*100);
+   return `<span class="cbar"><i style="width:${pp}%"></i><em>${pp} %</em></span><span class="odds"><b class="w">${rng(pr.win,m)}</b><b class="l">${rng(pr.lose,m)}${c.kind==='lie'?' −❤️':''}</b></span>`;};
   box.innerHTML=`<div class="hud"><span id="hd-r"></span><span class="hearts" id="hd-p"></span></div>
    <div id="hd-board" style="position:relative">
    <div class="pills" id="hd-st"></div>
@@ -574,61 +593,72 @@ HAGGLE.D={name:'D · Sprüche-Battle 2 ✨',
     <div style="font-size:13px;margin-bottom:4px"><b>${P.n}</b> <span class="chip" style="background:#ffe0f0">♥ mag: ${P.like}</span> <span class="muted">· Satz montiert</span></div>
     <div class="say" id="hd-say">${P.hi}</div>
     <div style="margin-top:8px">${W.map(([tag,v],i)=>`<span class="chip ${met[i]?'ok':'no'}" style="margin:2px">${met[i]?'✓':'✗'} ${tag}: ${v}</span>`).join('')}</div>
-    <p style="margin:10px 0 4px">Laune <span class="muted" style="font-size:12px">(wie spendabel ${er} gerade ist)</span></p>
-    <div class="meter" id="hd-meter"><b id="hd-m" style="width:50%"></b><i style="left:75%;width:3px;background:#b3261e"></i></div>
-    <div class="muted" style="font-size:11px;text-align:right;margin-right:22%;color:#b3261e">▲ Bluff-Linie</div></div></div>
+    <p style="margin:10px 0 4px">Laune <span class="muted" style="font-size:12px">(wie spendabel ${er} gerade ist · bessere Laune = Bluff klappt öfter)</span></p>
+    <div class="meter" id="hd-meter"><b id="hd-m" style="width:50%"></b></div></div></div>
    <div style="padding:0 12px 12px"><div class="cards" id="hd-hand"></div>
     <div class="row" style="margin-top:8px"><button class="ghost" id="hd-swap">🔄 Hand tauschen (−1 ❤️, einmal)</button><button class="ghost" id="hd-stop">Genug geredet: Preis nennen</button></div>
     <details style="margin-top:8px"><summary class="muted" style="font-size:13px;cursor:pointer">Verlauf</summary><ol id="hd-log" class="muted" style="font-size:13px;margin:6px 0 0;padding-left:20px"></ol></details><div id="hd-end"></div></div></div>`;
+  const moodFace=()=>{const m=moodPct();return m<25?'angry':m<42?'shock':m<65?'talk':m<85?'happy':'laugh';};let settleT=0;
+  const settle=()=>{clearTimeout(settleT);settleT=setTimeout(()=>{if(!over&&alive('haggle',t))$('#hd-fig').src=F(moodFace());},1100);};
   const ui=()=>{$('#hd-m').style.width=moodPct()+'%';$('#hd-p').textContent='❤️'.repeat(Math.max(0,pat))+'🖤'.repeat(Math.max(0,3-pat));
    $('#hd-r').innerHTML=`Runde <b>${Math.min(round,3)}</b>/3`;
    const st=[];if(round===3)st.push('🎯 Letzte Runde: alles ×1,5');if(chain>=1)st.push(`🔗 Kette ${chain}: nächste Wahrheit ${chain>=2?'+6':'+3'} % extra`);
-   if(boost)st.push('📣 Nächster Spruch zählt ×2');st.push(moodPct()>=75?'😎 Über der Bluff-Linie: Lügen klappen':'🤨 Unter der Bluff-Linie: Lügen fliegen auf');
+   if(boost)st.push('📣 Nächster Spruch zählt ×2');if(trust)st.push('🤝 Nächster Bluff +20 % Chance');
+   st.push(`🎲 Bluff-Chance gerade: ${Math.round(prof({kind:'lie'}).p*100)} %`);
    $('#hd-st').innerHTML=over||round>3?'':st.map(x=>`<span>${x}</span>`).join('');
    $('#hd-swap').disabled=swapped||over||round>3;};
-  const renderHand=fresh=>{$('#hd-hand').innerHTML=hand.map((c,i)=>{const [bv,bc]=badge(c),m=calc(c,true).mods;
-    return `<button class="sc k-${c.kind}" data-i="${i}"><div class="hd"><span>${KM[c.kind][0]} ${KM[c.kind][1]}${c.kind==='wish'||c.kind==='lie'?' · '+c.tag:''}</span><span class="badge ${bc}">${bv}</span></div>
-     <div class="ln">${c.t}</div><div class="rule">${RULE[c.kind](c)}</div>${m.length?`<div class="mods">${m.map(x=>`<span>${x}</span>`).join('')}</div>`:''}</button>`;}).join('');
+  const deal3=()=>[...$('#hd-hand').children].forEach((x,k)=>x.animate([{transform:'translate(70px,-30px) rotate(14deg) scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:380,delay:k*100,fill:'backwards',easing:'cubic-bezier(.2,1.4,.5,1)'}));
+  const renderHand=fresh=>{$('#hd-hand').innerHTML=hand.map((c,i)=>{const mods=mult(c).mods.concat(chainB(c)?[`🔗 Kette +${chainB(c)*100} %`]:[]);
+    return `<button class="sc k-${c.kind}${prof(c).p<1?' gamble':''}" data-i="${i}"><div class="hd"><span>${KM[c.kind][0]} ${KM[c.kind][1]}${c.kind==='wish'||c.kind==='lie'?' · '+c.tag:''}</span></div>
+     <div class="fx">${face(c)}</div><div class="ln">${c.t}</div><div class="rule">${RULE[c.kind](c)}</div>${mods.length&&c.kind!=='calm'&&c.kind!=='hype'?`<div class="mods">${mods.map(x=>`<span>${x}</span>`).join('')}</div>`:''}</button>`;}).join('');
    [...$('#hd-hand').children].forEach(el=>el.onclick=()=>playCard(+el.dataset.i));
    if(fresh!=null){const el=$('#hd-hand').children[fresh];el&&el.animate([{transform:'translate(70px,-30px) rotate(14deg) scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:380,easing:'cubic-bezier(.2,1.4,.5,1)'});}};
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
-  /* juice: the card flies into the customer, the customer reacts, a big number pops with its maths */
+  const at=(fx,fy)=>{const bd=$('#hd-board'),fr=$('#hd-fig').getBoundingClientRect(),br=bd.getBoundingClientRect();return [fr.left-br.left+fr.width*fx,fr.top-br.top+fr.height*fy];};
+  /* the gamble moment: a chance bar over the customer, the needle swings and lands */
+  const roll=(p,u)=>new Promise(r=>{const bd=$('#hd-board'),sg=$('#hd-stage'),e=document.createElement('div');e.className='roller';e.style.left='50%';e.style.top=(sg.offsetTop+8)+'px';
+   e.innerHTML=`<div class="rl">Chance ${Math.round(p*100)} %</div><div class="rb"><i style="width:${p*100}%"></i><s></s></div>`;$('#hd-board').appendChild(e);const nd=e.querySelector('s');
+   const fin=u*100;nd.animate([{left:'0%'},{left:'100%'},{left:'10%'},{left:'90%'},{left:fin+'%'}],{duration:1100,easing:'cubic-bezier(.3,.1,.3,1)',fill:'forwards'});
+   let k=0;const tk=setInterval(()=>{if(++k>9)clearInterval(tk);play('s_whoosh2',.08);},110);
+   setTimeout(()=>{clearInterval(tk);nd.style.left=fin+'%';e.classList.add(u<p?'win':'lose');r();setTimeout(()=>e.remove(),900);},1150);});
   const fly=el=>new Promise(r=>{const a=el.getBoundingClientRect(),b=$('#hd-fig').getBoundingClientRect();
    const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height*.4-(a.top+a.height/2);el.style.position='relative';el.style.zIndex=7;
    const an=el.animate([{transform:'none'},{transform:'translate(0,-36px) rotate(-6deg) scale(1.1)',offset:.3},{transform:`translate(${dx}px,${dy}px) rotate(16deg) scale(.25)`,opacity:.1}],{duration:520,easing:'cubic-bezier(.5,0,.8,.2)',fill:'forwards'});an.onfinish=r;setTimeout(r,650); /* backstop: a paused animation must not freeze the game */});
-  const react=good=>{const f=$('#hd-fig');f.animate(good?[{transform:'none'},{transform:'translateY(-30px) scale(1.08) rotate(-3deg)'},{transform:'translateY(4px) scale(.96)'},{transform:'none'}]
+  const react=good=>{$('#hd-fig').animate(good?[{transform:'none'},{transform:'translateY(-30px) scale(1.08) rotate(-3deg)'},{transform:'translateY(4px) scale(.96)'},{transform:'none'}]
    :[{transform:'none'},{transform:'translateX(-14px) rotate(-3deg)'},{transform:'translateX(14px) rotate(3deg)'},{transform:'translateX(-9px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:520,easing:'ease-out'});};
-  const pop=(big,small,col)=>{const bd=$('#hd-board'),fr=$('#hd-fig').getBoundingClientRect(),br=bd.getBoundingClientRect();
-   const e=document.createElement('div');e.className='bigpop';e.style.left=(fr.left-br.left+fr.width/2)+'px';e.style.top=(fr.top-br.top+fr.height*.35)+'px';
-   e.innerHTML=`<b style="color:${col}">${big}</b>${small?`<small>${small}</small>`:''}`;bd.appendChild(e);setTimeout(()=>e.remove(),1700);};
-  const burst=(emo,n)=>{const bd=$('#hd-board'),fr=$('#hd-fig').getBoundingClientRect(),br=bd.getBoundingClientRect(),x0=fr.left-br.left+fr.width/2,y0=fr.top-br.top+fr.height*.4;
-   for(let k=0;k<n;k++){const s=document.createElement('span');s.className='burst';s.textContent=emo[k%emo.length];s.style.left=x0+'px';s.style.top=y0+'px';bd.appendChild(s);
+  const pop=(big,small,col)=>{const [x,y]=at(.5,.35),e=document.createElement('div');e.className='bigpop';e.style.left=x+'px';e.style.top=y+'px';
+   e.innerHTML=`<b style="color:${col}">${big}</b>${small?`<small>${small}</small>`:''}`;$('#hd-board').appendChild(e);setTimeout(()=>e.remove(),1700);};
+  const burst=(emo,n)=>{const [x0,y0]=at(.5,.4);
+   for(let k=0;k<n;k++){const s=document.createElement('span');s.className='burst';s.textContent=emo[k%emo.length];s.style.left=x0+'px';s.style.top=y0+'px';$('#hd-board').appendChild(s);
     const a=Math.random()*Math.PI*2,r=60+Math.random()*80;s.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*r}px),calc(-50% + ${Math.sin(a)*r-30}px)) scale(1.1) rotate(${(Math.random()-.5)*90}deg)`,opacity:0}],{duration:800+Math.random()*300,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>s.remove();}};
-  const leave=why=>{over=true;$('#hd-fig').src=F('leave');$('#hd-hand').innerHTML='';play('s_trombone',.5);showRes(res,`<h3>${P.n} ist weg!</h3><p>${why}</p>`);ui();};
+  const leave=why=>{over=true;$('#hd-fig').src=F('leave');$('#hd-hand').innerHTML='';play('s_scratch',.5);showRes(res,`<h3>${P.n} ist weg!</h3><p>${why}</p>`);ui();};
+  let pile=deck.slice().sort(()=>Math.random()-.5);const draw=()=>pile.shift();let hand=[draw(),draw(),draw()];
   const playCard=async i=>{if(busy||over||!alive('haggle',t)||round>3)return;const c=hand[i];if(!c)return;busy=true;
    const el=$('#hd-hand').children[i];[...$('#hd-hand').children].forEach(x=>{if(x!==el)x.style.opacity=.55;});
-   const luck=Math.random()<.5,r=calc(c,luck),d=r.d;
+   const pr=prof(c),{m,mods}=mult(c),cb=chainB(c),u=Math.random(),won=u<pr.p,R=([a,b])=>a+Math.random()*(b-a);
+   let d=0;if(c.kind!=='calm'&&c.kind!=='hype')d=won?R(pr.win)*m+cb:R(pr.lose)*m;
+   if(pr.p<1){el.animate([{transform:'none'},{transform:'translateY(-14px) scale(1.05)'}],{duration:200,fill:'forwards'});await roll(pr.p,u);if(!alive('haggle',t))return;}
    play('s_whoosh1',.5);await fly(el);if(!alive('haggle',t))return;
-   /* state after the line */
-   if(c.kind==='push')pat--;if(c.kind==='calm')pat=Math.min(3,pat+1);
+   if(c.kind==='push')pat--;if(c.kind==='calm')pat=Math.min(3,pat+1);if(c.kind==='lie'&&!won)pat--;
+   if(c.kind==='lie')trust=0;if(c.kind==='trust')trust=.2;
    if(c.kind==='hype')boost=true;else if(boost&&d)boost=false;
    chain=c.kind==='wish'?chain+1:0;
-   const before=moodPct();lim=clamp(lim*(1+d),base*.6,base*1.7);const after=moodPct();
-   let face='happy',say=c.r||'';
-   if(c.kind==='wish'){face='laugh';say=['„Genau das wollte ich hören.“','„Du verstehst mich.“','„Jaaa!“'][Math.floor(Math.random()*3)];}
-   else if(c.kind==='lie'){if(d>0){say='„Wirklich? …na gut, ich glaub dir.“';}else{face='angry';say=c.r;}}
-   else if(c.kind==='risk'){face=luck?'laugh':'angry';say=luck?'„WELCHER Rapper?! Erzähl!“':'„Glaub ich dir kein Wort.“';}
-   else if(c.kind==='push'){face='shock';say='„Stress mich nicht…“ *schwitzt*';}
-   else if(c.kind==='calm'){say='„…okay. Mit zwei Zucker.“';}
-   else if(c.kind==='hype'){face='shock';say='„Echt jetzt? Erzähl weiter!“';}
-   $('#hd-fig').src=F(face);const sb=$('#hd-say');sb.textContent=say;sb.animate([{transform:'scale(.7)'},{transform:'scale(1.06)'},{transform:'none'}],{duration:300});
-   const good=d>0||c.kind==='calm'||c.kind==='hype';react(good);settle();
+   lim=clamp(lim*(1+d),base*.6,base*1.8);
+   const say={wish:['„Genau das wollte ich hören.“','„Du verstehst mich.“','„Jaaa!“'][Math.floor(Math.random()*3)],
+    lie:won?'„Wirklich? …na gut, ich glaub dir.“':c.r,risk:won?'„WELCHER Rapper?! Erzähl!“':'„Glaub ich dir kein Wort.“',
+    jack:won?'„Sterling?! NEIN. Die gehören MIR!“':'„Dann soll er sie doch haben. Pff.“',push:'„Stress mich nicht…“ *schwitzt*',
+    calm:'„…okay. Mit zwei Zucker.“',hype:'„Echt jetzt? Erzähl weiter!“'}[c.kind]||c.r||'';
+   const react1=c.kind==='push'?'shock':d<0?'angry':d>=.15?'laugh':d>0?'happy':moodFace();
+   $('#hd-fig').src=F(react1);const sb=$('#hd-say');sb.textContent=say;sb.animate([{transform:'scale(.7)'},{transform:'scale(1.06)'},{transform:'none'}],{duration:300});
+   react(d>0||c.kind==='calm'||c.kind==='hype');settle();
+   const how=pr.p<1?(won?`🍀 geklappt (${Math.round(pr.p*100)} %)`:`💥 daneben (${Math.round(pr.p*100)} %)`):'';
    if(c.kind==='calm'){pop('+1 ❤️','Geduld zurück','#e0218a');burst(['❤️'],6);play('s_wrench2',.4);}
    else if(c.kind==='hype'){pop('×2!','nächster Spruch zählt doppelt','#ff9f1c');burst(['📣','⚡'],8);play('s_cheer',.3);}
-   else{pop(pc(d),[r.how,...r.mods].join(' · '),d>0?'#2fbf71':'#ff4d4d');burst(d>0?['💵','💸','✨']:['💢','😤'],d>0?Math.min(14,4+Math.round(d*80)):6);play(d>0?'s_register':'s_scratch',d>0?.35:.45);
-    if(d<=-.1)$('#hd-board').animate([{transform:'none'},{transform:'translate(-6px,2px)'},{transform:'translate(6px,-2px)'},{transform:'none'}],{duration:260});}
-   if(before<75&&after>=75){setTimeout(()=>{flash($('#hd-meter').parentElement,'BLUFF-LINIE GEKNACKT!','#b3261e');},350);}
-   log.push(`<b>${c.tag}</b>: ${[r.how,...r.mods].filter(Boolean).join(' · ')}${d?` = <b style="color:${d>0?'#1f9e4f':'#b3261e'}">${pc(d)}</b>`:c.kind==='calm'?' +1 ❤️':' ×2 aktiv'}`);$('#hd-log').innerHTML=log.map(x=>`<li>${x}</li>`).join('');
+   else{pop(pc(d),[how,...mods,cb&&won?`🔗 Kette +${cb*100} %`:''].filter(Boolean).join(' · '),d>0?'#2fbf71':'#ff4d4d');
+    burst(d>0?['💵','💸','✨']:['💢','😤'],d>0?Math.min(16,4+Math.round(d*60)):8);play(d>0?'s_register':'s_scratch',d>0?.35:.45);
+    if(d<=-.1)$('#hd-board').animate([{transform:'none'},{transform:'translate(-7px,2px)'},{transform:'translate(7px,-2px)'},{transform:'translate(-4px,1px)'},{transform:'none'}],{duration:300});
+    if(d>=.3)$('#hd-board').animate([{transform:'scale(1)'},{transform:'scale(1.02)'},{transform:'scale(1)'}],{duration:300});}
+   log.push(`<b>${c.tag}</b>: ${[how,...mods].filter(Boolean).join(' · ')}${d?` = <b style="color:${d>0?'#1f9e4f':'#b3261e'}">${pc(d)}</b>`:c.kind==='calm'?' +1 ❤️':' ×2 aktiv'}${c.kind==='lie'&&!won?' · −1 ❤️':''}`);$('#hd-log').innerHTML=log.map(x=>`<li>${x}</li>`).join('');
    /* keep the two other cards; only the played slot gets a new one */
    pile=pile.filter(x=>x.id!==c.id);hand.splice(i,1);const nx=draw();if(nx)hand.splice(i,0,nx);
    round++;ui();await wait(750);if(!alive('haggle',t))return;busy=false;
@@ -637,15 +667,15 @@ HAGGLE.D={name:'D · Sprüche-Battle 2 ✨',
   $('#hd-swap').onclick=()=>{if(busy||swapped||over||round>3)return;swapped=true;pat--;play('s_whoosh1',.5);
    [...$('#hd-hand').children].forEach(x=>x.animate([{transform:'none'},{transform:'translateY(60px) rotate(20deg)',opacity:0}],{duration:260,fill:'forwards'}));
    setTimeout(()=>{hand=[draw(),draw(),draw()].filter(Boolean);log.push('🔄 Hand getauscht: −1 ❤️');$('#hd-log').innerHTML=log.map(x=>`<li>${x}</li>`).join('');ui();if(pat<=0){leave('Zu viel Druck: Geduld leer.');return;}
-    renderHand();[...$('#hd-hand').children].forEach((x,k)=>x.animate([{transform:'translate(70px,-30px) rotate(14deg) scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:380,delay:k*90,fill:'backwards',easing:'cubic-bezier(.2,1.4,.5,1)'}));},270);};
+    renderHand();deal3();},270);};
   $('#hd-stop').onclick=()=>{if(!busy&&!over&&round<=3){round=4;ui();deal();}};
   const deal=()=>{$('#hd-hand').innerHTML='';$('#hd-swap').disabled=true;$('#hd-stop').disabled=true;ui();
    $('#hd-end').innerHTML=`<p><b>Jetzt den Preis nennen:</b></p><div class="price" id="hd-pv">${money(base)}</div><input type="range" id="hd-rg" min="100" max="900" step="10" value="${base}"><div class="row" style="margin-top:6px"><button class="pk" id="hd-go">Preis ansagen!</button></div>`;
    const rg=$('#hd-rg');rg.oninput=()=>$('#hd-pv').textContent=money(+rg.value);
-   $('#hd-go').onclick=()=>{if(over)return;over=true;const v=+rg.value,L=r10(lim);
+   $('#hd-go').onclick=()=>{if(over)return;over=true;clearTimeout(settleT);const v=+rg.value,L=r10(lim);
     if(v<=L){play('s_register',.6);$('#hd-fig').src=F(v/L<.85?'laugh':'happy');react(true);burst(['💵','💸','✨'],14);showRes(res,`<h3>Deal für ${money(v)}!</h3><p>Ohne Sprüche hätte ${er} höchstens <b>${money(base)}</b> gezahlt. Mit deinen Sprüchen lag das Limit bei <b>${money(L)}</b> (${pc(L/base-1)}). Du hast ${Math.round(v/L*100)} % davon geholt.</p>`);}
-    else{play('s_trombone',.5);$('#hd-fig').src=F(v/L>1.3?'angry':'shock');react(false);$('#hd-say').textContent=v/L>1.3?'„Bist du verrückt?! Ich geh.“':'„Uff… das ist mir zu viel.“';showRes(res,`<h3>Zu viel!</h3><p>Das Limit lag bei <b>${money(L)}</b> (ohne Sprüche ${money(base)}). Du wolltest ${money(v)}.</p>`);}};};
-  ui();renderHand();[...$('#hd-hand').children].forEach((x,k)=>x.animate([{transform:'translate(70px,-30px) rotate(14deg) scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:380,delay:k*110,fill:'backwards',easing:'cubic-bezier(.2,1.4,.5,1)'}));}};
+    else{play('s_scratch',.5);$('#hd-fig').src=F(v/L>1.3?'angry':'shock');react(false);$('#hd-say').textContent=v/L>1.3?'„Bist du verrückt?! Ich geh.“':'„Uff… das ist mir zu viel.“';showRes(res,`<h3>Zu viel!</h3><p>Das Limit lag bei <b>${money(L)}</b> (ohne Sprüche ${money(base)}). Du wolltest ${money(v)}.</p>`);}};};
+  ui();renderHand();deal3();}};
 const KEYS={},KEYUPS={};let ACTIVE='spin';
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;KEYS[ACTIVE]&&KEYS[ACTIVE](e);});addEventListener('keyup',e=>KEYUPS[ACTIVE]&&KEYUPS[ACTIVE](e));
 const GAMES={spin:SPIN,haggle:HAGGLE,sat:SAT},CUR={spin:'D',haggle:'D',sat:'C'};
