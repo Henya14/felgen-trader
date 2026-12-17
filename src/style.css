@@ -26,8 +26,9 @@ button.go{background:var(--grn);color:#fff}button.bad{background:var(--red);colo
 #game>*{min-width:0} /* a wide inner row (Lager) scrolls inside, never widens the column */
 /* One steady screen on laptop: the stage has one fixed height for every step (shop, customer, spin, haggle, done) and scrolls inside,
    so the Lager and Baukasten below never move; the main button of a step stays visible at the bottom. */
-@media(min-width:951px){#stage{height:min(640px,calc(100vh - var(--hudh,50px) - 28px));min-height:470px;overflow-y:auto;overscroll-behavior:contain}
-  #stage>.row:last-child{background:var(--paper)}#stage>button:last-child,#stage>.row:last-child{position:sticky;bottom:-14px;margin-bottom:-14px;box-shadow:0 -10px 14px 4px var(--paper)}}
+@media(min-width:951px){#stage{min-height:470px}
+  #stage>button:last-child,#stage>.row:last-child{position:sticky;bottom:14px;z-index:3;margin-top:14px;align-self:flex-start}
+  #stage>.row:last-child{background:var(--paper);padding:8px 10px;border:2px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 rgba(0,0,0,.25)}}
 /* Phone: Pops shrinks to a strip, the empty shop window and empty crew places step aside, so the game starts higher up. */
 @media(max-width:600px){#left .char .fig{height:66px}#left .char .rl,#right .char .rl{display:none}.char.shop:has(.cupw.muted){display:none}#right .char.empty{display:none}#right:not(:has(.char:not(.empty))){display:none}.char .fig{height:66px}}
 @media(max-width:950px){#game{grid-template-columns:minmax(0,1fr);padding:8px;gap:10px}.side{flex-direction:row!important;flex-wrap:wrap;gap:8px}.side>*{flex:1 1 150px}
@@ -103,7 +104,7 @@ button.go{background:var(--grn);color:#fff}button.bad{background:var(--red);colo
 .cards{display:flex;flex-wrap:wrap;gap:10px}
 /* Lager and Baukasten side by side on wide screens; Lager cards as compact rows */
 @media(min-width:1150px){#bench{display:grid;grid-template-columns:minmax(230px,270px) minmax(0,1fr);gap:14px;align-items:start}#bench>.panel{margin:0}
- .lager-row{flex-direction:column;overflow-x:hidden;overflow-y:auto;max-height:430px}.lager-row>.card.lg{flex:none}}
+ .lager-row{flex-direction:column;overflow:visible}.lager-row>.card.lg{flex:0 0 auto!important;padding:4px 8px}.lager-row>.card.lg svg{width:54px;height:54px}}
 .card.lg{display:flex;gap:8px;align-items:center;text-align:left;flex:1 1 220px;padding:6px 8px}.card.lg svg{flex:none}.card.lg .row{justify-content:flex-start!important}
 .card.lg .lgbox{font-size:30px;width:52px;text-align:center;flex:none}
 .card{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:8px;min-width:150px;text-align:center}
@@ -163,7 +164,7 @@ button.go{background:var(--grn);color:#fff}button.bad{background:var(--red);colo
 .bag{display:flex;gap:12px;align-items:center;background:#fff6d6;border:3px solid var(--ink);border-radius:14px;padding:10px 12px;margin:8px 0 12px;box-shadow:3px 3px 0 var(--ink);animation:bagin .5s cubic-bezier(.2,1.4,.4,1)}
 .bag-ic{flex:none;animation:bagbob 1.6s ease-in-out infinite}@keyframes bagin{from{transform:translateX(-40px);opacity:0}}@keyframes bagbob{50%{transform:translateY(-4px) rotate(-3deg)}}
 @media (prefers-reduced-motion:reduce){.bag,.bag-ic{animation:none}}
-.orders{display:grid;gap:6px;margin:4px 0 8px}.order{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:5px 8px;font-size:13px}.order .chip{font-size:12px;margin:1px}
+.orders{display:grid;gap:6px;margin:4px 0 8px}.orders.vibes{display:flex;flex-wrap:wrap;gap:6px}.vibe{display:inline-block;padding:4px 10px;border:2px solid var(--ink);border-radius:20px;background:#fff;font-size:13px}.vibe.hot{background:#fff0d6;border-color:#e08a00;font-weight:bold}.order{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:5px 8px;font-size:13px}.order .chip{font-size:12px;margin:1px}
 .lager-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.lager-row>.card.lg{flex:0 0 235px}
 .bk-auto{font-size:12px;display:flex;gap:5px;align-items:center;cursor:pointer}
 .pc.just{animation:jump .5s}.bk-prev svg.big.bump{animation:jump .55s}
@@ -181,12 +182,12 @@ button.go{background:var(--grn);color:#fff}button.bad{background:var(--red);colo
 .bk-tab{position:relative;display:flex;align-items:center;justify-content:center;gap:2px;font-family:'Luckiest Guy',Impact;font-size:15px;padding:6px 8px;border:2px solid var(--ink);border-radius:9px;background:#fff;cursor:pointer}
 .bk-tab.on{background:var(--yel);box-shadow:3px 3px 0 var(--ink)}.bk-tab i{font-style:normal;font-size:11px;font-family:system-ui;background:var(--ink);color:#fff;border-radius:9px;padding:0 5px;margin-left:4px}
 .bk-tab:after{content:'✓';position:absolute;right:-7px;bottom:-7px;width:18px;height:18px;border-radius:50%;background:#1f9e8f;color:#fff;border:2px solid var(--ink);font:bold 11px/16px system-ui;text-align:center;visibility:hidden}.bk-tab.done:after{visibility:visible}
-.bk-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px 8px;margin-top:10px;height:214px;overflow-y:auto;align-content:start;padding:8px 4px 4px 2px}
+.bk-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px 8px;margin-top:10px;min-height:214px;align-content:start;padding:8px 4px 4px 2px}
 .pc{border:2px solid #ccc;border-radius:12px;background:#fafafa;padding:5px 4px;text-align:center;cursor:pointer;font-size:12px;line-height:1.25;transition:transform .1s}
 .pc:hover{transform:translateY(-2px);border-color:#888}.pc.sel{border-color:var(--ink);background:var(--yel);box-shadow:3px 3px 0 var(--ink)}
 .pc svg{display:block;margin:0 auto 2px}
 .bk-order .chip{height:24px;box-sizing:border-box}
-@media(max-width:600px){.bk-prev{display:grid;grid-template-columns:118px minmax(0,1fr);gap:4px 10px;align-items:center;padding:8px}.bk-prev svg.big{grid-row:1/span 4;width:118px;height:auto}.bk-prev .bk-slots{margin:0;justify-content:flex-start}.bk-prev>.go{margin-top:2px!important}.bk-prev .bk-tools{justify-content:flex-start;min-height:30px}.bk-chips{height:196px}}
+@media(max-width:600px){.bk-prev{display:grid;grid-template-columns:118px minmax(0,1fr);gap:4px 10px;align-items:center;padding:8px}.bk-prev svg.big{grid-row:1/span 4;width:118px;height:auto}.bk-prev .bk-slots{margin:0;justify-content:flex-start}.bk-prev>.go{margin-top:2px!important}.bk-prev .bk-tools{justify-content:flex-start;min-height:30px}.bk-chips{min-height:0}}
 @media(max-width:600px){.bk{grid-template-columns:1fr}.bk-chips{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .muted{color:#666;font-size:13px}
 .bubble{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:10px 14px;display:inline-block;position:relative;max-width:520px}
@@ -230,3 +231,15 @@ input[type=range]{width:100%;accent-color:var(--pink)}
 .ending{font-size:16px}
 .ending p{margin:10px 0}
 .stats{background:var(--ink);color:var(--yel);border-radius:10px;padding:10px 14px;font-family:'Luckiest Guy',Impact;font-size:18px;margin-top:12px}
+/* Laptop: the customer scene fills the stage's free space. Figure and car stand on a street and grow with the room;
+   when a step needs the room (spin test, haggling), the scene shrinks back to its small size. */
+@media(min-width:951px){
+  #stage{display:flex;flex-direction:column}
+  #stage>*{flex:none}
+  #stage>.scene.g{height:clamp(230px,34vh,320px);grid-template-rows:minmax(150px,1fr) auto;align-items:end;column-gap:0}
+  #stage>.scene.g::before{content:'';grid-row:1;grid-column:1/-1;align-self:stretch;border:3px solid var(--ink);border-radius:14px;
+    background:linear-gradient(#fdf1d2 0 76%,#1a1a1a 76% 77.5%,#6d6d6d 77.5%);box-shadow:inset 0 -6px 0 rgba(0,0,0,.12)}
+  #stage>.scene.g>.custfig{grid-row:1;grid-column:1;position:relative;z-index:1;height:min(84%,330px);min-height:120px;margin:0 0 3% 16px}
+  #stage>.scene.g>.carbox{grid-row:1;grid-column:2;position:relative;z-index:1;justify-self:start;align-self:end;
+    height:min(58%,250px);min-height:96px;aspect-ratio:340/135;width:auto;max-width:calc(100% - 20px);margin:0 0 2.5% 0}
+}
