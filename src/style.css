@@ -252,3 +252,15 @@ body[data-view=build] #stage{min-height:0}
 button.big-next{font-size:22px;padding:14px 22px}
 body[data-step=spin] #stage>.scene.g,body[data-step=haggle] #stage>.scene.g{height:clamp(220px,28vh,260px)}
 .lager-row>span.muted{flex:0 0 150px}@media(min-width:1150px){.lager-row>span.muted{flex:none}}
+
+/* Hydraulik-Beat lane */
+.beatlane{position:relative;height:62px;border:3px solid var(--ink);border-radius:12px;background:#2b1640;margin:6px 0 8px;overflow:hidden;max-width:640px}
+.bline{position:absolute;left:37px;top:0;bottom:0;width:6px;background:var(--yel)}
+.bnote{position:absolute;top:9px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:18px;color:#fff;border:3px solid #fff}
+.bnote.V{background:var(--pink)}.bnote.H{background:var(--pur)}.bnote.J{background:var(--grn)}
+/* Sprüche-Battle hand */
+.talkcards{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 10px}
+.talkcard{width:190px;min-height:96px;text-align:left;background:#fff;font-family:"Trebuchet MS",Verdana,sans-serif;font-size:14px;line-height:1.3;padding:10px;text-box:normal;letter-spacing:0;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.talkcard .tag{align-self:flex-start;font-size:12px;padding:1px 7px;border-radius:10px;border:2px solid var(--ink);background:var(--yel)}
+.talkcard:hover{transform:translateY(-3px)}
+@media(max-width:600px){.talkcard{width:calc(50% - 5px)}}

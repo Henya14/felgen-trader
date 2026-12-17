@@ -228,7 +228,7 @@ function musicStart(name){
     a.onerror=()=>{if(my!==mtok||MUS.el!==a)return;MUS.el=null;if(L.code){MUS.code=L.code;codeStart(L.code);}};
     a.play().then(()=>fadeEl(a,L.vol,swap&&MUS.i===1?XFADE:700)).catch(()=>{});};
   if(L.delay)setTimeout(next,L.delay);else next();}
-function musicFor(){if(!S)return null;if(S.phase==='intro')return null;if(S.phase==='bounce')return S.bounce&&S.bounce.state==='switch'?null:'bounce';
+function musicFor(){if(!S)return null;if(S.phase==='intro')return null;if(S.phase==='bounce')return S.bounce&&S.bounce.state==='switch'?null:'bounce';if(S.phase==='customer'&&S.customer&&S.customer.step==='spin'&&!S.customer.spinRes)return null;
   if(S.phase==='ending')return S.ending&&/Akt [45]: Das Haus/.test(S.ending.title)?'party':'over';return S.phase==='morning'?'shop':'street';}
 document.addEventListener('visibilitychange',()=>musicStart(musicFor()));
 function confetti(n=90){for(let i=0;i<n;i++){const d=document.createElement('i');d.className='conf';d.style.left=rnd(0,100)+'vw';d.style.background=pick(['#ffd23f','#ff3fa4','#00e5ff','#2fbf71','#8338ec','#fff']);
@@ -685,11 +685,26 @@ const ACT={
   bagopen(){const c=S.customer;if(!c)return;c.bagSeen=true;ACT.box(c.trade);},
   bagkeep(){const c=S.customer;if(!c)return;c.bagSeen=true;pow('.lager-row','+ ALTSATZ',{size:24});play('clonk');renderAll();},
   away(){const c=S.customer;if(!c)return;c.step='left';if(Math.random()<.25)leaveBag(c);c.msg=pick(CUST.leave);say('pops',pick(POPS.leave));pow('.custfig','PFFF!',{color:'#d0d0d0'});play('bad');renderAll();},
-  toHaggle(){const c=S.customer;c.step='haggle';{const lo=c.max*rnd(.72,.95);c.kLo=r10(lo);c.kHi=r10(lo+c.max*rnd(.25,.35));} /* Keke's range holds the real limit, but not in the middle */c.est=r10(c.max*rnd(.7,1.3));if(S.crew.cousine)say('cousine',`Psst: der zahlt zwischen ${money(c.kLo)} und ${money(c.kHi)}.`,'talk');else say('pops',`Ich schätze, der zahlt so um die ${money(c.est)}. Ich schätze aber auch das Wetter immer falsch.`);c.msg='Na, was willst du dafür?';renderStage();},
+  toHaggle(){const c=S.customer;if(!c||c.step!=='spin')return;c.step='haggle';c.talk={round:1,base:c.max,deck:talkDeck(c),hand:null,done:false};
+    say('pops','Erst reden, dann Preis. Erzähl ihm was Wahres über die Felgen. Bei ✗ lügst du, und das merkt er.');c.msg='Erzähl mir was über die Felgen.';renderStage();},
+  line(i){const c=S.customer;if(!c||c.step!=='haggle'||!c.talk||c.talk.done)return;const T=c.talk,card=T.hand&&T.hand[+i];if(!card)return;
+    let d=0,mood='happy',msg='';
+    switch(card.kind){
+      case 'wish':d=card.d;mood=d>=.09?'laugh':'happy';msg=pick(['„Genau das wollte ich hören.“','„Jaaa, Bruder!“','„Du verstehst mich.“']);break;
+      case 'lie':d=-.09;mood='angry';msg=card.r;break;
+      case 'push':d=.06;c.patience--;mood='shock';msg='„Stress mich nicht…“ *schwitzt*';break;
+      case 'risk':if(Math.random()<.5){d=.12;mood='laugh';msg='„WELCHER?! Erzähl!“';}else{d=-.08;mood='angry';msg='„Glaub ich dir kein Wort.“';}break;
+      default:d=card.d;mood=d<0?'angry':'happy';msg=card.r;}
+    /* the talk can lift the limit by a third at most, so a perfect talk never makes haggling trivial */
+    c.max=r10(clamp(c.max*(1+d),T.base*.7,T.base*1.35));c.mood=mood;c.msg=msg;T.deck=T.deck.filter(x=>x.id!==card.id);T.hand=null;T.round++;
+    pow('.custfig',d>0?`+${Math.round(d*100)} %`:`${Math.round(d*100)} %`,{size:30,color:d>0?'#2fbf71':'#ff4d4d'});play(d>0?'good':'bad');
+    if(c.patience<=0){walkOff(c);return;}
+    if(T.round>3)talkDone(c);else renderStage();},
+  talkdone(){const c=S.customer;if(c&&c.step==='haggle'&&c.talk&&!c.talk.done)talkDone(c);},
   offer(){const c=S.customer;if(!c||c.step!=='haggle')return;const v=+$('#price').value;c.lastOffer=v;c.counter=null;
     if(v<=c.max){deal(v,false);return;}
     const r=v/c.max;c.patience--;c.msg=pick(r>1.6?CUST.laugh:r>1.25?CUST.sweat:CUST.close);
-    if(c.patience<=0){c.step='left';if(Math.random()<.25)leaveBag(c);c.msg=pick(CUST.leave);S.respekt=Math.max(0,S.respekt-1);S.sets.push(c.set);say('pops',pick(POPS.leave));crewMood('sad');pow('.custfig','TSCHÜSS!',{color:'#ff4d4d',size:38});play('fail');renderAll();return;}
+    if(c.patience<=0){walkOff(c);return;}
     const w=r>1.6?['HAHAHA!','laugh']:r>1.25?['SCHLUCK!','bad']:['HMMM...','wobble'];pow('.custfig',w[0],{size:36,color:r>1.6?'#ffd23f':'#fff'});play(w[1]);
     if(r<=1.5){c.counter=r10(c.max*rnd(.78,.92));c.msg+=` Ich geb dir ${money(c.counter)}. Letztes Wort. Vielleicht.`;}
     renderStage();},
@@ -721,6 +736,28 @@ const ACT={
 };
 /* The customer's old rims go into a crate in the Lager right away (saved state first); the done screen then offers to open it now. */
 function leaveBag(c){const b={id:uid++,from:c.name,type:c.type};S.boxes.push(b);c.trade=b.id;c.bagSeen=false;}
+/* The lines on offer come from the customer's wishes: true claims about a wish the set meets raise the limit,
+   claims about a wish it misses are lies. A few general lines add risk or pressure. */
+function talkDeck(c){const P=c.set.parts,w=c.wish,m=matchInfo(c.set,w),D=[];let id=0;const add=o=>D.push(Object.assign({id:id++},o));
+  const ok=k=>m.c.find(x=>x.k.startsWith(k));
+  const W=[['Stern',ok('Stern'),`„${w.stern}-Speichen, genau wie du wolltest. Handverlesen.“`,`„Das sind ${w.stern}-Speichen. Guck nicht so genau hin.“`,`„Das sind doch keine ${w.stern}-Speichen!“`,.09],
+    ['Größe',ok('Größe'),w.size==='26"'?'„26 Zoll. Größer geht im ganzen Viertel nicht.“':`„Genau ${w.size}, wie bestellt.“`,`„Das sind ${w.size}. Ehrlich. Ungefähr.“`,`„Ich kann messen, Bruder!“`,.08],
+    ['Finish',ok('Finish'),`„${w.finish} wie im Musikvideo.“`,`„Das glänzt wie ${w.finish}. Bei Nacht.“`,`„Das ist doch kein ${w.finish}!“`,.09]];
+  if(w.lippe)W.push(['Lippe',ok('Lippe'),`„Lippe ${w.lippe}: da passt deine Faust rein.“`,`„Die Lippe ist ${w.lippe}. Wenn du die Augen zukneifst.“`,'„Die Lippe ist ganz anders!“',.07]);
+  if(w.spinner)W.push(['Spinner',ok('Spinner'),'„Der Spinner dreht noch, wenn du parkst.“','„Da ist ein Spinner drin. Unsichtbar.“','„Wo ist mein Spinner?!“',.1]);
+  W.forEach(([tag,x,tr,li,re,d])=>add(x&&x.ok?{kind:'wish',tag,t:tr,d}:{kind:'lie',tag,t:li,r:re}));
+  add({kind:'push',tag:'Druck',t:'„Nur heute! Morgen doppelt so teuer.“'});
+  add({kind:'honor',tag:'Ehre',t:'„Pops hat sie persönlich poliert.“',d:.04,r:'„Respekt an Pops.“'});
+  add({kind:'risk',tag:'Risiko',t:'„Die hatte schon ein Rapper drauf.“'});
+  add({kind:'charm',tag:'Charme',t:'„Für dich mach ich’s mit Liebe.“',d:.03,r:'„Hör auf, ich werd rot.“'});
+  add(c.q>=3?{kind:'shine',tag:'Qualität',t:'„So sauber, du siehst dein Gehalt drin.“',d:.06,r:'„Ich seh mich da drin!“'}:{kind:'fake',tag:'Qualität',t:'„Neuwertig! Fast.“',d:-.06,r:'„Neuwertig? Da ist Rost dran.“'});
+  return D;}
+function talkHand(c){const T=c.talk;if(!T.hand)T.hand=T.deck.slice().sort(()=>Math.random()-.5).slice(0,3);return T.hand;}
+function talkDone(c){c.talk.done=true;{const lo=c.max*rnd(.72,.95);c.kLo=r10(lo);c.kHi=r10(lo+c.max*rnd(.25,.35));} /* Keke's range holds the real limit, but not in the middle */
+  c.est=r10(c.max*rnd(.7,1.3));if(S.crew.cousine)say('cousine',`Psst: der zahlt jetzt zwischen ${money(c.kLo)} und ${money(c.kHi)}.`,'talk');else say('pops',`Ich schätze, der zahlt jetzt so um die ${money(c.est)}. Ich schätze aber auch das Wetter immer falsch.`);
+  c.msg='Na, was willst du dafür?';renderStage();}
+/* A customer who runs out of patience leaves; the set goes back to the Lager. */
+function walkOff(c){c.step='left';if(Math.random()<.25)leaveBag(c);c.msg=pick(CUST.leave);S.respekt=Math.max(0,S.respekt-1);S.sets.push(c.set);say('pops',pick(POPS.leave));crewMood('sad');pow('.custfig','TSCHÜSS!',{color:'#ff4d4d',size:38});play('fail');renderAll();}
 function deal(price,isCounter){const c=S.customer,f=price/c.max,fits=!c.m||c.m.ratio>=.6;S.cash+=price;S.today.sold++;S.today.earned+=price;S.stats.sold++;S.stats.earned+=price;
   let d=0;if(isCounter){d=1;c.msg=pick(CUST.fair);say('pops',pick(POPS.fair));}else if(f<=.7){d=2;c.msg=pick(CUST.cheap);say('pops',pick(POPS.cheap));}else if(f<=.95){d=1;c.msg=pick(CUST.fair);say('pops',pick(POPS.fair));}else{c.msg=pick(CUST.greedy);say('pops',pick(POPS.greedy));}
   if(!fits)d=0; /* Respekt only for a set that fits the wish */S.respekt+=d;crewSay();crewMood(f<=.7?'angry':f<=.95?'hyped':'smug');
@@ -828,8 +865,8 @@ function maybeTour(){setTimeout(()=>{if($('#tour')||!$('#modal').hidden)return;
 const TIPS={
  morning:'Kauf eine <b>Kiste vom Schrottplatz</b> (ab 30 $, du suchst dir Teile aus) oder Teile beim Händler. Unten im <b>Felgen-Baukasten</b>: in jedem Reiter ein Teil antippen, die große Felge zeigt das Ergebnis. Dann „Satz bauen“. Einen Startsatz hast du schon im Lager.',
  arrive:'Lies die <b>Wünsche</b> (Stern, Lippe, Größe, Finish, manchmal ein Spinner). Je mehr passt, desto mehr zahlt der Kunde. Dann unten <b>„Felge holen“</b>.',
- spin:'<b>Gedrückt halten</b> (Maus, Finger oder Leertaste) und in der <b>grünen Zone</b> loslassen. Perfekt = mehr Geld.',
- haggle:'Schieb den Preis und sag ihn an. Zu hoch kostet <b>Geduld</b> (❤️). Ohne Herzen geht der Kunde. Die Schätzung von Pops ist nur eine Schätzung.',
+ spin:'Klick <b>„Beat starten“</b>. Drück die Knöpfe (oder Pfeiltasten und Leertaste), wenn ein Pfeil die <b>gelbe Linie</b> trifft. Im Takt = mehr Geld.',
+ haggle:'Erst <b>3 Sprüche</b>: wahre Sprüche zu seinen Wünschen (✓) machen ihn spendabler, Lügen (✗) und Druck kosten. Dann den Preis ansagen. Zu hoch kostet <b>Geduld</b> (❤️).',
  evening:'Abends: <b>Crew anheuern</b> und <b>Batterien</b> kaufen. Freitags ist Miete fällig, samstags ist Bounce-Off.'};
 function tipKey(){if(S.phase==='morning'||S.phase==='evening')return S.phase;if(S.phase==='customer'&&S.customer)return S.customer.step;return null;}
 function renderStage(){renderStage0();const k=tipKey();if(k&&TIPS[k]&&!S.tips[k])$('#stage').insertAdjacentHTML('afterbegin',`<div class="tip" id="tip"><span>💡 <b>Pops’ Tipp:</b> ${TIPS[k]}</span><button class="sm" data-act="tipok" data-id="${k}">OK</button></div>`);}
@@ -867,7 +904,18 @@ function renderStage0(){
   let h=`<div class="row" style="justify-content:space-between"><h2>Kunde ${S.served}/${custPerDay()}: ${c.name}${c.vip?' <span class="chip" style="background:var(--yel);font-size:16px">VIP</span>':''}</h2><span class="muted">${T.name} · ${T.car}</span></div>
   <div class="scene${ART==='gemini'?' g':''}">${(()=>{const d=driveIn(c);c._drv=d?1:0;c._out=c.step==='left'?(LEFTC===c?2:(LEFTC=c,1)):0;return '';})()}${ART==='gemini'?`<img class="custfig ${c._drv?'walkin':c._out===1?'walkout':c._out===2?'gone':custReactOnce(c)}${mir(custSrc(c),c.step==='left'?'L':'R')}" src="${custSrc(c)}" alt="">`:''}<div class="carbox${c._drv?' drivein':c._out===1?' driveout':c._out===2?' gone':''}">${carArt(c.type,lv,rim,'ccar')}</div><div style="flex:1;min-width:220px"><div class="bubble">${c.msg}<div style="margin-top:6px">${chips}</div><div class="muted" style="margin-top:4px">${budgetTxt(c)}</div></div></div></div>`;
   if(c.step==='arrive'){const ok=S.sets.some(x=>matchInfo(x,c.wish).all);h+=`<p class="muted" style="margin:10px 0 0">${S.sets.length?`Im Lager: ${S.sets.length} ${S.sets.length===1?'Satz':'Sätze'}${ok?', einer passt genau!':'.'}`:'Das Lager ist leer: du musst einen Satz bauen.'}</p><div class="row"><button class="go big-next" data-act="build">🔧 Felge holen</button><button class="ghost" data-act="away">Kunde wegschicken</button></div>`;st.innerHTML=h;return;}
-  if(c.step==='spin'){h+=`<h3>Spin-Test</h3><div class="row"><div id="bigrimwrap">${rimSVG(c.set.parts,150,'bigrim')}</div><div style="flex:1;min-width:220px"><div class="big" id="rpm" style="font-size:26px">0 RPM</div><div id="meter"></div><div id="spinres"></div></div></div>`;st.innerHTML=h;spinTest(c);return;}
+  if(c.step==='spin'){
+    if(c.spinRes){h+=`<h3>Hydraulik-Beat</h3><p class="big" style="font-size:19px">${c.spinRes}</p><div class="row"><button class="pk big-next" data-act="toHaggle">Weiter: Feilschen!</button></div>`;st.innerHTML=h;return;}
+    h+=`<h3>Hydraulik-Beat</h3><p class="muted" style="margin-top:0">Zeig ihm, wie seine Felgen tanzen. Drück, wenn ein Pfeil die <b>gelbe Linie</b> trifft: ▲ Vorne (Pfeil hoch), ▼ Hinten (Pfeil runter), 💥 Hüpf (Leertaste).</p>
+    <div class="beatlane" id="blane"><i class="bline"></i><div id="bnotes"></div></div>
+    <div class="row" id="bpad"><button class="pk" data-bm="V">▲ Vorne</button><button class="pk" data-bm="H">▼ Hinten</button><button class="go" data-bm="J">💥 Hüpf</button><span id="bjudge" class="big" style="font-size:20px;min-width:120px"></span></div>
+    <div class="row"><button class="big-next" id="bgo">▶ Beat starten</button></div>`;st.innerHTML=h;beatTest(c);return;}
+  if(c.step==='haggle'&&c.talk&&!c.talk.done){const T=c.talk,lift=c.max/T.base;
+    h+=`<h3>Sprüche-Battle · Runde ${T.round}/3</h3><p style="margin:0 0 4px">Laune <span class="muted" style="font-size:13px">(wie spendabel er gerade ist)</span> · Geduld: <span class="hearts">${'❤️'.repeat(Math.max(0,c.patience))}${'🖤'.repeat(Math.max(0,3-c.patience))}</span></p>
+    <div class="track" style="height:18px;max-width:420px"><div style="position:absolute;top:0;bottom:0;left:0;width:${clamp(50+(lift-1)*150,4,100).toFixed(0)}%;background:var(--yel)"></div></div>
+    <p class="muted" style="margin:8px 0 4px">Spiel einen Spruch. Passt er zu einem Wunsch mit ✓, freut er sich. Bei ✗ ist es gelogen.</p>
+    <div class="talkcards">${talkHand(c).map((x,i)=>`<button class="talkcard" data-act="line" data-id="${i}">${x.t}<span class="tag">${x.tag}</span></button>`).join('')}</div>
+    <div class="row"><button class="ghost" data-act="talkdone">Genug geredet: Preis nennen</button></div>`;st.innerHTML=h;return;}
   if(c.step==='haggle'){
     const hint=S.crew.cousine?`Keke flüstert: <b>${money(c.kLo)} bis ${money(c.kHi)}</b>`:`Pops schätzt: <b>~${money(c.est)}</b> (Pops schätzt oft falsch)`;
     const top=r10(Math.max(c.est,c.max)*2.4),def=c.lastOffer||r10(S.crew.cousine?(c.kLo+c.kHi)/2:c.est*.8);
@@ -881,21 +929,39 @@ function renderStage0(){
   else h+=`<h3>Kunde weg.</h3><p class="muted">${c.set?'Der Satz ist zurück im Lager.':'Er fährt weiter auf seinen alten Felgen.'}</p>${bag}`;
   h+=`<button class="go" data-act="next">${S.served>=custPerDay()?'Feierabend':'Nächster Kunde'}</button>`;st.innerHTML=h;
 }
-function spinTest(c){
-  const q=c.q,zone=ZONE[q]+(S.crew.schrauberin?.04:0);let spin=0,ang=0,amp=WOB[q]*.4;
-  const rot=document.querySelector('#bigrim .rot'),wrap=$('#bigrimwrap'),rpm=$('#rpm'),wheels=document.querySelectorAll('#ccar .rot');
-  meter($('#meter'),{zone,label:'Halten zum Hochdrehen',
-    onTick(dt,holding,needle){if(holding){spin=Math.max(spin*.98,needle);amp=WOB[q]*needle*.5;}else spin*=Math.pow(.45,dt);
-      ang=(ang+spin*900*dt)%360;const a=ang*Math.PI/180,k=amp*spin;
-      rot.setAttribute('transform',`rotate(${ang.toFixed(1)})`);wheels.forEach(w=>w.setAttribute('transform',`rotate(${ang.toFixed(1)})`));
-      wrap.style.transform=`translate(${(Math.sin(a)*k).toFixed(1)}px,${(Math.cos(a)*k*.6).toFixed(1)}px)`;rpm.textContent=Math.round(spin*1500)+' RPM';whir(spin);},
-    onRelease(res,_,needle){spin=Math.max(spin,needle);let mult,t;
-      if(res!=='good')c.mood=res==='perfect'?'happy':'angry';
-      if(res==='perfect'){mult=1.25;c.patience++;amp=0;t='PERFEKT AUSGEWUCHTET! Kunde zahlt mehr, Geduld +1';pow('#bigrim','PERFEKT!',{color:'#2fbf71',size:40});play('good');say('pops',pick(POPS.spinPerfect));if(S.crew.schrauberin)say('schrauberin','Hörst du das? Kein Eiern. Musik.','smug');}
-      else if(res==='good'){mult=1;amp=WOB[q]*.4;t='Läuft sauber.';say('pops',pick(POPS.spinGood));}
-      else{mult=.75;c.patience--;amp=WOB[q]*2.5;t='EIERT! Kunde zahlt weniger, Geduld −1';pow('#bigrim','EIERT!',{color:'#ff4d4d',size:40});play('wobble');say('pops',pick(POPS.spinMiss));}
-      c.max=r10(c.base*mult);
-      $('#spinres').innerHTML=`<p class="big" style="font-size:20px">${t}</p><button class="pk" data-act="toHaggle">Weiter: Feilschen!</button>`;}});
+/* Spin step: the customer's car dances to a beat. Arrows run to the yellow line; each hit moves the car (front up,
+   back down, hop). The hit rate sets the price factor exactly as the old spin test did (c.max from c.base). */
+function beatTest(c){
+  const my=token,N=c.vip?16:12,BPM=92,SPB=60/BPM,LEAD=4,q=c.q;
+  const notes=[];let b=LEAD;for(let i=0;i<N;i++){notes.push({beat:b,k:i===N-1||i%6===5?'J':Math.random()<.5?'V':'H',j:null});b+=i<5?1:.75;}
+  const endBeat=notes[N-1].beat+1.5,GOOD=.15+.01*Math.min(q,4),PERF=.09;
+  /* The page clock drives the notes: the audio clock stays frozen while the browser blocks sound, and the beat must run anyway. */
+  const clock=()=>performance.now()/1000;
+  let t0=0,started=false,perf=0,good=0,miss=0;
+  const lane=$('#blane'),notesEl=$('#bnotes'),judgeEl=$('#bjudge'),car=$('#ccar');
+  const hop=()=>{car&&car.animate([{transform:'translateY(0)'},{transform:'translateY(-30px)'},{transform:'translateY(0)'}],{duration:320,easing:'ease-out'});};
+  const move=k=>{if(!car)return;if(k==='J'){hop();play('pssh');}else carMove(car,k);};
+  const judge=k=>{if(!started||my!==token)return;move(k);const now=(clock()-t0)/SPB;
+    let best=null,bd=9;for(const n of notes)if(!n.j&&n.k===k){const d=Math.abs(n.beat-now)*SPB;if(d<bd){bd=d;best=n;}}
+    if(best&&bd<PERF){best.j='p';perf++;judgeEl.textContent='PERFEKT!';pow('#blane','PERFEKT!',{size:26,color:'#ffd23f',fy:.2});}
+    else if(best&&bd<GOOD){best.j='g';good++;judgeEl.textContent='gut';}
+    else judgeEl.textContent='daneben';};
+  document.querySelectorAll('#bpad [data-bm]').forEach(bt=>bt.addEventListener('pointerdown',e=>{e.preventDefault();judge(bt.dataset.bm);}));
+  keyAct=e=>{const k={ArrowUp:'V',KeyW:'V',ArrowDown:'H',KeyS:'H',Space:'J'}[e.code];if(!k)return false;if(!e.repeat)judge(k);return true;};
+  const finish=()=>{const r=(perf*2+good)/(N*2);let mult,txt;
+    if(r>=.75){mult=1.25;c.patience++;c.mood='happy';txt='Die Straße tanzt mit! Kunde zahlt mehr, Geduld +1.';play('good');say('pops',pick(POPS.spinPerfect));}
+    else if(r>=.45){mult=1;c.mood='talk';txt='Sauber im Takt.';say('pops',pick(POPS.spinGood));}
+    else if(r>=.25){mult=.9;c.mood='talk';txt='Etwas aus dem Takt. Kunde zahlt etwas weniger.';say('pops',pick(POPS.spinGood));}
+    else{mult=.75;c.patience=Math.max(1,c.patience-1);c.mood='shock';txt='Hydraulik-Salat! Kunde zahlt weniger, Geduld −1.';play('wobble');say('pops',pick(POPS.spinMiss));}
+    c.max=r10(c.base*mult);c.spinRes=`${txt} <span class="muted">(${perf} perfekt, ${good} gut, ${miss} verpasst)</span>`;renderStage();};
+  $('#bgo').addEventListener('click',()=>{if(started)return;started=true;$('#bgo').remove();const ctx=ac();t0=clock()+.2;
+    if(ctx&&SND.on)for(let i=0;i<Math.ceil(endBeat)*2;i++){const at=.2+i*SPB/2;if(i%4===0||i%8===5)SFX.kick(at);if(i%4===2)SFX.pssh(at);SFX.hat(at);}});
+  (function loop(){if(my!==token)return;
+    if(started){const beat=(clock()-t0)/SPB,W=lane.clientWidth-60;let h='';
+      for(const n of notes){const d=n.beat-beat;if(!n.j&&d<-.3){n.j='m';miss++;judgeEl.textContent='verpasst';}
+        if(d>-.4&&d<4&&!n.j)h+=`<i class="bnote ${n.k}" style="left:${40+d*W/4-18}px">${n.k==='V'?'▲':n.k==='H'?'▼':'💥'}</i>`;}
+      notesEl.innerHTML=h;if(beat>endBeat){finish();return;}}
+    requestAnimationFrame(loop);})();
 }
 /* ---------- Bounce-Off: the fight for the Pimp-Cup (Wanderpokal) ---------- */
 const HOPM=[.8,.9,1,1.08,1.16];
