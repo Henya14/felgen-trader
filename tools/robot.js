@@ -1,0 +1,62 @@
+/* Balance probe for the text mode (?text): an 'honest good player' algorithm. Not part of the game build.
+ * Dev only: in the browser console of http://127.0.0.1:8731/?slot=rb&text run
+ *   await import('/tools/robot.js'); await TXT.run(ROBOT(),{games:3,seed:1,maxWeek:6})
+ * It decides with the game state (it is a balance probe, not a player test) and acts only through visible buttons. */
+window.ROBOT=(opt={})=>{const SK=['stern','lippe','cap','finish','size'],PC=[20,45];let priced=null,lastKey='',same=0;
+  const lab=(A,re)=>A.findIndex(a=>re.test(a))+1,has=q=>[...document.querySelectorAll(q)].some(e=>!e.disabled&&e.checkVisibility({visibilityProperty:true,opacityProperty:true}));
+  return async({view,actions:A,hasPrice,S})=>{
+    const key=S.phase+'|'+(S.customer&&S.customer.step)+'|'+view.length+'|'+S.cash;if(key===lastKey){if(++same>25){window.__stuck=view.slice(-1500);return 'stop';}}else{same=0;lastKey=key;}
+    const m=document.querySelector('#modal');
+    if(!m.hidden){
+      if(S.pack){const P=S.pack;if(P.take>=P.parts.length||P.pick.length>=P.take)return {act:'take'};
+        const cnt=k=>S.parts.filter(p=>p.slot===k).length,val=p=>p.tier+(cnt(p.slot)===0?5:cnt(p.slot)===1?2:0); /* fill empty slots first */
+        const best=P.parts.map((p,i)=>({p,i})).filter(x=>!P.pick.includes(x.i)).sort((a,b)=>val(b.p)-val(a.p))[0];return {act:'flip',id:best.i};}
+      const ok=A.map((a,i)=>({a,i})).filter(x=>!/Unterschreiben|Würde|Wie spielt|Credits|Abbrechen/.test(x.a));
+      const g=ok.find(x=>/Gisela/.test(x.a));if(g)return g.i+1;
+      if(ok.length)return ok[0].i+1;return lab(A,/Würde/)||1;}
+    const rentAmt=TXT.rentNow(),reserve=S.day>=3?rentAmt:rentAmt*.4;
+    if(S.phase==='morning'){
+      if(!S.pack&&S.megaD!==S.week*10+S.day&&S.cash>reserve+100&&opt.mega!==false)return {act:'crate',id:'mega'};
+      /* stock up: buy Jumbo crates while some slot has fewer than 2 parts and there is money above the rent reserve */
+      const low=SK.some(k=>S.parts.filter(p=>p.slot===k).length<2);
+      if(!S.pack&&low&&S.cash>reserve+50&&has('[data-act="crate"][data-id="jumbo"]'))return {act:'crate',id:'jumbo'};
+      return {act:'open'};}
+    if(S.phase==='customer'){const c=S.customer;if(!c)return 1;
+      if(c.step==='arrive'){
+        if(!has('[data-act="tab"]'))return {act:'fetch'};
+        const W=TXT.wish();
+        const sc=st=>SK.reduce((a,k)=>a+(W[k]&&st.parts[k].v===W[k]?10:0)+st.parts[k].tier,0);
+        const ready=S.sets.slice().sort((a,b)=>sc(b)-sc(a))[0];
+        /* plan the whole set first: which slots have a part, which would need the courier */
+        const bestOf=k=>S.parts.filter(p=>p.slot===k).sort((a,b)=>((W[k]&&b.v===W[k]?10:0)+b.tier)-((W[k]&&a.v===W[k]?10:0)+a.tier))[0];
+        const missing=SK.filter(k=>!S.sel[k]&&!bestOf(k));
+        if(missing.length){const k=missing[0];
+          if(has(`[data-act="keller"][data-id="${k}"]`))return {act:'keller',id:k};
+          if(missing.length===1&&has(`[data-act="eil"][data-id="${k}"]`)&&S.cash>reserve+200)return {act:'eil',id:k};
+          if(ready)return {act:'mount',id:ready.id};return {act:'away'};}
+        if(ready&&sc(ready)>=SK.reduce((a,k)=>a+(W[k]&&bestOf(k)&&bestOf(k).v===W[k]?10:0),0)+5)return {act:'mount',id:ready.id};
+        for(const k of SK){
+          if(S.sel[k]){const p=S.parts.find(x=>x.id===S.sel[k]);if(p&&p.tier<2&&!p.keller&&has(`[data-act="polish"][data-id="${p.id}:${p.tier}"]`)&&S.cash>reserve+PC[p.tier]+20)return {act:'polish',id:p.id+':'+p.tier};continue;}
+          const best=bestOf(k);
+          if(!has(`[data-act="pick"][data-id="${best.id}"]`))return {act:'tab',id:k};
+          return {act:'pick',id:best.id};}
+        return {act:'build'};}
+      if(c.step==='spin'){if(has('#bgo'))return 'Beat starten';return {act:'toHaggle'};}
+      if(c.step==='haggle'){
+        if(c.talk&&!c.talk.done){const i=A.findIndex(a=>/Sicher/.test(a));if(i>=0)return i+1;const j=A.findIndex(a=>/Chance (\d+)/.test(a)&&+a.match(/Chance (\d+)/)[1]>=60);if(j>=0)return j+1;return {act:'talkdone'};}
+        if(c.counter)return {act:'counter'};
+        if(hasPrice){const mm=view.match(/(?:schätzt|flüstert): (\d+)\s?\$ bis (\d+)/),want=mm?+mm[2]:null;
+          if(want&&priced!==want+'|'+S.served){priced=want+'|'+S.served;return 'preis '+want;}return {act:'offer'};}
+        return 1;}
+      priced=null;
+      if(has('[data-act="bagopen"]'))return {act:'bagopen'};
+      return {act:'next'};}
+    if(S.phase==='evening'){
+      if(S.day===4){if(S.rentW!==S.week)return {act:'rent'};if(!S.sets.length&&has('[data-act="ekeller"]'))return {act:'ekeller'};return {act:'toBounce'};}
+      return {act:'sleep'};}
+    if(S.phase==='bounce'){for(const a of ['bStart','bSwitch','bVerdict','newWeek']){if(has(`[data-act="${a}"]`))return {act:a};}
+      return lab(A,/Weiter|Antreten|Urteil|Neue Woche/)||1;}
+    return 1;};};
+/* the evening build view has to be left before paying rent */
+window.ROBOT=(r=>opt=>{const f=r(opt),vis=q=>[...document.querySelectorAll(q)].some(e=>!e.disabled&&e.checkVisibility({visibilityProperty:true,opacityProperty:true}));
+  return async ctx=>ctx.S.phase==='evening'&&document.querySelector('#modal').hidden&&vis('[data-act="eback"]')?{act:'eback'}:f(ctx);})(window.ROBOT);
