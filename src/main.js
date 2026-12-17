@@ -176,6 +176,8 @@ let LASTCUST='',DROVE=null,LEFTC=null;const custReactOnce=c=>{const s=custSrc(c)
 const driveIn=c=>{if(DROVE===c)return '';DROVE=c;LASTCUST=custSrc(c);return ' drivein';};
 function custReact(c){for(const [k,cl] of [['laugh','shake'],['sweat','sweat'],['close','shake'],['leave','leave'],['fair','jump'],['cheap','jump'],['greedy','jump']])if(CUST[k].includes(c.msg))return cl;return '';}
 const PIV={hop:'24.1% 75.6%',V:'24.1% 75.6%',H:'75.9% 75.6%'};
+/* the pivot sits on the axle of this car shape (Donk 96, Og 102, Tuner 104 …), not on one fixed height for all */
+const pivAt=(el,k)=>{const sv=el.closest&&el.closest('svg')||el.querySelector&&el.querySelector('svg'),wy=sv&&+sv.dataset.wy;return wy?`${k==='H'?258:82}px ${wy}px`:PIV[k];};
 const carArt=(type,lv,rim,id='',paint)=>carSVG(type,lv,rim,id,paint);
 /* ---------- sound: synthesized with Web Audio, no files. Starts on the first tap (browsers require a gesture). ---------- */
 const SND={on:store.get('felgen-sound')!=='off',ctx:null,nb:null,w:null};
@@ -213,6 +215,8 @@ const SFX={
   hat(at=0){noise(.04,{freq:8500,vol:.12,type:'highpass',at});},
   /* beat pads: short and punchy, so a press feels like a hit, not a sound effect */
   tick(){tone(2600,.035,{type:'triangle',vol:.07});},
+  bass(f,at=0,d=.3){tone(f,d,{type:'sine',vol:.35,at});tone(f*2,d*.6,{type:'triangle',vol:.06,at});},
+  whistle(f,at=0,d=.5){tone(f,d,{type:'sine',vol:.055,at,slide:f*.03});},
   clap(at=0){noise(.12,{freq:1700,vol:.4,at});noise(.05,{freq:5000,vol:.15,type:'highpass',at});}};
 /* Recorded sounds (Freesound, all CC0; see CREDITS.md). Loaded once the audio context exists; until a buffer is ready,
    or if loading fails, every sound falls back to its synthesized version, so the game never goes silent. */
@@ -235,8 +239,8 @@ Object.assign(SFX,{
   cash(){samp('s_register',{vol:.75})||SYN.cash();},
   brrt(at=0){samp(pick(['s_wrench1','s_wrench2']),{at,vol:.7})||SYN.brrt(at);},
   pump(){samp(pick(['s_pump1','s_pump2','s_pump3']),{vol:1.1})||SYN.pump();},
-  padV(){samp('s_pump2',{vol:1.2,rate:1.3,dur:.2})||SYN.pump();},
-  padH(){samp('s_pump3',{vol:1.3,rate:.7,dur:.22})||SYN.pssh();},
+  padV(){samp('s_pump2',{vol:.7,rate:1.3,dur:.18})||SYN.pump();tone(392,.16,{type:'triangle',vol:.12});},
+  padH(){samp('s_pump3',{vol:.8,rate:.7,dur:.2})||SYN.pssh();tone(196,.18,{type:'triangle',vol:.14});},
   padJ(){samp('s_pump1',{vol:1.4,rate:.5,dur:.2});SYN.kick();},
   bonk(v=1){if(BOING.mode==='datei'&&samp(v>.6?'s_boing2':'s_boing1',{vol:.45+.55*v}))return;SYN.bonk(v);},
   bonk1(){if(BOING.mode==='datei'&&samp('s_boing3',{vol:.8}))return;SYN.bonk(.45);}, /* Schrott card: one real single boing (magnuswaker, CC0) */
@@ -545,7 +549,7 @@ function carSVG(type,lv,rim,id='',pj){
   if(lv===4&&!blk) body+=spark(60,52,8,0)+spark(200,22,9,.4)+spark(300,34,7,.8)+spark(120,28,6,.2);
   const glow=lv>=3&&!blk?`<ellipse class="glow" cx="170" cy="119" rx="150" ry="9" fill="${PJ?PJ.c:lv>=4?'#ff3fa4':'#e040fb'}"/>`:'';
   if(PJ&&PJ.flake) body+=spark(70,72,6,.1)+spark(150,70,5,.7)+spark(232,74,6,1.3)+spark(296,72,5,.4); /* flakes catch the light */
-  return `<svg class="carsvg lv${blk?0:lv}" viewBox="0 0 340 135" ${id?`id="${id}"`:''} style="width:100%;overflow:visible"><ellipse cx="170" cy="120" rx="158" ry="6" fill="#000" opacity=".18"/>${glow}${[82,258].map(x=>PISTON_CYL(x,SH.wy)).join('')}<g class="body">${[82,258].map(x=>PISTON_ROD(x,SH.wy)).join('')}${SH.lift?`<g transform="translate(0 ${SH.lift})">${body}</g>`:body}</g>${wheel(82,'wr')}${wheel(258,'wf')}</svg>`;
+  return `<svg class="carsvg lv${blk?0:lv}" viewBox="0 0 340 135" data-wy="${SH.wy}" ${id?`id="${id}"`:''} style="width:100%;overflow:visible"><ellipse cx="170" cy="120" rx="158" ry="6" fill="#000" opacity=".18"/>${glow}${[82,258].map(x=>PISTON_CYL(x,SH.wy)).join('')}<g class="body">${[82,258].map(x=>PISTON_ROD(x,SH.wy)).join('')}${SH.lift?`<g transform="translate(0 ${SH.lift})">${body}</g>`:body}</g>${wheel(82,'wr')}${wheel(258,'wf')}</svg>`;
 }
 const partLabel=p=>`${p.v} · <span class="tier" style="color:${p.hidden?'#555':TCOL[p.tier]}">${p.hidden?'???':TIERS[p.tier]}</span>`;
 /* What parts and sets are worth outside a haggle. The dealer buys loose parts back cheap (Pops' Keller parts: nothing);
@@ -626,6 +630,18 @@ const SPK={pops:'POPS',du:'DU',sterling:'STERLING LUX',keke:'KEKE',mo:'MO',cleo:
 const FIGKEY={du:'spin',keke:'cousine',mo:'promoter',cleo:'airbrush',ivy:'schrauberin'};
 /* A story scene plays like a comic: the figures stand on top, then the captions and speech bubbles pop in one after another.
    Each line can change faces: [who, text, {who:mood,...}]. Tapping the scene shows the next bubble at once; the buttons appear after the last one. */
+/* P5: typing effect. Text appears letter by letter (short pause after . ! ?); a tap on it finishes it at once.
+   Bot and text mode, and reduced motion, show it whole. TYPED remembers what each bubble already showed, so a re-render doesn't retype it. */
+const TYPED={};
+function typeIn(el,ms=22,onDone){const nodes=[],w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest('.notype')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});let n;while((n=w.nextNode()))nodes.push([n,n.textContent]);
+  let fin=false,ni=0,ci=0,t=null;
+  const end=()=>{if(fin)return;fin=true;clearTimeout(t);nodes.forEach(([nd,tx])=>nd.textContent=tx);el.classList.remove('typing');el.removeEventListener('pointerdown',end);onDone&&onDone();};
+  if(BOT||ms<=0||matchMedia('(prefers-reduced-motion: reduce)').matches){end();return {finish:end,get done(){return true;}};}
+  nodes.forEach(([nd])=>nd.textContent='');el.classList.add('typing');el.addEventListener('pointerdown',end);
+  const step=()=>{if(fin)return;if(!el.isConnected){end();return;}while(ni<nodes.length&&ci>=nodes[ni][1].length){ni++;ci=0;}if(ni>=nodes.length){end();return;}
+    const [nd,tx]=nodes[ni];ci++;nd.textContent=tx.slice(0,ci);const ch=tx[ci-1];t=setTimeout(step,ch===' '?ms*.5:/[.!?…]/.test(ch)?ms*7:ms);};
+  step();return {finish:end,get done(){return fin;}};}
+const typeNew=(el,key)=>{if(!el)return;const t=el.textContent;if(!t||TYPED[key]===t)return;TYPED[key]=t;typeIn(el,20);};
 let sctok=0;
 const SEEN=new Set(); // scene titles already played in this browser session
 function scene(title,figs,lines,btns){
@@ -635,20 +651,22 @@ function scene(title,figs,lines,btns){
   const im=(w,m)=>{const src=figSrc(FIGKEY[w]||w,m);return `<img id="scf-${w}" class="${mir(src,look[w]).trim()}" src="${src}" alt="">`;};
   figs.forEach(([w,m])=>cur[w]=m);
   const side=w=>{const k=ids.indexOf(w);return k<0?'':k===0?'':k===ids.length-1?'r':'c';};
-  const all=lines.map(([w,t],k)=>w?`<div class="sc-say sc-l ${side(w)} ${w==='sterling'?'s':''}" id="scl-${k}"><b>${SPK[w]||w.toUpperCase()}:</b> ${t}</div>`:`<div class="sc-cap sc-l" id="scl-${k}">${t}</div>`).join('');
+  const all=lines.map(([w,t],k)=>w?`<div class="sc-say sc-l ${side(w)} ${w==='sterling'?'s':''}" id="scl-${k}"><b class="notype">${SPK[w]||w.toUpperCase()}:</b> ${t}</div>`:`<div class="sc-cap sc-l" id="scl-${k}">${t}</div>`).join('');
   modal(`<h2>${title}</h2><div class="sc-figs">${figs.map(([w,m],k)=>im(w,m,k)).join('')}</div><div id="scbody">${all}</div><p class="muted sc-hint" id="schint">Tippen = schneller</p>`,btns);
   $('#modal').classList.add('story');
   const my=++sctok,box=$('#mbox'),row=box.lastElementChild;row.style.visibility='hidden';
   const setMood=(w,m)=>{const el=$('#scf-'+w);if(!el||cur[w]===m)return;cur[w]=m;el.src=figSrc(FIGKEY[w]||w,m);el.classList.toggle('mir',!!mir(el.getAttribute('src'),look[w]));};
-  let i=0,timer=null;
+  let i=0,timer=null,typing=null;
   const done=()=>{row.style.visibility='';const h=$('#schint');if(h)h.style.visibility='hidden';box.onclick=null;};
   const show=()=>{if(my!==sctok||$('#modal').hidden)return;clearTimeout(timer);
+    if(typing&&!typing.done){typing.finish();return;} /* first tap: finish the line that is still typing */
     if(i>=lines.length){done();return;}
     const k=i++,[w,t,moods]=lines[k];
     if(moods)Object.entries(moods).forEach(([q,m])=>setMood(q,m));
     const el=$('#scl-'+k);el.classList.add('on');play('pop');el.scrollIntoView({block:'nearest',behavior:'smooth'});
-    const plain=t.replace(/<[^>]+>/g,'');timer=setTimeout(show,BOT?250:Math.min(4200,Math.max(1300,700+plain.length*32)));
-    if(i>=lines.length){clearTimeout(timer);timer=setTimeout(show,500);}};
+    const plain=t.replace(/<[^>]+>/g,'');
+    /* the reading pause starts when the line is fully typed */
+    typing=typeIn(el,24,()=>{if(my!==sctok)return;clearTimeout(timer);timer=setTimeout(show,i>=lines.length?500:BOT?250:Math.min(2600,Math.max(900,plain.length*16)));});};
   box.onclick=e=>{if(e.target.closest('button'))return;show();};
   /* Coming back to a scene (e.g. from "Wie spielt man?") or reduced motion: everything at once, no replay. */
   if(SEEN.has(title)||matchMedia('(prefers-reduced-motion: reduce)').matches){lines.forEach(([w,t,moods],k)=>{if(moods)Object.entries(moods).forEach(([q,m])=>setMood(q,m));$('#scl-'+k).classList.add('on');});i=lines.length;done();return;}
@@ -689,10 +707,11 @@ function intro(){scene('Akt 1: Die Mahnung',[['pops','faint'],['du','idle']],[
   ['','Er steht wieder auf. Es geht ihm gut. Er wollte nur, dass du zuhörst.',{pops:'laugh',du:'angry'}],
   ['pops','Kauf Schrott. Mach ihn schön. Verkauf ihn teuer. Und denk dran: Ein Satz ist nur so gut wie sein schlechtestes Teil.',{pops:'talk',du:'think'}],
   ['pops','Und jeden Freitag will der Vermieter mehr. Können wir nicht zahlen, sind wir raus. Nach 30 Jahren.',{pops:'angry',du:'shock'}],
-  ['du','Dann verkaufen wir eben Felgen. Viele Felgen.',{du:'angry'}]],
+  ['du','Dann verkaufen wir eben Felgen. Viele Felgen.',{du:'angry'}],
+  ['pops','Und wenn wir genug haben, kaufen wir dem Vermieter das ganze Haus ab. Dann wirft uns keiner mehr raus. Nie wieder.',{pops:'hyped',du:'pleased'}]],
 [{label:'Ich übernehme den Laden!',cls:'go',fn:()=>{S.phase='morning';say('pops',pick(POPS.morning));render();}},{label:'Wie spielt man?',cls:'ghost',fn:()=>{help(intro);}},{label:'Credits',cls:'ghost',fn:()=>credits(intro)}]);}
 function help(back){modal(`<h2>So läuft ein Tag</h2>
-<p><b>1. Morgens:</b> Teile beim Händler kaufen oder eine Kiste vom Schrottplatz: Karten umdrehen, die besten aussuchen (Schrottkiste 3 → 2, Jumbo 5 → 2, Mega 5 → 3 mit mehr Bling).</p>
+<p><b>1. Morgens:</b> Teile beim Händler kaufen oder eine Kiste vom Schrottplatz: Karten umdrehen, die besten aussuchen (Schrottkiste 3 → 1, Jumbo 5 → 2, Mega 5 → 3 mit mehr Bling).</p>
 <p><b>2. Werkbank:</b> Im Felgen-Baukasten pro Reiter (Stern, Lippe, Nabendeckel, Finish, Größe) ein Teil antippen; die große Felge zeigt sofort das Ergebnis. Dann „Satz bauen“. Ein Satz = 4 gleiche Felgen aus 5 Teilen. <b>Das schlechteste Teil bestimmt die Qualität</b>: ein Schrott-Teil macht den ganzen Satz zu Schrott. Polieren macht Teile besser und deckt „???“ auf. Ab „Bling“ gibt es Ice, bei „Legendär“ Juwelen und den Pimp-Cup.</p>
 <p><b>3. Kunden:</b> Sprechblase lesen, „Felge holen“: einen passenden Satz bauen oder aus dem Lager nehmen. Fehlt ein Teil: Eilbestellung (teuer, einmal pro Kunde) oder Pops' Keller (gratis, rostig, ein Teil am Tag). Dann der <b>Hydraulik-Beat</b> (Knopf in der Farbe des Kreises drücken, wenn er die gelbe Linie trifft), das <b>Sprüche-Battle</b> (3 Karten: grüne Zahl = sicher, Balken = Zocken) und zum Schluss der Preis.</p>
 <p><b>Sammelalbum (📒 oben):</b> Jede Teil-Sorte, die du je hattest, klebt im Album, auch verkaufte. Volle Reihe: +2 Respekt. Reihe ganz in Sauber oder besser: Kunden zahlen für immer +5 %. Alles voll: +5 Respekt.</p>
@@ -784,9 +803,11 @@ function hai(){S.haiMet=true;scene('Akt 3: Sterling Lux',[['pops','idle'],['du',
   ['sterling','Das Haus kauf ich dem Vermieter sowieso ab. Ist nur eine Frage der Zeit. Und des Geldes. Ich hab beides.',{sterling:'smug'}],
   ['pops',`(leise) Er hat recht, Kind. Wir mieten hier nur. Der Vermieter verkauft an den, der ihm zuerst ${money(BUILDING)} hinlegt.`,{pops:'sad',du:'shock'}],
   ['du','Dann kaufen WIR das Haus. Vor ihm.',{du:'angry',sterling:'laugh'}],
+  ['',`🏢 <b>DEIN ZIEL: ${money(BUILDING)} zusammensparen und das Haus kaufen, bevor Sterling es tut.</b> Oben im Balken „🏢 Haus“ siehst du, wie weit du bist. Hast du das Geld, kaufst du es abends. Bis dahin: jeden Freitag Miete zahlen.`],
   ['sterling',`Aber ich bin ja nett. Ich kauf dir jetzt deinen Laden ab, mit allem Drum und Dran, und du gehst freiwillig. ${money(haiOffer())}. Heute.`,{sterling:'cash',du:'shock'}],
   ['pops','(flüstert) Kind. Wenn du das unterschreibst, bin ich nicht enttäuscht. Ich bin dann einfach nicht mehr da. Emotional.',{pops:'sad',du:'sad'}]],
 [{label:`Unterschreiben (${money(haiOffer())})`,cls:'bad',fn:sellOut},{label:'RAUS AUS MEINEM LADEN!',cls:'go',fn:()=>{S.haiNo=true;S.respekt+=2;fx('RESPEKT +2');say('pops','DAS ist mein Kind! *wischt sich Bremsenreiniger aus den Augen*');render();
+  setTimeout(()=>{const h=document.querySelector('#hud [data-id=house]');if(h){h.classList.add('goal');pow(h.getBoundingClientRect(),'DEIN ZIEL!',{size:26});setTimeout(()=>h.classList.remove('goal'),6000);}},400);
   modal('<h2>„Wir sehen uns. Gegenüber.“</h2><p>Am nächsten Tag eröffnet auf der anderen Straßenseite <b>Chrome-Chain</b>: Billigfelgen, Klimaanlage, ein Maskottchen im Felgenkostüm. Kunden zahlen jetzt weniger, außer du hast genug Respekt (5+).</p>',[{label:'Bring it on.',cls:'go'}]);}}]);}
 function sellOut(){S.cash+=haiOffer();S.bubbles={pops:'...'};end('Würde: 0',`<p>Du unterschreibst. Der Kuli ist aus Gold. Sterling Lux nimmt ihn wieder mit.</p>
 <p>Pops nimmt langsam seine Kappe ab, die er 30 Jahre lang getragen hat, und setzt sie Sterling Lux auf. „Hier. Du hast ja jetzt eh alles.“</p>
@@ -851,7 +872,9 @@ function crateSlots(n){if(n>=SK.length){const o=SK.slice().sort(()=>Math.random(
 /* today's scrapyard: 4 crates, gone is gone. At least one Schrottkiste, at most one Mega. */
 function genCrates(){const ks=['schrott'];while(ks.length<4+(S.crew.oemer?2:0)){const r=Math.random();ks.push(r<.45?'schrott':r<.85||ks.includes('mega')?'jumbo':'mega');}
   S.crates=ks.map(k=>({k,sold:false}));}
-const PACKS={schrott:{name:'Schrottkiste',n:3,take:3,price:30,shift:-.15,leg:.005,txt:'3 Teile, alle deine. Eher was dir fehlt.'},
+/* per part you keep: Schrott 15 $, Jumbo 25 $, Mega 33 $; better odds the more you pay. The Schrottkiste is a pick again
+   (Henrik: keeping all three took the choice out of opening it) */
+const PACKS={schrott:{name:'Schrottkiste',n:3,take:1,price:15,shift:-.15,leg:.005,txt:'3 Teile, du nimmst 1. Eher was dir fehlt.'},
   jumbo:{name:'Jumbo-Kiste',n:5,take:2,price:50,shift:-.05,leg:.01,txt:'Von jedem Teil eins, du nimmst 2'},
   mega:{name:'Mega-Kiste',n:5,take:3,price:100,shift:.05,leg:.04,txt:'Von jedem Teil eins, du nimmst 3. Mehr Bling-Chance!'}};
 /* Opening a crate, like a booster pack: (1) the crate shakes, harder and harder, (2) it bursts with splinters,
@@ -1289,7 +1312,7 @@ function morph(box,html){const t=document.createElement('div');t.innerHTML=html;
       if(oc.outerHTML!==c.outerHTML){const nc=c.cloneNode(true);if(nc.classList.contains('bub'))nc.classList.add('fresh');oc.replaceWith(nc);}});
     while(o.children.length>n.children.length)o.lastElementChild.remove();});}
 function renderSides(){
-  const b=k=>S.bubbles[k]?`<div class="bub">${S.bubbles[k]}</div>`:'';
+  const b=k=>S.bubbles[k]?`<div class="bub" data-bw="${k}">${S.bubbles[k]}</div>`:'';
   const G=ART==='gemini',mo=k=>(S.moods||{})[k]||'idle';
   morph($('#left'),`<div class="char">${G?figImg('pops',mo('pops'),'fig','R'):'<div class="face" style="background:#6d4c41">P</div>'}<div class="nm">POPS „Big Chrome“</div><div class="rl">Gründer · 30 Jahre im Geschäft</div>${b('pops')}</div>
   <div class="char shop"><div class="nm">Schaufenster ${qh('shop')}</div>${S.cup==='you'?`<div class="cupw">${cupSVG(56)}</div><div class="rl"><b>Der Pimp-Cup!</b> VIP-Kunden kommen. Sterling will ihn zurück.</div>`:''}
@@ -1297,6 +1320,7 @@ function renderSides(){
    :S.cup==='you'?'':`<div class="muted cupw" style="height:70px;border:2px dashed #bbb;border-radius:10px;margin:6px 0;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px">leer</div><div class="rl">${S.phase==='morning'?'Stell einen fertigen Satz rein: abends kauft ihn ein Laufkunde. Festpreis, kein Feilschen.':S.acts.cup?'Der Pimp-Cup steht bei Sterling Lux. Hol ihn beim Bounce-Off.':'Hier stand mal was Goldenes. Pops erzählt es dir am Freitag.'}</div>`}</div>`);
   {const today=Object.keys(CREW).filter(k=>S.crew[k]); /* only who works today, then the free places */
   morph($('#right'),today.map(k=>{const C=CREW[k];return `<div class="char">${G?figImg(k,mo(k),'fig','L'):`<div class="face" style="background:${C.col}">${C.ini}</div>`}<div class="nm">${C.name}</div><div class="rl">${C.role}</div>${b(k)}</div>`;}).concat(Array.from({length:Math.max(0,CREWMAX-today.length)},()=>`<div class="char empty"><div class="face" style="background:#bbb">?</div><div class="nm">Freier Platz</div><div class="rl">Crew abends buchen</div></div>`)).join(''));}
+  document.querySelectorAll('[data-bw]').forEach(el=>typeNew(el,'s:'+el.dataset.bw));
 }
 /* Pops explains: a library of steps (element + one short text). Tours run once, the first time a situation appears;
    the "?" buttons replay the steps for one part of the page at any time. */
@@ -1407,7 +1431,7 @@ const TRIG=[
 let ACTN=0,TOURN=-1; /* clicks so far / click count when the last tour started */
 function maybeTour(){if(BOT||LAB)return; /* the lab is for people who know the game */setTimeout(()=>{if($('#tour')||!$('#modal').hidden||ACTN===TOURN)return;
   const t=TRIG.find(([k,f])=>!S.tips[k]&&f());if(t){TOURN=ACTN;tour(t[0]);}},500);}
-function renderStage(){renderStage0();maybeTour();}
+function renderStage(){renderStage0();{const c=S.customer,m=$('#stage .bmsg');if(c&&m)typeNew(m,'c:'+c.name);}maybeTour();}
 function renderStage0(){
   token++;keyHold=null;keyAct=null;stopWhir();const st=$('#stage');
   {const sk=S.week+'|'+S.day+'|'+S.phase+'|'+(S.customer&&S.customer.step||'')+'|'+S.served+'|'+VIEW+'|'+(S.bounce&&S.bounce.state||'');if(st.dataset.k!==sk){const first=!st.dataset.k;st.dataset.k=sk;
@@ -1444,7 +1468,7 @@ function renderStage0(){
   const lv=c.carLv!=null?c.carLv:c.set?Math.max(c.q,c.oldLv):c.oldLv, rim=c.set?c.set.parts:null; // the car stays his car; only the rims change
   const chips=c.m?c.m.c.map(x=>`<span class="chip ${x.ok?'ok':'no'}">${x.ok?'✓':'✗'} ${x.k}</span>`).join(' '):Object.entries(wishSlots(c.wish)).map(([k,v])=>{const h=ownCount(k,v);return `<span class="chip">${k==='cap'?'Spinner!':SLOTS[k][0]+': '+v} <b class="own ${h?'':'none'}">${h?`hast ${h}`:'fehlt'}</b></span>`;}).join(' ');
   let h=`<div class="row" style="justify-content:space-between"><h2>Kunde ${S.served}/${custPerDay()}: ${c.name}${c.vip?' <span class="chip" style="background:var(--yel);font-size:16px">VIP</span>':''}${c.back?' <span class="chip backchip">🔁 kommt wieder</span>':''} ${c.step==='arrive'?qh('cust'):''}</h2><span class="muted">${T.name} · ${T.car}</span></div>
-  <div class="scene${ART==='gemini'?' g':''}">${(()=>{const d=driveIn(c);c._drv=d?1:0;c._out=c.step==='left'?(LEFTC===c?2:(LEFTC=c,1)):0;return '';})()}${ART==='gemini'?`<img class="custfig ${c._drv?'walkin':c._out===1?'walkout':c._out===2?'gone':custReactOnce(c)}${mir(custSrc(c),c.step==='left'?'L':'R')}" src="${custSrc(c)}" alt="">`:''}<div class="carbox${c._drv?' drivein':c._out===1?' driveout':c._out===2?' gone':''}">${carArt(c.type,lv,rim,'ccar',c.paint)}</div><div style="flex:1;min-width:220px"><div class="bubble">${c.msg}<div style="margin-top:6px">${chips}</div></div></div></div><p class="est${c.set&&c.m?'':' wallet'}">${c.set&&c.m?setTxt(c):budgetTxt(c)}</p>`;
+  <div class="scene${ART==='gemini'?' g':''}">${(()=>{const d=driveIn(c);c._drv=d?1:0;c._out=c.step==='left'?(LEFTC===c?2:(LEFTC=c,1)):0;return '';})()}${ART==='gemini'?`<img class="custfig ${c._drv?'walkin':c._out===1?'walkout':c._out===2?'gone':custReactOnce(c)}${mir(custSrc(c),c.step==='left'?'L':'R')}" src="${custSrc(c)}" alt="">`:''}<div class="carbox${c._drv?' drivein':c._out===1?' driveout':c._out===2?' gone':''}">${carArt(c.type,lv,rim,'ccar',c.paint)}</div><div style="flex:1;min-width:220px"><div class="bubble"><span class="bmsg">${c.msg}</span><div class="notype" style="margin-top:6px">${chips}</div></div></div></div><p class="est${c.set&&c.m?'':' wallet'}">${c.set&&c.m?setTxt(c):budgetTxt(c)}</p>`;
   if(c.step==='arrive'){const ok=S.sets.some(x=>matchInfo(x,c.wish).all);h+=`<p class="muted" style="margin:10px 0 0">${S.sets.length?`Im Lager: ${S.sets.length} ${S.sets.length===1?'Satz':'Sätze'}${ok?', einer passt genau!':'.'}`:(S.boxes.length?`Kein fertiger Satz, aber 📦 ${S.boxes.length} ${S.boxes.length===1?'Kiste wartet':'Kisten warten'} im Lager: aufmachen und bauen!`:'Kein fertiger Satz im Lager: du baust einen an der Werkbank.')}</p><div class="row"><button class="go big-next" data-act="fetch">🔧 Felge holen</button><button class="ghost" data-act="away">${c.back?'🙅 Nochmal wegschicken (für immer, −1 ✊)':'🙅 Wegschicken: kommt morgen wieder'}</button></div>`;st.innerHTML=h;return;}
   if(c.step==='spin'){
     if(c.spinRes){h+=`<h3>Hydraulik-Beat</h3><p class="big" style="font-size:19px">${c.spinRes}</p><div class="row"><button class="pk big-next" data-act="toHaggle">Weiter: Feilschen!</button></div>`;st.innerHTML=h;return;}
@@ -1504,7 +1528,7 @@ function beatTest(c){
   /* hop: the pistons shove the body up first (rods slide out), then the whole car leaves the ground for a blink */
   const hop=()=>{if(!car)return;const bd=car.querySelector('.body');bd&&bd.animate([{translate:'0 0'},{translate:'0 -30px',offset:.35},{translate:'0 -30px',offset:.6},{translate:'0 0'}],{duration:260,easing:'ease-out'});
     car.animate([{transform:'translateY(0)'},{transform:'translateY(0)',offset:.3},{transform:'translateY(-12px)',offset:.55},{transform:'translateY(0)'}],{duration:260,easing:'ease-out'});};
-  const move=k=>{if(!car)return;if(k==='J')hop();else carMove(car,k);};
+  const move=k=>{if(!car)return;if(k==='J')hop();else carMove(car,k,Math.round(SPB*1000*.42),.06);}; /* fast in, back before the next eighth note */
   /* hit feedback stays on the line and lasts a blink: a long effect would hide the next arrow */
   const flashLine=q=>{const b=lane.querySelector('.bline');b&&b.animate([{background:q==='p'?'#fff':'#ffd23f',boxShadow:`0 0 ${q==='p'?22:12}px ${q==='p'?8:4}px #ffd23f`,transform:'scaleX(2.4)'},{background:'#ffd23f',boxShadow:'none',transform:'none'}],{duration:170,easing:'ease-out'});
     judgeEl.animate([{transform:'scale(1.35)'},{transform:'none'}],{duration:150});};
@@ -1516,7 +1540,8 @@ function beatTest(c){
     else{junk++;judgeEl.textContent='daneben gedrückt';lane.animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],{duration:120});}};
   document.querySelectorAll('#bpad [data-bm]').forEach(bt=>bt.addEventListener('pointerdown',e=>{e.preventDefault();judge(bt.dataset.bm);}));
   keyAct=e=>{const k={ArrowUp:'V',KeyW:'V',ArrowDown:'H',KeyS:'H',Space:'J'}[e.code];if(!k)return false;if(!e.repeat)judge(k);return true;};
-  const finish=()=>{const r=Math.max(0,(perf*2+good-junk*1.5)/(N*2));c.spinR=r;let mult,txt;
+  const finish=()=>{{const bd=car&&car.querySelector('.body');if(bd){bd._mv=(bd._mv||0)+1;bd.style.transform='none';bd.getAnimations().forEach(a=>a.cancel());}} /* no pose stays on the car */
+    const r=Math.max(0,(perf*2+good-junk*1.5)/(N*2));c.spinR=r;let mult,txt;
     if(r>=.75){mult=1.25;c.patience++;txt='Die Straße tanzt mit! Kunde zahlt mehr, Geduld +1.';play('good');say('pops',pick(POPS.spinPerfect));}
     else if(r>=.45){mult=1;txt='Sauber im Takt.';say('pops',pick(POPS.spinGood));}
     else if(r>=.25){mult=.9;txt='Etwas aus dem Takt. Kunde zahlt etwas weniger.';say('pops',pick(POPS.spinGood));}
@@ -1526,7 +1551,11 @@ function beatTest(c){
     lane.scrollIntoView({block:'nearest',behavior:'smooth'}); /* laptop: the lane above the car must be on screen when the notes start */
     if(BOT)notes.forEach(n=>{const r=Math.random(),late=r<BOT.skill*.65?0:r<BOT.skill?.12:null;if(late==null)return;
       setTimeout(()=>{if(my===token)judge(n.k);},Math.max(0,(t0+n.beat*SPB+late-clock())*1000));});
-    if(ctx&&SND.on)for(let i=0;i<Math.ceil(endBeat)*2;i++){const at=.2+i*SPB/2;if(i%4===0||i%8===5)SFX.kick(at);if(i%4===2)SFX.clap(at);SFX.hat(at);}});
+    if(ctx&&SND.on){
+      /* the beat game's own song: drums, a G-funk bass line in G minor and a whistle lead, all on the arrows' eighth-note grid */
+      const BASS=[98,0,98,116.5,0,130.8,146.8,0, 87.3,0,87.3,98,0,116.5,130.8,0],LEAD=[587.3,0,0,0,698.5,0,587.3,0, 523.3,0,0,0,466.2,0,523.3,0];
+      for(let i=0;i<Math.ceil(endBeat)*2;i++){const at=.2+i*SPB/2;if(i%4===0||i%8===5)SFX.kick(at);if(i%4===2)SFX.clap(at);SFX.hat(at);
+        const bf=BASS[i%16];if(bf)SFX.bass(bf,at,SPB*.45);const lf=LEAD[i%16];if(i>=8&&lf&&i%2===0)SFX.whistle(lf,at,SPB*.9);}}});
   let lastB=-1;
   (function loop(){if(my!==token)return;
     if(started){const beat=(clock()-t0)/SPB,W=lane.clientWidth-60,SPAN=lane.clientWidth<520?2:4;let h=''; /* narrow lane: 2 beats on screen, so eighth notes stay apart */
@@ -1556,10 +1585,11 @@ const hopBonus=set=>{if(!set)return 1;const z=set.parts.size.v,l=set.parts.lippe
 const bestSet=()=>S.sets.slice().sort((a,b)=>setQ(b)-setQ(a))[0];
 function newBounce(){const ch=pick(CHEATS);return {state:'ready',cheat:ch,countered:!!S.crew[ch.crew],rivalHop:Math.round(52+S.week*6+rnd(0,8)),
   combo:Array.from({length:Math.min(3+S.week,8)},()=>pick(Object.keys(MV))),best:0,burst:false,correct:0,free:0};}
-function carMove(el,m){el=el.querySelector('.body')||el;const T={V:['rotate(-16deg)',PIV.V],H:['rotate(12deg)',PIV.H],L:['translateY(-12px) rotate(-4deg)','50% 75.6%'],R:['translateY(-12px) rotate(4deg)','50% 75.6%']}[m];
-  el.style.transition='transform .12s';el.style.transformOrigin=T[1];el.style.transform=T[0];
-  /* hold the pose long enough to see the pistons; only the newest move may drop the body again */
-  const my=el._mv=(el._mv||0)+1;setTimeout(()=>{if(el._mv===my)el.style.transform='none';},420);}
+function carMove(el,m,hold=420,tr=.12){el=el.querySelector('.body')||el;const T={V:['rotate(-16deg)',pivAt(el,'V')],H:['rotate(12deg)',pivAt(el,'H')],L:['translateY(-12px) rotate(-4deg)','170px 102px'],R:['translateY(-12px) rotate(4deg)','170px 102px']}[m];
+  el.style.transition=`transform ${tr}s`;el.style.transformOrigin=T[1];el.style.transform=T[0];
+  /* hold the pose long enough to see the pistons, but never past the next arrow (beat game: hold < one eighth note);
+     only the newest move may drop the body again */
+  const my=el._mv=(el._mv||0)+1;setTimeout(()=>{if(el._mv===my)el.style.transform='none';},hold);}
 function renderBounce(st){
   const B=S.bounce,best=bestSet(),holder=S.cup==='you';
   if(B.state==='skip'){st.innerHTML=`<h2>Samstag: ausgesetzt</h2>${ART==='gemini'?figImg('sterling','smug','mfig'):''}<p>${B.had?'Du gibst den Pimp-Cup kampflos ab. Sterling Lux trägt ihn persönlich raus. Langsam.':'Sterling Lux behält den Pimp-Cup. Kampflos. Er winkt dir aus seinem Cabrio zu.'} Kein Preisgeld diese Woche.</p><button class="go" data-act="newWeek">Neue Woche</button>`;return;}
@@ -1585,7 +1615,7 @@ function hopRound(st,B,best,q,cheat){
   <div id="hopctl" style="margin-top:10px"><button class="hold" id="pumpb" disabled>🎤 Sterling ist dran: schau, wann er pumpt</button></div>`;
   const W=2*Math.PI*1.05,K=W*W,Cd=.35,m=HOPM[q]*(1+.12*S.batt)*hopBonus(best),perPump=15,cool=(B.cheat.k==='oil'&&!B.countered)?10:14,my=token,fxe=$('#hfx'),myCar=$('#hc').innerHTML;let car,fws,demo=true,dT=0,wow=false;
   const hz=$('#hzone'),hn=$('#hneedle');let amp=0;
-  const setCar=h=>{$('#hc').innerHTML=h;car=$('#hc .body');fws=document.querySelectorAll('#hc .wf');car.style.transformOrigin=PIV.hop;};
+  const setCar=h=>{$('#hc').innerHTML=h;car=$('#hc .body');fws=document.querySelectorAll('#hc .wf');car.style.transformOrigin=pivAt(car,'V');};
   setCar(carSVG('sterling',3,null));
   const endDemo=()=>{if(!demo)return;demo=false;setCar(myCar);y=0;v=0;peak=0;const pb=$('#pumpb');pb.disabled=false;pb.textContent='PUMPEN!'+kb(' (Leertaste)');const tb=$('#hturn');tb.className='turnbar you';tb.textContent='👉 JETZT DU! Pumpen, wenn der Zeiger im Grünen ist';pow('#hc','JETZT DU!',{size:34,fy:0});play('fanfare');};
   let y=0,v=0,heat=0,t=12,running=false,over=false,last=performance.now(),fxT=0,peak=0,botT=0;
@@ -1754,7 +1784,16 @@ const LABS=[['kunde','🛞 Ganzer Kunde','Ankunft, Felge montieren, Beat, Sprüc
   ['kiste','📦 Kiste öffnen','Eine Jumbo-Kiste: 6 Teile, du nimmst 2'],['bank','🔧 Werkbank','Viele Teile: Satz bauen, polieren, zerlegen'],
   ['abend','🌙 Abend','Crew buchen, Batterien, Schrottplatz'],['bounce','🏆 Bounce-Off komplett','Hop, Switch-Battle, Urteil'],
   ['hop','⬆️ Nur Hop','Runde 1 gegen Sterling'],['switch','🔀 Nur Switch-Battle','Kombo nachmachen + Freestyle']];
-const LABO={k:null,week:1,q:2,batt:0};
+const LABO={k:null,week:1,q:2,batt:0,tab:'mech'};
+/* story tab: every scene and ending, played with the real scene code (SEEN is cleared so it plays in full, typing and all) */
+const LSTORY=[['intro','📜 Akt 1: Die Mahnung','Der Anfang: Pops, die Mahnung, die Currywurst'],['cup','🏆 Akt 2: Der Pimp-Cup','Freitag vor dem ersten Bounce-Off'],
+  ['home','🎉 Zwischenspiel: Der Cup kommt heim','Nach dem ersten Sieg'],['hai','🦈 Akt 3: Sterling Lux','Woche 2: das Angebot und das Haus als Ziel'],
+  ['race','🏁 Akt 4: Wettlauf ums Haus','Wenn du über 60 % vom Hauspreis hast'],['house','🏠 Ende: Das Haus gehört euch','Das gute Ende'],
+  ['sell','🖊️ Ende: Unterschrieben','Würde: 0'],['broke','💸 Ende: Pleite','Miete nicht bezahlt']];
+function labStory(k){const t={intro:'Akt 1: Die Mahnung',cup:'Akt 2: Der Pimp-Cup',home:'Zwischenspiel: Der Cup kommt heim',hai:'Akt 3: Sterling Lux',race:'Akt 4: Wettlauf ums Haus'}[k];if(t)SEEN.delete(t);
+  if(k==='intro')intro();else if(k==='cup')actCup(()=>render());else if(k==='home'){S.cup='you';render();actCupHome();}
+  else if(k==='hai'){S.week=Math.max(2,S.week);render();hai();}else if(k==='race'){S.cash=Math.round(BUILDING*.7);render();actRace();}
+  else if(k==='house'){S.cash=BUILDING+500;buyHouse();}else if(k==='sell')sellOut();else if(k==='broke')bankrupt();}
 function labSet(w,q){const p={};SK.forEach(k=>{const v=w?{stern:w.stern,lippe:w.lippe||null,cap:w.spinner?'Spinner':null,finish:w.finish,size:w.size}[k]:null;p[k]=mkPart(k,v||null,q,false);});return {id:uid++,parts:p};}
 function labBase(){const tips=S&&S.tips||{};uid=1;token++;keyAct=null;$('#modal').hidden=true;
   S={cash:3000,respekt:5,week:LABO.week,day:1,phase:'evening',served:1, /* scenarios switch to their own phase */parts:[],sets:[],boxes:[],market:[],crew:{},book:{},customer:null,sel:{},moods:{},
@@ -1762,6 +1801,7 @@ function labBase(){const tips=S&&S.tips||{};uid=1;token++;keyAct=null;$('#modal'
   SK.forEach(k=>{for(let i=0;i<3;i++)S.parts.push(mkPart(k,null,rollTier(.1),false));});
   S.sets.push(labSet(null,LABO.q));genMarket();VIEW='scene';}
 function labRun(k){LABO.k=k;labBase();const q=LABO.q;
+  if(k.startsWith('s:')){S.acts={};S.haiMet=false;render();labStory(k.slice(2));labBar();return;}
   if(['kunde','beat','talk','preis'].includes(k)){S.phase='customer';const c=S.customer=genCustomer(false);const set=labSet(c.wish,q);S.sets.unshift(set);render();
     if(k!=='kunde')ACT.mount(set.id);
     if(k==='talk'||k==='preis'){c.max=r10(c.base);c.spinRes='🧪 Lab: Beat übersprungen.';c.step='spin';ACT.toHaggle();}
@@ -1774,15 +1814,17 @@ function labRun(k){LABO.k=k;labBase();const q=LABO.q;
   labBar();saveGame();}
 function labBar(){let b=$('#labbar');if(!b){b=document.createElement('div');b.id='labbar';document.body.appendChild(b);
     b.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.l==='again')labRun(LABO.k);else labMenu();});}
-  const it=LABS.find(x=>x[0]===LABO.k);b.innerHTML=`🧪 <b>Lab</b>${it?` · ${it[1]}`:''} <button data-l="again" ${it?'':'disabled'}>↻ Nochmal</button><button data-l="menu">☰ Menü</button>`;}
+  const it=LABS.find(x=>x[0]===LABO.k)||LSTORY.map(([a,b])=>['s:'+a,b]).find(x=>x[0]===LABO.k);b.innerHTML=`🧪 <b>Lab</b>${it?` · ${it[1]}`:''} <button data-l="again" ${it?'':'disabled'}>↻ Nochmal</button><button data-l="menu">☰ Menü</button>`;}
 function labMenu(){let m=$('#labmenu');if(!m){m=document.createElement('div');m.id='labmenu';document.body.appendChild(m);
-    m.addEventListener('click',e=>{const t=e.target.closest('[data-lk]');if(t){m.hidden=true;labRun(t.dataset.lk);return;}const o=e.target.closest('[data-lo]');if(o){LABO[o.dataset.lo]=+o.dataset.v;labMenu();}});}
+    m.addEventListener('click',e=>{const t=e.target.closest('[data-lk]');if(t){m.hidden=true;labRun(t.dataset.lk);return;}const o=e.target.closest('[data-lo]');if(o){LABO[o.dataset.lo]=+o.dataset.v;labMenu();}const tb=e.target.closest('[data-ltab]');if(tb){LABO.tab=tb.dataset.ltab;labMenu();}});}
   const opt=(key,vals)=>vals.map(([v,l])=>`<button data-lo="${key}" data-v="${v}" class="${LABO[key]===v?'on':''}">${l}</button>`).join('');
-  m.hidden=false;m.innerHTML=`<div class="lab-in"><h2>🧪 Minispiele-Labor</h2><p class="muted">Jede Mechanik einzeln, genau wie im Spiel. Ausprobieren, „Nochmal“, Meinung bilden. Dein echter Spielstand bleibt unberührt.</p>
+  const tabs=`<div class="lab-tabs"><button data-ltab="mech" class="${LABO.tab==='mech'?'on':''}">🎮 Mechaniken</button><button data-ltab="story" class="${LABO.tab==='story'?'on':''}">📜 Story & Dialoge</button></div>`;
+  m.hidden=false;m.innerHTML=`<div class="lab-in"><h2>🧪 Labor</h2>${tabs}${LABO.tab==='story'?`<p class="muted">Jede Szene und jedes Ende, genau wie im Spiel: mit Tipp-Effekt und Gesichtern. Tippen = schneller, „Nochmal“ spielt sie neu.</p>
+    <div class="lab-grid">${LSTORY.map(([k,t,d])=>`<button class="lab-card" data-lk="s:${k}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>`:`<p class="muted">Jede Mechanik einzeln, genau wie im Spiel. Ausprobieren, „Nochmal“, Meinung bilden. Dein echter Spielstand bleibt unberührt.</p>
     <div class="lab-opt"><span>Woche</span>${opt('week',[1,2,3,4,5].map(v=>[v,v]))}</div>
     <div class="lab-opt"><span>Dein Satz</span>${opt('q',TIERS.map((t,i)=>[i,t]))}</div>
     <div class="lab-opt"><span>Batterien</span>${opt('batt',BATT.map((x,i)=>[i,x.n]))}</div>
-    <div class="lab-grid">${LABS.map(([k,t,d])=>`<button class="lab-card" data-lk="${k}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>
+    <div class="lab-grid">${LABS.map(([k,t,d])=>`<button class="lab-card" data-lk="${k}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>`}
     <p class="muted"><a href="./">← Zurück zum richtigen Spiel</a></p></div>`;}
 const labStart=()=>{labBase();render();labBar();labMenu();};
 if(LAB)labStart();else hot?.ready?hot.ready(start):start(hot?.data??{});
@@ -1795,7 +1837,7 @@ document.addEventListener('pointerout',e=>{if(e.pointerType!=='mouse')return;con
    await TXT.newGame(seed) -> fresh run in this slot; TXT.run(strategy,{games}) plays many runs with a JS function.
    Same buttons and rules as a player: every action goes through the normal click handler. */
 if(TEXT){
-  const META=new Set(['album','help','hud','credits','fb','mus','snd','qh','hp','pv','restart']);
+  const META=new Set(['album','help','hud','credits','fb','mus','snd','qh','hp','pv','restart','lab']); /* lab leaves the page */
   const vis=el=>el.checkVisibility?el.checkVisibility({visibilityProperty:true,opacityProperty:true}):!!el.getClientRects().length; /* opacity too: crate cards wait see-through until they are revealed */
   const one=t=>(t||'').replace(/\s+/g,' ').trim();
   const block=t=>(t||'').split('\n').map(x=>x.replace(/[ \t]+/g,' ').trim()).filter(Boolean).join('\n');
