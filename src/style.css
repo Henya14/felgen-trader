@@ -246,7 +246,7 @@ input[type=range]{width:100%;accent-color:var(--pink)}
 
 /* Step screens: the workshop (Lager + Werkbank) only shows when you prepare in the morning or fetch a rim for a customer. */
 body:not([data-view=morning]):not([data-view=build]) #bench{display:none}
-.strip{display:flex;gap:14px;align-items:center;margin-bottom:8px}.stripfig{height:96px;width:auto;flex:none}
+.cstrip{display:flex;gap:14px;align-items:center;margin-bottom:8px}.stripfig{height:96px;width:auto;flex:none}
 .strip-txt{min-width:0}
 body[data-view=build] #stage{min-height:0}
 button.big-next{font-size:22px;padding:14px 22px}
@@ -264,3 +264,18 @@ body[data-step=spin] #stage>.scene.g,body[data-step=haggle] #stage>.scene.g{heig
 .talkcard .tag{align-self:flex-start;font-size:12px;padding:1px 7px;border-radius:10px;border:2px solid var(--ink);background:var(--yel)}
 .talkcard:hover{transform:translateY(-3px)}
 @media(max-width:600px){.talkcard{width:calc(50% - 5px)}}
+
+/* The stage is a flex column: a street with margin:auto would shrink to its (absolute) content and show as a thin bar,
+   and an image would stretch to the full width. */
+#stage>.street{width:100%}
+#stage>.mfig{align-self:flex-end;width:auto;float:none;margin:0 0 -40px}
+.warnbox{margin:8px 0 4px;padding:10px 12px;border:3px solid var(--ink);border-radius:12px;background:#fff3c4}
+.talkcard .cnote{display:block;margin-top:6px;font-size:12px;font-weight:bold;color:#b3261e}
+/* Hop swing meter */
+.swingm{max-width:440px;margin:10px 0 0}
+.swl{display:flex;justify-content:space-between;font-size:12px;font-weight:bold}
+.swtrack{position:relative;height:22px;border:3px solid var(--ink);border-radius:8px;background:#fff;overflow:hidden}
+#hzone{position:absolute;left:0;top:0;bottom:0;width:25%;background:#7ee2a0}
+#hneedle{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;left:50%;background:var(--ink);border-radius:3px}
+#hneedle.in{background:#1f9e4f;box-shadow:0 0 0 3px #bff5cf}
+.eil{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:8px}.eil .muted{font-size:12px}
