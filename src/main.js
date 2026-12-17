@@ -4,6 +4,8 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const r10=x=>Math.max(10,Math.round(x/10)*10);
+/* ?bot[=skill]: for play-test agents whose clicks are too slow for the rhythm games */
+const BOT=(()=>{const q=new URLSearchParams(location.search).get('bot');if(q==null)return null;const v=parseFloat(q);return {skill:isFinite(v)?Math.min(1,Math.max(0,v)):.75};})();
 const money=x=>Math.round(x).toLocaleString('de-DE')+'\u00a0$'; // no line break between number and $
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 
@@ -17,12 +19,13 @@ const WOB=[9,6,3.5,2,1];
 const RENT=[250,500,1000,2000,3500,5000,6500,8000];
 const BUILDING=30000;
 const POLISH=[20,45,120,400];
-const SLOTS={stern:['Stern',['Wire','Star','Mesh']],lippe:['Lippe',['Flach','Tief','Extra tief']],cap:['Nabendeckel',['Logo','Spinner']],finish:['Finish',['Chrom','Gold','Candy']],size:['Größe',['13"','18"','26"']]};
+const SLOTS={stern:['Stern',['Wire','Star','Mesh']],lippe:['Lippe',['Flach','Tief','Bodenlos']],cap:['Nabendeckel',['Logo','Spinner']],finish:['Finish',['Chrom','Gold','Candy']],size:['Größe',['13"','18"','26"']]};
 const SK=Object.keys(SLOTS);
 const FIN={Chrom:'#d6dde3',Gold:'#f4b400',Candy:'#e0218a'};
 const GEMS=['#e0115f','#1565ff','#00b36b','#9b59ff','#ffb300','#eafaff'];
 const TYPES={
- og:{name:'Lowrider-OG',stern:'Wire',size:'13"',lippe:'Extra tief',budget:230,car:"'64er Lowrider",col:'#5b3a8c',candy:'#d81b9c',hi:'Yo. Mein Schlitten braucht Liebe. Und Felgen. Vor allem Felgen.'},
+ og:{name:'Lowrider-OG',stern:'Wire',size:'13"',lippe:'Bodenlos',budget:230,car:"'64er Lowrider",col:'#5b3a8c',candy:'#d81b9c',hi:'Yo. Mein Schlitten braucht Liebe. Und Felgen. Vor allem Felgen.'},
+ cabrio:{name:'Cabrio-Cruiser',stern:'Star',size:'13"',lippe:'Tief',budget:260,car:"'63er Cabrio",col:'#1f7a7a',candy:'#ff3f6c',hi:'Dach? Brauch ich nicht. Ich brauch Felgen, die man von oben aus dem Hubschrauber sieht.'},
  donk:{name:'Donk-Fahrer',stern:'Star',size:'26"',lippe:'Flach',budget:320,car:'Riesen-Donk',col:'#2f5d9e',candy:'#00a8ff',hi:'Ich will, dass man meine Felgen aus dem Weltall sieht.'},
  tuner:{name:'Tuner-Kid',stern:'Mesh',size:'18"',lippe:'Tief',budget:200,car:'Tiefer Kompakter',col:'#3c7a3c',candy:'#00d26a',hi:'Mesh oder nix. Und mach schnell, meine Mutter braucht das Auto um sechs.'}};
 const NAMES=['Big Dieter','Yung Jürgen','Old-School-Olaf',"Lil' Uwe",'MC Hanspeter','Ice-Kalle','DJ Kevin-Justin','Ronny Rims','Gerd „Der Hammer“','Mo-Money-Moritz'];
@@ -83,9 +86,9 @@ function moodOf(t){for(const k in MOODS)if(POPS[k]&&POPS[k].includes(t))return M
 /* Customers (Henrik's Gemini sheets). Five have an extra standing picture (idle); the rest use "talk" when they arrive. */
 const ROSTER=[
  {f:'dieter',name:'Big Dieter',type:'donk'},{f:'olaf',name:'Old-School-Olaf',type:'og'},{f:'juergen',name:'Yung Jürgen',type:'tuner'},
- {f:'rosi',fem:1,name:'Oma Rosi',type:'og',hi:'Junge, mein Impala ist älter als deine Eltern. Und tiefer als dein Kontostand.'},
+ {f:'rosi',fem:1,name:'Oma Rosi',type:'cabrio',hi:'Junge, mein Impala ist älter als deine Eltern. Das Dach hab ich 1987 verloren. Vermisst hab ich’s nie.'},
  {f:'heinz',name:'Bauer Heinz',type:'og',hi:'Mein Traktor hat Speichen. Mein Lowrider kriegt bessere. Aus Prinzip.'},
- {f:'erik',name:'Excel-Erik',type:'og',hi:'Ich hab eine Tabelle gemacht. Preis pro Glanz-Einheit. Du liegst über dem Durchschnitt.'},
+ {f:'erik',name:'Excel-Erik',type:'cabrio',hi:'Ich hab eine Tabelle gemacht. Preis pro Glanz-Einheit. Du liegst über dem Durchschnitt.'},
  {f:'benny',name:'Bandana-Benny',type:'donk',hi:'Yo! Mein Donk ist so hoch, ich brauch ’ne Leiter. Mach die Felgen größer als mein Ego.'},
  {f:'mario',name:'Muskel-Mario',type:'donk',hi:'Ich stemme 200 Kilo. Die Felgen sollen aussehen, als ob sie mehr stemmen.'},
  {f:'sabine',fem:1,name:'Schwester Sabine',type:'tuner',hi:'Ich hab 20 Minuten Pause, dann Nachtschicht. Mach schnell und mach’s schön.'},
@@ -97,7 +100,7 @@ const VIPR=[{f:'chantal',fem:1,name:'Chantal Chrome'},{f:'gisela',fem:1,name:'Ta
  {f:'hubert',name:'Hochwürden Hubert',hi:'Der Herr hat gesagt: Hubert, deine Felgen sind eine Sünde. Ich hörte, hier steht der Pimp-Cup.'}];
 const IDLEPIC=new Set(['dieter','gisela','juergen','chantal','olaf']);
 const CFIG={'Big Dieter':'dieter','Tante Gisela':'gisela','Yung Jürgen':'juergen','Chantal Chrome':'chantal','Old-School-Olaf':'olaf','Diamant-Doris':'gisela','Bling-Brigitte':'chantal'};
-const CTYPE={og:'olaf',donk:'dieter',tuner:'juergen'};
+const CTYPE={og:'olaf',donk:'dieter',tuner:'juergen',cabrio:'olaf'};
 /* One mood value drives the face from mounting to the end, so it only moves step by step:
    how well the set fits, plus how spendabel beat and talk made the customer (c.max against c.base). */
 function moodVal(c){if(!c.base||!c.m)return 0;
@@ -292,7 +295,7 @@ function crewMood(m){Object.keys(CREW).forEach(k=>{if(S.crew[k])(S.moods=S.moods
 const SLOT=(new URLSearchParams(location.search).get('slot')||'').replace(/[^a-z0-9]/gi,'').slice(0,12);
 const SAVE='felgen-trader-save-v1'+(SLOT?'-'+SLOT:'');
 const saveGame=()=>store.set(SAVE,JSON.stringify({S,uid}));
-function loadGame(){try{const d=JSON.parse(store.get(SAVE)||'null');return d&&d.S?d:null;}catch(e){return null;}}
+function loadGame(){try{const d=JSON.parse((store.get(SAVE)||'null').replaceAll('Extra tief','Bodenlos')); /* old saves: lip renamed */return d&&d.S?d:null;}catch(e){return null;}}
 
 /* ---------- state ---------- */
 let S, uid=1, token=0, keyHold=null, keyAct=null;
@@ -372,7 +375,7 @@ const ownCount=(slot,v)=>S.parts.filter(p=>p.slot===slot&&p.v===v).length+S.sets
 /* the board's entries: label -> [slot, value, how many want it]; top 7, the crate cards mark exactly these */
 function vibeList(L){const n={},at={};L.forEach(o=>Object.entries(wishSlots(o.wish)).forEach(([k,v])=>{const b=k==='lippe'?'Lippe '+v:v;n[b]=(n[b]||0)+1;at[b]=[k,v];}));
   return Object.keys(n).sort((a,b)=>n[b]-n[a]||(a<b?-1:1)).slice(0,7).map(k=>[k,...at[k],n[k]]);}
-const hotTag=(m,p)=>{const c=m.get(p.slot+':'+p.v);return c?`<span class="bp-hot" title="Heute gefragt${c>=2?': mehrere wollen das':''}">🔥</span>`:'';};
+const hotTag=(m,p)=>{const c=m.get(p.slot+':'+p.v);return c>=2?'<span class="bp-hot" title="Heute gefragt: mehrere wollen das">🔥</span>':'';}; /* same rule as the board's 🔥 */
 const hotMap=()=>new Map(S.phase==='morning'||S.phase==='customer'?vibeList(todaysOrders()).map(([b,k,v,c])=>[k+':'+v,c]):[]);
 function vibes(L){const n={},at={};vibeList(L).forEach(([b,k,v,c])=>{n[b]=c;at[b]=[k,v];});
   const keys=Object.keys(n);
@@ -385,7 +388,7 @@ function spark(x,y,s,d,c='#fff'){return `<path class="tw" style="animation-delay
 function gem(x,y,r,c){return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${c}" stroke="#000" stroke-width=".5"/><circle cx="${(x-r*.35).toFixed(1)}" cy="${(y-r*.35).toFixed(1)}" r="${(r*.35).toFixed(2)}" fill="#fff" opacity=".85"/>`;}
 function cupSVG(px=34){return `<svg viewBox="0 0 40 50" width="${px}" height="${px*1.25}"><path d="M6 5H34Q34 26 20 28Q6 26 6 5Z" fill="#f4b400" stroke="#000" stroke-width="1.5"/><rect x="17.5" y="28" width="5" height="10" fill="#f4b400" stroke="#000" stroke-width="1.2"/><ellipse cx="20" cy="42" rx="11" ry="4" fill="#f4b400" stroke="#000" stroke-width="1.5"/>${gem(12,11,2.6,GEMS[0])}${gem(20,14,3,GEMS[1])}${gem(28,11,2.6,GEMS[2])}${gem(20,42,2,GEMS[3])}<rect x="6" y="4" width="28" height="3" fill="#eafaff" stroke="#000" stroke-width=".6"/>${spark(33,5,4,0)}${spark(8,30,3,.5)}</svg>`;}
 function rimInner(p){
-  const R={'13"':27,'18"':33,'26"':40}[p.size.v], lip={'Flach':3,'Tief':6,'Extra tief':9}[p.lippe.v];
+  const R={'13"':27,'18"':33,'26"':40}[p.size.v], lip={'Flach':3,'Tief':6,'Bodenlos':9}[p.lippe.v];
   const fill=FIN[p.finish.v], inner=R-lip, hid=SK.some(k=>p[k].hidden);
   const T=k=>p[k].hidden?1:p[k].tier;
   let s=`<circle r="48" fill="#1d1d1d"/><circle r="44" fill="none" stroke="#3a3a3a" stroke-width="2" stroke-dasharray="3 4"/>`;
@@ -428,7 +431,7 @@ function partIcon(p,px=70){
   if(p.hidden||p.slot==='stern')return rimSVG(withPH({[p.slot]:p}),px);
   const k=p.slot,v=p.v,T=p.tier,tire='<circle r="48" fill="#1d1d1d"/><circle r="44" fill="none" stroke="#3a3a3a" stroke-width="2" stroke-dasharray="3 4"/>';
   let g='';
-  if(k==='lippe'){const w={'Flach':5,'Tief':11,'Extra tief':18}[v]||8;
+  if(k==='lippe'){const w={'Flach':5,'Tief':11,'Bodenlos':18}[v]||8;
     g=tire+`<circle r="38" fill="#2b2b2b" stroke="#000" stroke-width="1.5"/><circle r="${38-w/2}" fill="none" stroke="#ffd23f" stroke-width="${w}"/><circle r="38" fill="none" stroke="#000" stroke-width="1.5"/><circle r="${38-w}" fill="none" stroke="#000" stroke-width="1.5"/><path d="M${-38} 0h${w}" stroke="#ff3fa4" stroke-width="2.5"/>`;}
   else if(k==='cap'){g=`<circle r="44" fill="#c9d1d6" stroke="#000" stroke-width="2"/><circle r="34" fill="#eef3f6" stroke="#000" stroke-width="1.5"/>`+
     (v==='Spinner'?[0,1,2].map(i=>`<path transform="rotate(${i*120})" d="M0 -6Q22 -30 36 -14Q20 -18 6 0Z" fill="#ffd23f" stroke="#000" stroke-width="1.5"/>`).join('')+'<circle r="8" fill="#555" stroke="#000" stroke-width="1.5"/>'
@@ -443,6 +446,9 @@ function partIcon(p,px=70){
 const CARSH={
  og:{shape:'M14 90L14 76Q15 67 30 65L104 61L126 39Q131 35 140 35L206 35Q214 35 220 41L244 61L310 64Q325 66 326 77L326 90Q326 98 317 98L23 98Q14 98 14 90Z',
   win:'<path d="M135 41L151 40L151 59L116 60Z" fill="#9fd3ff" stroke="#000" stroke-width="2"/><path d="M158 40L205 40Q212 40 217 46L232 59L158 59Z" fill="#9fd3ff" stroke="#000" stroke-width="2"/><path d="M164 44L178 44L168 56M124 56L136 44" stroke="#fff" stroke-width="2.2" fill="none" opacity=".8"/>',ws:.37,wy:102,lift:0,ar:19},
+ /* Cabrio: the og body without a roof: flat beltline, raked windshield, bench seats and wheel in the open */
+ cabrio:{roofless:true,shape:'M14 90L14 76Q15 67 30 65L104 61L244 61L310 64Q325 66 326 77L326 90Q326 98 317 98L23 98Q14 98 14 90Z',
+  win:'<path d="M156 61L156 44Q156 39 161 39L175 39Q180 39 180 44L180 61Z" fill="#f4e6d0" stroke="#000" stroke-width="2"/><path d="M206 61L206 44Q206 39 211 39L229 39Q234 39 234 44L234 61Z" fill="#f4e6d0" stroke="#000" stroke-width="2"/><path d="M160 46L176 46M160 52L176 52M210 46L230 46M210 52L230 52" stroke="#c9b28f" stroke-width="1.6"/><ellipse cx="138" cy="54" rx="4" ry="9" fill="none" stroke="#000" stroke-width="2.6" transform="rotate(-20 138 54)"/><path d="M104 61L122 36L127 36L112 61Z" fill="#9fd3ff" stroke="#000" stroke-width="2" stroke-linejoin="round"/><path d="M111 56L121 41" stroke="#fff" stroke-width="2" opacity=".8"/>',ws:.37,wy:102,lift:0,ar:19},
  /* Riesen-Donk: tall boxy 80s sedan, lifted high on big wheels */
  donk:{shape:'M16 88L16 64Q16 56 26 56L100 54L116 26Q119 22 126 22L224 22Q231 22 234 26L252 54L314 56Q324 56 324 64L324 88Q324 96 316 96L24 96Q16 96 16 88Z',
   win:'<path d="M124 28L166 28L166 51L108 52Z" fill="#9fd3ff" stroke="#000" stroke-width="2"/><path d="M172 28L224 28L240 51L172 51Z" fill="#9fd3ff" stroke="#000" stroke-width="2"/><path d="M180 33L194 33L184 47M122 47L134 33" stroke="#fff" stroke-width="2.2" fill="none" opacity=".8"/>',ws:.5,wy:96,lift:-18,ar:22},
@@ -473,7 +479,7 @@ function carSVG(type,lv,rim,id=''){
   if(lv===4&&!blk){for(let i=0;i<12;i++)body+=gem(118+i*14,84,2.6,GEMS[i%GEMS.length]);body+=`<g transform="translate(287 41) scale(.48)">${cupSVG(30).replace(/<\/?svg[^>]*>/g,'')}</g>`;}
   const bc=chrome?cr:'#7d7a74';
   body+=`<rect x="8" y="86" width="22" height="7" rx="3" fill="${bc}" stroke="#000" stroke-width="1.5"/><rect x="310" y="86" width="24" height="7" rx="3" fill="${bc}" stroke="#000" stroke-width="1.5"/>`;
-  body+=`<path d="M32 69L104 65M246 65L308 68M142 38L204 38" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity="${chrome?.8:.3}"/>`;
+  body+=`<path d="M32 69L104 65M246 65L308 68${SH.roofless?'':'M142 38L204 38'}" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity="${chrome?.8:.3}"/>`;
   if(lv===4&&!blk) body+=spark(60,52,8,0)+spark(200,22,9,.4)+spark(300,34,7,.8)+spark(120,28,6,.2);
   const glow=lv>=3&&!blk?`<ellipse class="glow" cx="170" cy="119" rx="150" ry="9" fill="${lv>=4?'#ff3fa4':'#e040fb'}"/>`:'';
   return `<svg class="carsvg lv${blk?0:lv}" viewBox="0 0 340 135" ${id?`id="${id}"`:''} style="width:100%;overflow:visible"><ellipse cx="170" cy="120" rx="158" ry="6" fill="#000" opacity=".18"/>${glow}${[82,258].map(x=>PISTON_CYL(x,SH.wy)).join('')}<g class="body">${[82,258].map(x=>PISTON_ROD(x,SH.wy)).join('')}${SH.lift?`<g transform="translate(0 ${SH.lift})">${body}</g>`:body}</g>${wheel(82,'wr')}${wheel(258,'wf')}</svg>`;
@@ -577,7 +583,7 @@ function scene(title,figs,lines,btns){
     const k=i++,[w,t,moods]=lines[k];
     if(moods)Object.entries(moods).forEach(([q,m])=>setMood(q,m));
     const el=$('#scl-'+k);el.classList.add('on');play('pop');el.scrollIntoView({block:'nearest',behavior:'smooth'});
-    const plain=t.replace(/<[^>]+>/g,'');timer=setTimeout(show,Math.min(4200,Math.max(1300,700+plain.length*32)));
+    const plain=t.replace(/<[^>]+>/g,'');timer=setTimeout(show,BOT?250:Math.min(4200,Math.max(1300,700+plain.length*32)));
     if(i>=lines.length){clearTimeout(timer);timer=setTimeout(show,500);}};
   box.onclick=e=>{if(e.target.closest('button'))return;show();};
   /* Coming back to a scene (e.g. from "Wie spielt man?") or reduced motion: everything at once, no replay. */
@@ -653,8 +659,8 @@ function genMarket(){const L=todaysOrders(),want=vibeList(L),hot=want.filter(w=>
   S.market=[];pool.slice(0,n).forEach(([b,k,v])=>{const t=tier();S.market.push({p:mkPart(k,v,t,false),price:price(t)});});
   while(S.market.length<4){const t=tier();S.market.push({p:mkPart(pick(SK),null,t,false),price:price(t)});}
   S.market.sort(()=>Math.random()-.5);
-  /* the dealer hears the gossip too: a part on today's board (🔥) costs +25 %, so parts you kept are still the cheaper way */
-  const onBoard=new Set(want.map(([b,k,v])=>k+':'+v));S.market.forEach(m=>{if(onBoard.has(m.p.slot+':'+m.p.v)){m.price=r10(m.price*1.25);m.hot=true;}});
+  /* the dealer hears the gossip too: a 🔥 part (wanted by several) costs +25 %, so parts you kept are still the cheaper way */
+  const onBoard=new Set(hot.map(([b,k,v])=>k+':'+v));S.market.forEach(m=>{if(onBoard.has(m.p.slot+':'+m.p.v)){m.price=r10(m.price*1.25);m.hot=true;}}); /* 🔥 only, same rule as the board */
   /* Händler-Rabatt bought last evening: todaysOrders discounts the market it finds, which may be yesterday's; the new one gets it here */
   if(S.perkToday&&S.perkToday.disc&&!S.perkToday.discDone){S.market.forEach(m=>m.price=r10(m.price*.7));S.perkToday.discDone=true;}}
 function genCustomer(vip){
@@ -697,7 +703,7 @@ function morningNews(){const due=S.claims||[],g=S.gossipNext||[];S.claims=[];S.g
     const j=g.find(y=>y.k==='junk'&&y.who===x.name);if(j)j.k='claim';else g.push({k:'claim',who:x.name,fem:x.fem});});
   S.gossip=g;S.claimNews=hits.length?hits:null;}
 function showClaims(){const L=S.claimNews;if(!L)return;S.claimNews=null;saveGame();
-  const go=()=>modal(`<h2>📢 Reklamation!</h2>${L.map(x=>`<div class="claim">${ART==='gemini'?`<img src="art/cust_${x.f}_angry.webp" alt="">`:''}<div><b>${x.name}</b> steht vor der Tür: „Die Dinger passen null zu meinem Auto! Ich will mein Geld zurück!“<br>Du zahlst <b>${money(x.back)}</b> zurück (die Hälfte), <b>Respekt −1</b>. Und das Viertel redet.</div></div>`).join('')}<p class="muted">Ein Satz, der kaum zu den Wünschen passt, kann zurückkommen. Vor dem Verkauf steht das Risiko dran: ⚠️.</p>`,[{label:'Nie wieder Schrott.',cls:'go'}]);
+  const go=()=>modal(`<h2>📢 Reklamation!</h2>${L.map(x=>`<div class="claim">${ART==='gemini'?`<img src="art/cust_${x.f}_angry.webp" alt="">`:''}<div><b>${x.name}</b> steht vor der Tür: „Die Dinger passen null zu meinem Auto! Ich will mein Geld zurück!“<br>${x.back?`Du zahlst <b>${money(x.back)}</b> zurück (die Hälfte)`:'Deine Kasse ist leer, du kannst nichts zurückzahlen. Das macht es nicht besser'}, <b>Respekt −1</b>. Und das Viertel redet.</div></div>`).join('')}<p class="muted">Ein Satz, der kaum zu den Wünschen passt, kann zurückkommen. Vor dem Verkauf steht das Risiko dran: ⚠️.</p>`,[{label:'Nie wieder Schrott.',cls:'go'}]);
   if($('#modal').hidden)go();else QUEUE.push(go);}
 function nextCustomer(){
   if(S.served>=custPerDay()){toEvening();return;}
@@ -848,7 +854,7 @@ const ACT={
   open(){S.phase='customer';S.served=0;S.today={sold:0,earned:0};nextCustomer();},
   sel(id){const p=S.parts.find(x=>x.id==id);if(!p)return;S.sel[p.slot]=S.sel[p.slot]===p.id?null:p.id;renderBench();},
   /* Baukasten: tapping a part picks it for the set. A hidden part is revealed on the same tap (10 $), so there is no separate reveal button. */
-  pick(id){const p=S.parts.find(x=>x.id==id);if(!p)return;BK.pickT=Date.now();p.hidden=false;const nm=SLOTS[p.slot][0];BK.tok++;
+  pick(id){const p=S.parts.find(x=>x.id==id);if(!p)return;if(S.sel[p.slot]===p.id&&Date.now()-(BK.pickT||0)<600)return;BK.pickT=Date.now();p.hidden=false;const nm=SLOTS[p.slot][0];BK.tok++;
     if(S.sel[p.slot]===p.id){S.sel[p.slot]=null;BK.last=`${nm} wieder rausgenommen.`;renderBench();saveGame();return;}
     S.sel[p.slot]=p.id;play('clonk');BK.flash=p.id;
     const nx=SK.find((k,i)=>i>SK.indexOf(p.slot)&&!S.sel[k])||SK.find(k=>!S.sel[k]);
@@ -948,8 +954,8 @@ const ACT={
     const rest=T.deck.filter(x=>!T.hand.some(h=>h.id===x.id)).sort(()=>Math.random()-.5);T.hand=rest.slice(0,3).concat(T.hand).slice(0,3);T.fresh='all';
     if(c.patience<=0){walkOff(c);return;}renderStage();},
   talkdone(){const c=S.customer;if(c&&c.step==='haggle'&&c.talk&&!c.talk.done)talkDone(c);},
-  offer(){const c=S.customer;if(!c||c.step!=='haggle')return;const v=+$('#price').value;c.lastOffer=v;c.counter=null;
-    if(v<=c.max){deal(v,false);return;}
+  offer(){const c=S.customer;if(!c||c.step!=='haggle'||Date.now()-(BK.slideT||0)<700)return; /* a click that just let go of the slider is not an offer */const v=+$('#price').value;c.lastOffer=v;c.counter=null;
+    if(v<=Math.round(c.max)){deal(v,false);return;} /* the screen shows money(c.max), rounded: that number is the real limit */
     const r=v/c.max;c.patience--;c.msg=pick(r>1.6?CUST.laugh:r>1.25?CUST.sweat:CUST.close);
     if(c.patience<=0){walkOff(c);return;}
     const w=r>1.6?['HAHAHA!','laugh']:r>1.25?['SCHLUCK!','bad']:['HMMM...','wobble'];pow('.custfig',w[0],{size:36,color:r>1.6?'#ffd23f':'#fff'});play(w[1]);
@@ -1009,11 +1015,11 @@ function talkDeck(c){const w=c.wish,m=matchInfo(c.set,w),D=[];let id=0;const add
   const W=[['Stern',ok('Stern'),`„${w.stern}-Speichen, genau wie du wolltest. Handverlesen.“`,`„Das sind ${w.stern}-Speichen. Guck nicht so genau hin.“`,`„Das sind doch keine ${w.stern}-Speichen!“`],
     ['Größe',ok('Größe'),w.size==='26"'?'„26 Zoll. Größer geht im ganzen Viertel nicht.“':`„Genau ${w.size}, wie bestellt.“`,`„Das sind ${w.size}. Ehrlich. Ungefähr.“`,`„Ich kann messen, Bruder!“`],
     ['Finish',ok('Finish'),`„${w.finish} wie im Musikvideo.“`,`„Das glänzt wie ${w.finish}. Bei Nacht.“`,`„Das ist doch kein ${w.finish}!“`]];
-  if(w.lippe)W.push(['Lippe',ok('Lippe'),({Flach:'„Lippe flach und clean. Wie frisch gebügelt.“',Tief:'„Lippe tief: da passt deine Faust rein.“','Extra tief':'„Lippe extra tief: da passt deine Faust rein. Mit Uhr.“'})[w.lippe]||`„Lippe ${w.lippe}, wie bestellt.“`,`„Die Lippe ist ${w.lippe}. Wenn du die Augen zukneifst.“`,'„Die Lippe ist ganz anders!“']);
+  if(w.lippe)W.push(['Lippe',ok('Lippe'),({Flach:'„Lippe flach und clean. Wie frisch gebügelt.“',Tief:'„Lippe tief: da passt deine Faust rein.“','Bodenlos':'„Lippe bodenlos: da verschwindet deine ganze Faust. Mit Uhr.“'})[w.lippe]||`„Lippe ${w.lippe}, wie bestellt.“`,`„Die Lippe ist ${w.lippe}. Wenn du die Augen zukneifst.“`,'„Die Lippe ist ganz anders!“']);
   if(w.spinner)W.push(['Spinner',ok('Spinner'),'„Der Spinner dreht noch, wenn du parkst.“','„Da ist ein Spinner drin. Unsichtbar.“','„Wo ist mein Spinner?!“']);
   W.forEach(([tag,x,tr,li,re])=>add(x&&x.ok?{kind:'wish',tag,t:tr}:{kind:'lie',tag,t:li,r:re}));
   if(m.c.some(x=>!x.ok))add({kind:'honest',tag:'Ehrlich',t:'„Ehrlich: nicht alles ist wie bestellt. Dafür kriegst du’s fair.“',r:'„Ehrlich? Respekt. Das sagt hier keiner.“'});
-  add({kind:'car',tag:'Auto',t:({og:'„Dein ’64er hat mehr Seele als meine Ex.“',donk:'„Mit dem Donk siehst du über jeden Stau.“',tuner:'„Der Kompakte ist tiefer als die Kontostände hier.“'})[c.type]||'„Geiles Auto. Ehrlich.“',r:'„Gell? GELL?!“'});
+  add({kind:'car',tag:'Auto',t:({og:'„Dein ’64er hat mehr Seele als meine Ex.“',donk:'„Mit dem Donk siehst du über jeden Stau.“',tuner:'„Der Kompakte ist tiefer als die Kontostände hier.“',cabrio:'„Kein Dach, keine Sorgen. Nur Sonne auf dem Chrom.“'})[c.type]||'„Geiles Auto. Ehrlich.“',r:'„Gell? GELL?!“'});
   add({kind:'hype',tag:'Pops ruft',t:'Pops ruft aus der Werkstatt: „Der Junge hat Gold in den Händen!“'});
   add({kind:'calm',tag:'Kaffee',t:'„Setz dich erstmal. Kaffee?“'});
   add({kind:'rival',tag:'Konkurrenz',t:'„Chrome-Chain verlangt das Doppelte. Frag rum.“'});
@@ -1045,7 +1051,7 @@ function talkProf(c,card){const T=c.talk;
     case 'jack':return {p:.3,win:[.35,.45],lose:[-.18,-.12]};
     case 'rival':return {p:clamp(.2+.15*S.respekt,.2,.9),win:[.08,.14],lose:[-.08,-.04]};
     case 'beat':return {p:clamp(c.spinR||0,.1,.95),win:[.08,.12],lose:[-.08,-.04]};
-    case 'rap':return {p:({tuner:.65,donk:.5,og:.3})[c.type]||.5,win:[.1,.16],lose:[-.1,-.05]};
+    case 'rap':return {p:({tuner:.65,donk:.5,og:.3,cabrio:.4})[c.type]||.5,win:[.1,.16],lose:[-.1,-.05]};
     default:return {p:1,win:[0,0]};}}
 function talkMult(c,card){const T=c.talk;let m=1;const mods=[];
   if(card.tag===c.like){m*=2;mods.push(`♥ ${c.fem?'Sie':'Er'} mag ${card.tag}: ×2`);}
@@ -1120,12 +1126,14 @@ function talkDone(c){c.talk.done=true;{const lo=c.max*rnd(.72,.95);c.kLo=r10(lo)
 function walkOff(c){c.step='left';c._leftAt=performance.now();c.msg=pick(CUST.leave);S.respekt=Math.max(0,S.respekt-1);S.sets.push(c.set);say('pops',pick(POPS.leave));crewMood('sad');pow('.custfig','TSCHÜSS!',{color:'#ff4d4d',size:38});play('fail');renderAll();}
 function deal(price,isCounter){const c=S.customer,f=price/c.max,fits=!c.m||c.m.ratio>=.6;S.cash+=price;S.today.sold++;S.today.earned+=price;S.stats.sold++;S.stats.earned+=price;
   let d=0;if(isCounter){d=1;c.msg=pick(CUST.fair);say('pops',pick(POPS.fair));}else if(f<=.7){d=2;c.msg=pick(CUST.cheap);say('pops',pick(POPS.cheap));}else if(f<=.95){d=1;c.msg=pick(CUST.fair);say('pops',pick(POPS.fair));}else{c.msg=pick(CUST.greedy);say('pops',pick(POPS.greedy));}
-  if(!fits)d=0; /* Respekt only for a set that fits the wish */if(c.back&&c.m&&c.m.all)d++; /* he came back and you nailed it */S.respekt+=d;
+  if(!fits&&d>0){c.msg='Hm. Billig ist es ja.';say('pops','Billig, ja. Aber zum Auto passt das nicht. Das spricht sich auch rum.');} /* no "Fairer Deal" for junk */
+  const kel=c.set&&SK.some(k=>c.set.parts[k]&&c.set.parts[k].keller);
+  if(!fits||kel)d=0; /* Respekt only for a set that fits the wish and isn't free cellar junk */if(c.back&&c.m&&c.m.all)d++; /* he came back and you nailed it */S.respekt+=d;
   /* a set that misses most wishes may come back tomorrow; the street talks either way */
   if(claimP(c.m)){(S.claims=S.claims||[]).push({name:c.name,f:c.fig||CFIG[c.name]||CTYPE[c.type],fem:c.fem,price,p:claimP(c.m)});gossip('junk',c.name,c.fem);}else if(c.m&&c.m.all)gossip('good',c.name,c.fem);crewSay();crewMood(f<=.7?'angry':f<=.95?'hyped':'smug');
   if(S.crew.cousine&&f<=.7&&!isCounter)say('cousine','Du VERSCHENKST das?! Ich hätte das Doppelte rausgeholt!','angry');else if(S.crew.cousine)S.moods.cousine='money';
   pow('.custfig','KA-CHING!',{size:42});pow('#hud span','+'+money(price),{color:'#2fbf71',fy:1.4,size:28,delay:250});play('cash');
-  if(d>0||Math.random()<.35)leaveBag(c,price);
+  if(!kel&&(d>0||Math.random()<.35))leaveBag(c,price); /* free Keller parts don't buy an Altsatz */
   if(Math.random()<clamp(.05+S.respekt*.02,0,.3)){const p=mkPart(pick(SK),null,rollTier(.2),true);S.parts.push(p);c.bonus=p;}
   c.step='done';c.respD=d;renderAll();}
 
@@ -1156,7 +1164,7 @@ function render(){albumScan();document.body.dataset.view=curView();document.body
 function renderAll(){render();}
 function renderHUD(){
   const pc=Math.max(0,Math.min(100,Math.round(S.cash/BUILDING*100)));
-  $('#hud').innerHTML=`<span data-act="hud" data-id="cash">💰 ${money(S.cash)}</span><span data-act="hud" data-id="resp">✊ Respekt ${S.respekt}</span><span data-act="album" class="hud-alb" title="Sammelalbum">📒 ${albumCount()}/${ALB.length}</span><span data-act="hud" data-id="day">📅 Woche ${S.week} · ${S.phase==='bounce'?'Samstag':DAYS[S.day]}</span><span data-act="hud" data-id="rent">🏠 Miete Fr: ${money(rent())}${S.loan&&S.week>=S.loanWeek?' (inkl. Gisela)':''}</span>${S.acts.cup||S.cup==='you'?`<span data-act="hud" data-id="cup">🏆 Cup: ${S.cup==='you'?'bei dir':'bei Sterling'}</span>`:''}${S.haiMet?`<span data-act="hud" data-id="house">🏢 Haus<i class="bar"><b style="width:${pc}%"></b></i>${money(BUILDING)}</span>`:''}${S.haiNo?'<span style="color:#ff8a8a">🦈 Chrome-Chain gegenüber</span>':''}<span class="sp"></span><span class="hbtn"><button data-act="snd" class="${SND.on?'':'off'}" title="Ton ${SND.on?'aus':'an'}">🔊</button><button data-act="mus" class="${MUS.on&&SND.on?'':'off'}" title="Musik ${MUS.on&&SND.on?'aus':'an'}">🎵</button><button data-act="credits" title="Wer hat was gemacht">Credits</button><button data-act="help" title="Regeln">Regeln</button><button data-act="fb" title="Ideen, Fehler, Lob ans Team"><span class="fbi">💬 </span>Feedback</button><button data-act="restart">Neu</button></span>`;
+  $('#hud').innerHTML=`${BOT?'<span title="Testmodus: Minispiele spielen sich selbst">🤖 Bot</span>':''}<span data-act="hud" data-id="cash">💰 ${money(S.cash)}</span><span data-act="hud" data-id="resp">✊ Respekt ${S.respekt}</span><span data-act="album" class="hud-alb" title="Sammelalbum">📒 ${albumCount()}/${ALB.length}</span><span data-act="hud" data-id="day">📅 Woche ${S.week} · ${S.phase==='bounce'?'Samstag':DAYS[S.day]}</span><span data-act="hud" data-id="rent">🏠 Miete Fr: ${money(rent())}${S.loan&&S.week>=S.loanWeek?' (inkl. Gisela)':''}</span>${S.acts.cup||S.cup==='you'?`<span data-act="hud" data-id="cup">🏆 Cup: ${S.cup==='you'?'bei dir':'bei Sterling'}</span>`:''}${S.haiMet?`<span data-act="hud" data-id="house">🏢 Haus<i class="bar"><b style="width:${pc}%"></b></i>${money(BUILDING)}</span>`:''}${S.haiNo?'<span style="color:#ff8a8a">🦈 Chrome-Chain gegenüber</span>':''}<span class="sp"></span><span class="hbtn"><button data-act="snd" class="${SND.on?'':'off'}" title="Ton ${SND.on?'aus':'an'}">🔊</button><button data-act="mus" class="${MUS.on&&SND.on?'':'off'}" title="Musik ${MUS.on&&SND.on?'aus':'an'}">🎵</button><button data-act="credits" title="Wer hat was gemacht">Credits</button><button data-act="help" title="Regeln">Regeln</button><button data-act="fb" title="Ideen, Fehler, Lob ans Team"><span class="fbi">💬 </span>Feedback</button><button data-act="restart">Neu</button></span>`;
   document.documentElement.style.setProperty('--hudh',$('#hud').offsetHeight+'px');}
 const HUDTXT={
  cash:()=>'<b>Dein Geld.</b> Davon kaufst du Teile und Kisten, polierst und zahlst die Miete.',
@@ -1226,19 +1234,19 @@ const TS={
  bstart:['[data-act=bStart]','Antreten kostet 50 $. Gewinnst du, gibt’s Geld und den Pimp-Cup. Dann kommen VIP-Kunden, aber Sterling will ihn jeden Samstag zurück.']};
 /* also: inline tips this tour replaces; marked seen together with the tour */
 const TOURS={
- tour1:{s:['hud','vibes','market','bk','lager','shop','open'],also:['morning','shop2']},
+ tour1:{s:['hud','vibes','bk','open'],also:['morning']},
  shop2:{s:['shop','market']},
  worth:{s:['worth']},
  album:{s:['album']},
  tour2:{s:['bubble','fetch','away'],also:['arrive']},
- tour3:{s:['order','lagerc','risk','eil','keller','build']},
+ tour3:{s:['order','risk','build']},
  risk:{s:['risk']},back:{s:['back']},gossip:{s:['gossip']},
  eil:{s:['eil']},keller:{s:['keller']},
- beat:{s:['blane','bpad','bgo'],also:['spin']},
- talk:{s:['thead','tcards','tswap','tdone'],also:['haggle']},
+ beat:{s:['bpad','bgo'],also:['spin']},
+ talk:{s:['tcards','tdone'],also:['haggle']},
  price:{s:['price','offer']},
  bag:{s:['bag']},
- evening:{s:['evsum','crew','resp','batt','sleep'],also:['evening']},
+ evening:{s:['evsum','resp','sleep'],also:['evening']},
  friday:{s:['rent']},
  bounce:{s:['bstreet','bcheat','bstart']}};
 /* "?" buttons: which steps a part of the page replays */
@@ -1287,7 +1295,7 @@ const TRIG=[
  ['beat',()=>vis('#bgo')],['talk',()=>vis('.talkcards')],['price',()=>vis('#price')],['bag',()=>vis('.bag')],
  ['evening',()=>S.phase==='evening'&&vis('#ev-sum')&&S.day!==4],['friday',()=>vis('[data-act=rent]')],
  ['bounce',()=>vis('[data-act=bStart]')]];
-function maybeTour(){setTimeout(()=>{if($('#tour')||!$('#modal').hidden)return;
+function maybeTour(){if(BOT)return;setTimeout(()=>{if($('#tour')||!$('#modal').hidden)return;
   const t=TRIG.find(([k,f])=>!S.tips[k]&&f());if(t)tour(t[0]);},500);}
 function renderStage(){renderStage0();maybeTour();}
 function renderStage0(){
@@ -1339,7 +1347,7 @@ function renderStage0(){
     {const sc=st.querySelector('.scene'),ln=$('#blane'),cb=sc&&sc.querySelector('.carbox');if(sc&&ln&&cb){sc.classList.add('beat');sc.insertBefore(ln,cb.nextSibling);}}
     beatTest(c);return;}
   if(c.step==='haggle'&&c.talk&&!c.talk.done){const T=c.talk,mp=talkMood(c),bl=Math.round(talkProf(c,{kind:'lie'}).p*100);
-    const pills=[];if(T.round===3)pills.push('🎯 Letzte Runde: alles ×1,5');if(T.chain>=1)pills.push(`🔗 Kette ${T.chain}: nächste Wahrheit bringt extra`);
+    const pills=[];if(T.round===3)pills.push('🎯 Letzte Runde: alles ×1,5');if(T.chain>=1&&T.hand&&T.hand.some(x=>x.kind==='wish'))pills.push(`🔗 Kette ${T.chain}: nächste Wahrheit bringt extra`);
     if(T.boost)pills.push('📣 Nächster Spruch zählt ×2');if(T.trust)pills.push('🤝 Nächster Bluff +20 % Chance');pills.push(`🎲 Bluff-Chance gerade: ${bl} %`);
     h+=`<h3>Sprüche-Battle · Runde ${Math.min(T.round,3)}/3 ${qh('talk')}</h3>
     <div class="thead"><span class="chip" style="background:#ffe0f0">♥ mag: ${c.like}</span><span>Geduld <span class="hearts">${'❤️'.repeat(Math.max(0,c.patience))}${'🖤'.repeat(Math.max(0,3-c.patience))}</span></span>
@@ -1356,7 +1364,7 @@ function renderStage0(){
     const top=r10(Math.max(c.est,c.max)*2.4),def=c.lastOffer||r10(S.crew.cousine?(c.kLo+c.kHi)/2:c.est*.8);
     h+=`<h3>Feilschen ${qh('price')}</h3><div id="hg"><p>${hint} · Geduld: <span class="hearts">${'❤️'.repeat(c.patience)}${'🖤'.repeat(Math.max(0,3-c.patience))}</span></p>
     <div class="bigprice" id="priceLbl">${money(def)}</div><input type="range" id="price" min="10" max="${top}" step="10" value="${def}"></div>
-    <div class="row" style="margin-top:8px"><button class="pk" data-act="offer">Preis ansagen!</button>${c.counter?`<button class="go" data-act="counter">Deal für ${money(c.counter)}</button>`:''}</div>`;st.innerHTML=h;return;}
+    <div class="row" style="margin-top:20px"><button class="pk" data-act="offer">Preis ansagen!</button>${c.counter?`<button class="go" data-act="counter">Deal für ${money(c.counter)}</button>`:''}</div>`;st.innerHTML=h;return;}
   // done or left
   const bag=c.trade&&!c.bagSeen&&S.boxes.some(b=>b.id===c.trade)?`<div class="bag"><div class="bag-ic">${crateSVG('schrott',84)}</div><div><b>„${c.step==='left'?'Und den alten Schrott kannst du behalten!':'Die alten Dinger brauch ich nicht mehr. Für dich!'}“</b><div class="muted" style="font-size:13px">Ein Altsatz: 5 Teile, du suchst dir 2 aus.</div>
     <div class="row" style="gap:6px;margin-top:6px"><button class="pk" data-act="bagopen">Gleich aufmachen!</button><button class="ghost" data-act="bagkeep">Ins Lager</button></div></div></div>`:c.trade&&S.boxes.some(b=>b.id===c.trade)?`<p class="muted">📦 Der Altsatz von ${c.name} liegt im Lager.</p>`:'';
@@ -1402,6 +1410,9 @@ function beatTest(c){
     else{mult=.75;c.patience=Math.max(1,c.patience-1);txt='Hydraulik-Salat! Kunde zahlt weniger, Geduld −1.';play('wobble');say('pops',pick(POPS.spinMiss));}
     c.max=r10(c.base*mult);c.spinRes=`${txt} <span class="muted">(${perf} perfekt, ${good} gut, ${miss} verpasst${junk?`, ${junk}× daneben gedrückt`:''})</span>`;renderStage();};
   $('#bgo').addEventListener('click',()=>{if(started)return;started=true;$('#bgo').parentElement.remove();const ctx=ac();t0=clock()+.2;
+    lane.scrollIntoView({block:'nearest',behavior:'smooth'}); /* laptop: the lane above the car must be on screen when the notes start */
+    if(BOT)notes.forEach(n=>{const r=Math.random(),late=r<BOT.skill*.65?0:r<BOT.skill?.12:null;if(late==null)return;
+      setTimeout(()=>{if(my===token)judge(n.k);},Math.max(0,(t0+n.beat*SPB+late-clock())*1000));});
     if(ctx&&SND.on)for(let i=0;i<Math.ceil(endBeat)*2;i++){const at=.2+i*SPB/2;if(i%4===0||i%8===5)SFX.kick(at);if(i%4===2)SFX.clap(at);SFX.hat(at);}});
   let lastB=-1;
   (function loop(){if(my!==token)return;
@@ -1427,8 +1438,8 @@ const CHEATS=[
  {k:'bribe',t:'Ein Juror hat einen dicken Umschlag: Sterling +15 beim Urteil.',crew:'cousine',c:'Ka-Ching Keke hat den Umschlag gesehen. Und eingesteckt. Für die Familie.'},
  {k:'speaker',t:'Lautsprecher sabotiert: beim Freestyle siehst du keinen Beat.',crew:'promoter',c:'Megaphone Mo beatboxt den Takt durchs Megafon. Die Straße rastet aus.'},
  {k:'poster',t:'Fake-Plakat: „Diese Felgen sind geklaut!“ Die Straße ist skeptisch (−10).',crew:'airbrush',c:'Candy Paint Cleo lackiert das Plakat um. Jetzt steht da: „Sterling trägt Toupet“.'}];
-/* Deep lips and big wheels hop higher: 26" +6 %, 18" +3 %, Extra tief +5 %, Tief +2.5 %. */
-const hopBonus=set=>{if(!set)return 1;const z=set.parts.size.v,l=set.parts.lippe.v;return 1+(z==='26"'?.06:z==='18"'?.03:0)+(l==='Extra tief'?.05:l==='Tief'?.025:0);};
+/* Deep lips and big wheels hop higher: 26" +6 %, 18" +3 %, Bodenlos +5 %, Tief +2.5 %. */
+const hopBonus=set=>{if(!set)return 1;const z=set.parts.size.v,l=set.parts.lippe.v;return 1+(z==='26"'?.06:z==='18"'?.03:0)+(l==='Bodenlos'?.05:l==='Tief'?.025:0);};
 const bestSet=()=>S.sets.slice().sort((a,b)=>setQ(b)-setQ(a))[0];
 function newBounce(){const ch=pick(CHEATS);return {state:'ready',cheat:ch,countered:!!S.crew[ch.crew],rivalHop:Math.round(38+S.week*6+rnd(0,6)),
   combo:Array.from({length:Math.min(3+S.week,8)},()=>pick(Object.keys(MV))),best:0,burst:false,correct:0,free:0};}
@@ -1464,7 +1475,7 @@ function hopRound(st,B,best,q,cheat){
   const setCar=h=>{$('#hc').innerHTML=h;car=$('#hc .body');fws=document.querySelectorAll('#hc .wf');car.style.transformOrigin=PIV.hop;};
   setCar(carSVG('sterling',3,null));
   const endDemo=()=>{if(!demo)return;demo=false;setCar(myCar);y=0;v=0;peak=0;$('#pumpb').textContent='PUMPEN!'+kb(' (Leertaste)');pow('#hc','DU BIST DRAN!',{size:30,fy:0});};
-  let y=0,v=0,heat=0,t=12,running=false,over=false,last=performance.now(),fxT=0,peak=0;
+  let y=0,v=0,heat=0,t=12,running=false,over=false,last=performance.now(),fxT=0,peak=0,botT=0;
   const pop=s=>{fxe.textContent=s;fxT=.5;};
   const done=()=>{over=true;running=false;keyAct=null;
     $('#hopctl').innerHTML=`<p class="big" style="font-size:20px">${B.burst?`PSSSHT! Schlauch geplatzt, Öl auf Sterlings Anzug. Gewertet nur die Hälfte: ${B.best} Zoll.`:B.best>=B.rivalHop?`${B.best} Zoll! Höher als Sterling!`:`${B.best} Zoll. Sterling hüpft höher.`}</p><button class="pk" data-act="bSwitch">Weiter: Switch-Battle!</button>`;
@@ -1479,6 +1490,7 @@ function hopRound(st,B,best,q,cheat){
   keyAct=e=>{if(e.code!=='Space')return false;if(!e.repeat)pump();return true;};
   (function loop(now){if(my!==token)return;const dt=Math.min((now-last)/1000,.04);last=now;
     if(running&&!over){t-=dt;if(t<=0){t=0;done();}}
+    if(BOT&&!demo&&!over){botT-=dt;const A=Math.sqrt(y*y+(v/W)**2),inZ=A<3||y<-.6*A;if(botT<=0&&heat<70){botT=.22; /* like a person: often in the green, sometimes too early */if(inZ?Math.random()<BOT.skill*.55:Math.random()<(1-BOT.skill)*.5)pump();}}
     const py=y;if(demo){dT+=dt;amp=Math.min(B.rivalHop,6+B.rivalHop*dT/2.4);y=amp*Math.sin(W*dT);if(dT>3.7)endDemo();}else{v+=(-K*y-Cd*v)*dt;y+=v*dt;amp=Math.sqrt(y*y+(v/W)**2);}if(y>peak)peak=y;
     /* same test as pump(): rest (amp<3) = all green; otherwise green = the lowest quarter of the swing */
     {const rest=amp<3,pos=rest?50:clamp((y/amp+1)/2*100,0,100),inZ=rest||y<-.5*amp;hz.style.width=rest?'100%':'25%';hn.style.left=pos+'%';hn.classList.toggle('in',inZ&&!demo&&!over);}
@@ -1508,14 +1520,15 @@ function switchRound(st,B,best,q){
   const flash=()=>{const b=$('#beat');b.style.background='var(--pink)';setTimeout(()=>{b.style.background='#fff';},130);};
   B.combo.forEach((m,i)=>setTimeout(()=>{if(my!==token)return;const c=$('#sw'+i);c.textContent=MV[m][1];c.classList.add('ok');carMove(sc,m);flash();play('kick');play('pssh');msg(MV[m][0].toUpperCase()+'!');},(i+1)*BEAT*1000));
   setTimeout(()=>{if(my!==token)return;B.combo.forEach((m,i)=>{const c=$('#sw'+i);c.textContent='?';c.classList.remove('ok');});
-    sc.innerHTML=carArt('og',q,best.parts);$('#swinfo').innerHTML='<b>Du bist dran!</b> Nachmachen mit den Pfeiltasten oder Knöpfen.';msg('');phase='input';pads.forEach(b=>b.disabled=false);},(B.combo.length+2)*BEAT*1000);
+    sc.innerHTML=carArt('og',q,best.parts);$('#swinfo').innerHTML='<b>Du bist dran!</b> Nachmachen mit den Pfeiltasten oder Knöpfen.';msg('');phase='input';pads.forEach(b=>b.disabled=false);
+    if(BOT)B.combo.forEach((m,i)=>setTimeout(()=>{if(my===token&&phase==='input')press(Math.random()<BOT.skill?m:pick(['L','V','H','R'].filter(x=>x!==m)));},400+i*450));},(B.combo.length+2)*BEAT*1000);
   /* four beats of count-in (3, 2, 1, LOS!) so the freestyle never starts by surprise */
   const countIn=()=>{const blind=B.cheat.k==='speaker'&&!B.countered;$('#swinfo').innerHTML='<b>Gleich: FREESTYLE!</b> 5 Sekunden lang im Takt drücken, genau wenn der Punkt blinkt.';
     ['3','2','1','LOS!'].forEach((n,i)=>setTimeout(()=>{if(my!==token)return;msg(n);if(!blind||i<3){flash();play('kick');}},i*BEAT*1000));
     setTimeout(()=>{if(my===token)freestyle();},4*BEAT*1000);};
   const freestyle=()=>{phase='free';t0=performance.now();const blind=B.cheat.k==='speaker'&&!B.countered;
     $('#swinfo').innerHTML=blind?'<b>FREESTYLE:</b> kein Beat! Sterling hat den Lautsprecher sabotiert. Nach Gefühl drücken. <span id="swt"></span>':'<b>FREESTYLE:</b> drück im Takt, genau wenn der Punkt blinkt! <span id="swt"></span>';
-    let k=0;const tick=()=>{if(my!==token||phase!=='free')return;if(!blind){flash();play('kick');play('hat',BEAT/2);}{const sw=$('#swt');if(sw)sw.textContent=`noch ${Math.max(0,Math.ceil(5-k*BEAT))} s`;}k++;setTimeout(tick,Math.max(0,t0+k*BEAT*1000-performance.now()));};tick();
+    let k=0;const tick=()=>{if(my!==token||phase!=='free')return;if(!blind){flash();play('kick');play('hat',BEAT/2);}if(BOT&&Math.random()<BOT.skill)press(pick(['L','V','H','R']));{const sw=$('#swt');if(sw)sw.textContent=`noch ${Math.max(0,Math.ceil(5-k*BEAT))} s`;}k++;setTimeout(tick,Math.max(0,t0+k*BEAT*1000-performance.now()));};tick();
     setTimeout(()=>{if(my!==token)return;phase='done';keyAct=null;pads.forEach(b=>b.disabled=true);msg('');
       $('#swctl').innerHTML=`<p class="big" style="font-size:20px">Kombo ${B.correct}/${B.combo.length} · Freestyle ${B.free}× im Takt</p>${B.free?'':'<p class="muted">Kein Treffer im Freestyle: drück genau dann, wenn der Punkt pink blinkt, nicht dazwischen.</p>'}<button class="pk" data-act="bVerdict">Weiter: Urteil der Straße!</button>`;},5000);};
   const press=m=>{
@@ -1610,7 +1623,7 @@ function renderBench(){
 }
 /* click + input delegation */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;if(e.target.closest('button')&&b.classList.contains('part'))return;LASTR=b.getBoundingClientRect();const f=ACT[b.dataset.act];if(f)f(b.dataset.id);});
-document.addEventListener('input',e=>{if(e.target.id==='price')$('#priceLbl').textContent=money(+e.target.value);});
+document.addEventListener('input',e=>{if(e.target.id==='price'){BK.slideT=Date.now();$('#priceLbl').textContent=money(+e.target.value);}});
 /* keep the run when a new version of the page loads */
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({S,uid}));
