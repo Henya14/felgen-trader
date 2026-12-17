@@ -4,8 +4,27 @@ const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const r10=x=>Math.max(10,Math.round(x/10)*10);
-/* ?bot[=skill]: for play-test agents whose clicks are too slow for the rhythm games */
-const BOT=(()=>{const q=new URLSearchParams(location.search).get('bot');if(q==null)return null;const v=parseFloat(q);return {skill:isFinite(v)?Math.min(1,Math.max(0,v)):.75};})();
+/* ?text: the game as a text screen for fast strategy tests (an AI agent or an algorithm, see TXT at the end).
+   A virtual clock replaces real time, so story scenes and the bot-played mini-games finish in milliseconds. No sound.
+   ?seed=N makes the dice repeatable, so two strategies can play the same week. */
+const TEXT=new URLSearchParams(location.search).has('text');
+const VC=TEXT?(()=>{let now=0,id=1;const q=[];
+  const add=(fn,ms,args,rep,raf)=>{ms=Math.max(0,+ms||0);q.push({id:id++,at:now+ms,fn,args,rep:rep?Math.max(1,ms):0,raf});return id-1;};
+  const clr=i=>{const k=q.findIndex(t=>t.id===i);if(k>=0)q.splice(k,1);};
+  const real={st:setTimeout.bind(window),now:Date.now.bind(Date)};
+  window.setTimeout=(fn,ms,...a)=>add(fn,ms,a,false);window.setInterval=(fn,ms,...a)=>add(fn,ms,a,true);
+  window.clearTimeout=window.clearInterval=clr;
+  window.requestAnimationFrame=fn=>add(()=>fn(now),16,[],false,true);window.cancelAnimationFrame=clr;
+  const D0=Date.now();performance.now=()=>now;Date.now=()=>D0+now;
+  HTMLMediaElement.prototype.play=function(){return Promise.resolve();};window.AudioContext=window.webkitAudioContext=undefined;
+  const sd=parseInt(new URLSearchParams(location.search).get('seed'));
+  const seed=n=>{let a=n>>>0;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};};
+  if(isFinite(sd))seed(sd);
+  return {seed,real,get now(){return now;},busy:()=>q.some(t=>t.raf),
+    advance(ms){const end=now+ms;for(let n=0;n<20000;n++){let t=null;for(const x of q)if(!t||x.at<t.at||(x.at===t.at&&x.id<t.id))t=x;if(!t||t.at>end)break;
+      now=t.at;if(t.rep)t.at+=t.rep;else q.splice(q.indexOf(t),1);try{typeof t.fn==='function'&&t.fn(...t.args);}catch(e){console.error(e);}}now=end;}};})():null;
+/* ?bot[=skill]: for play-test agents whose clicks are too slow for the rhythm games (?text turns it on at .9, like a practised player) */
+const BOT=(()=>{const q=new URLSearchParams(location.search).get('bot');if(q==null)return TEXT?{skill:.9}:null;const v=parseFloat(q);return {skill:isFinite(v)?Math.min(1,Math.max(0,v)):.75};})();
 const money=x=>Math.round(x).toLocaleString('de-DE')+'\u00a0$'; // no line break between number and $
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 
@@ -1642,6 +1661,66 @@ hot?.ready?hot.ready(start):start(hot?.data??{});
 
 document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const h=e.target.closest('#hud [data-act=hud]');if(!h)return;const t=$('#hudtip');if(t&&t.dataset.k===h.dataset.id)return;ACT.hud(h.dataset.id);});
 document.addEventListener('pointerout',e=>{if(e.pointerType!=='mouse')return;const h=e.target.closest('#hud [data-act=hud]');if(h&&!h.contains(e.relatedTarget))$('#hudtip')?.remove();});
+/* ---------- ?text: TXT, the game as text for strategy tests ----------
+   await TXT.view()        -> the screen as text, actions numbered [1] [2] ...
+   await TXT.do(3)         -> press action 3 (or a word from its label, or 'preis 180'), returns the next screen
+   await TXT.newGame(seed) -> fresh run in this slot; TXT.run(strategy,{games}) plays many runs with a JS function.
+   Same buttons and rules as a player: every action goes through the normal click handler. */
+if(TEXT){
+  const META=new Set(['album','help','hud','credits','fb','mus','snd','qh','hp','pv','restart']);
+  const vis=el=>el.checkVisibility?el.checkVisibility({visibilityProperty:true}):!!el.getClientRects().length;
+  const one=t=>(t||'').replace(/\s+/g,' ').trim();
+  const block=t=>(t||'').split('\n').map(x=>x.replace(/[ \t]+/g,' ').trim()).filter(Boolean).join('\n');
+  const yieldNow=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>r();c.port2.postMessage(0);});
+  const price=()=>{const p=$('#price');return p&&vis(p)?p:null;};
+  const acts=()=>{const m=$('#modal');
+    const els=!m.hidden?[...m.querySelectorAll('[data-mb],[data-act]')]:[...document.querySelectorAll('#hud [data-act],#stage [data-act],#stage #bgo,#bench [data-act],#left [data-act],#right [data-act]')];
+    return els.filter(el=>vis(el)&&!el.disabled&&!META.has(el.dataset.act)).map(el=>({el,label:lab(el)}));};
+  /* a bare "Kaufen" says nothing: add the text of the card around it (the nearest parent with text of its own, not just more buttons) */
+  const lab=el=>{const own=one(el.innerText||el.title||el.dataset.act);let p=el.parentElement;
+    for(let i=0;i<4&&p&&!/^(stage|bench|left|right|mbox|hud)$/.test(p.id);i++,p=p.parentElement){let t=one(p.innerText);p.querySelectorAll('button,[data-act]').forEach(b=>{const bt=one(b.innerText);if(bt)t=t.replace(bt,'');});t=one(t);if(t.length>=3)return t.length<110?`${own} ‹${t}›`:own;} /* longer = a whole panel, not a card */
+    return own.slice(0,160);};
+  const sig=()=>acts().map(a=>a.label).join('|')+(price()?'|P':'');
+  /* run the clock until the game waits for the player again: no mini-game frame pending and the same actions for 1.5 s */
+  const settle=async()=>{let last='',same=0;const r0=VC.real.now();for(let t=0;t<240000&&VC.real.now()-r0<8000;t+=50){ /* backstop: never more than 8 s real time per step */VC.advance(50);await yieldNow();
+      const s=sig();if(s&&s===last&&!VC.busy()){if((same+=50)>=1500)return;}else same=0;last=s;}};
+  /* what you own, on every screen (the same things the Werkbank, Lager, Schaufenster and crew panel show) */
+  const pt=p=>p.hidden?'???':`${p.v} (${TIERS[p.tier]})`;
+  const setTxt=st=>SK.map(k=>pt(st.parts[k])).join(' / ');
+  const inv=()=>{const by={};S.parts.forEach(p=>(by[p.slot]=by[p.slot]||[]).push(pt(p)));
+    const crew=Object.keys(CREW).filter(k=>S.crew[k]).map(k=>CREW[k].role);
+    return ['-- Besitz --',`Geld ${money(S.cash)} · Respekt ${S.respekt} · Woche ${S.week}, ${DAYS[S.day]||S.day} · Batterien ${BATT[S.batt]?BATT[S.batt].n:'?'} · Pokal: ${S.cup==='you'?'deiner':'Sterling'}${S.loan?' · Gisela-Kredit offen':''}`,
+      'Teile: '+(SK.map(k=>`${SLOTS[k][0]}: ${(by[k]||[]).join(', ')||'–'}`).join(' | ')),
+      'Fertige Sätze im Lager: '+(S.sets.length?S.sets.map(setTxt).join(' || '):'keine'),
+      'Schaufenster: '+(S.window?setTxt(S.window):'leer'),'Crew: '+(crew.join(', ')||'niemand')].join('\n');};
+  const view=full=>{const m=$('#modal'),out=['== '+one($('#hud').innerText).replace(/ 🔊.*$/,''),inv()];
+    if(!m.hidden)out.push('-- Fenster --',block($('#mbox').innerText));
+    else{if(full)out.push('-- Links --',block($('#left').innerText));out.push('-- Bühne --',block($('#stage').innerText));
+      const b=$('#bench');if(b&&vis(b)&&b.innerText.trim())out.push('-- Werkbank --',block(b.innerText));
+      if(full)out.push('-- Rechts --',block($('#right').innerText));}
+    out.push('-- Aktionen --',...acts().map((a,i)=>`[${i+1}] ${a.label}`));
+    const p=price();if(p)out.push(`[preis N] Preis-Regler ${p.min}–${p.max} $, steht auf ${p.value} $ (Schritte von ${p.step})`);
+    if(S.phase==='ending')out.push('== SPIELENDE: '+one(S.ending&&S.ending.title));
+    return out.join('\n');};
+  const act=async x=>{const s=String(x).trim();let m=s.match(/^preis\s+(\d+)$/i);
+    if(m){const p=price();if(!p)return 'Kein Preis-Regler zu sehen.\n'+view();p.value=m[1];p.dispatchEvent(new Event('input',{bubbles:true}));await settle();return view();}
+    const A=acts(),a=/^\d+$/.test(s)?A[+s-1]:A.find(o=>o.label.toLowerCase().includes(s.toLowerCase()));
+    if(!a)return `Keine Aktion "${s}".\n`+view();
+    a.el.click();await settle();return view();};
+  window.TXT={view:async()=>{await settle();return view(true);}, /* do() answers with the short screen (no side panels) to keep it cheap */do:act,actions:()=>acts().map(a=>a.label),hasPrice:()=>!!price(),
+    get S(){return S;},
+    newGame:async seed=>{if(seed!=null)VC.seed(seed);store.del?store.del(SAVE):localStorage.removeItem(SAVE);$('#modal').hidden=true;newGame();await settle();return view();},
+    /* strategy(ctx) gets {view, actions, hasPrice, S} and returns an action (number, word or 'preis N'). Returns one summary row per run. */
+    async run(strategy,{games=5,seed=1,maxSteps=4000,maxWeek=8}={}){const res=[];
+      for(let g=0;g<games;g++){await this.newGame(seed+g);const weeks=[];let wk=S.week,steps=0,friCash=null;
+        while(S.phase!=='ending'&&S.week<=maxWeek&&steps++<maxSteps){
+          if(S.day===4&&S.phase==='evening')friCash=S.cash; /* Friday evening, before rent */
+          const v=view(),A=this.actions();if(!A.length&&!price()){await settle();if(!this.actions().length&&!price())break;continue;}
+          await act(await strategy({view:v,actions:A,hasPrice:!!price(),S}));
+          if(S.week!==wk){weeks.push({week:wk,cashFri:friCash});wk=S.week;friCash=null;}}
+        res.push({seed:seed+g,steps,ending:S.phase==='ending'?one(S.ending.title):'(läuft noch)',week:S.week,day:S.day,cash:Math.round(S.cash),respekt:S.respekt,weeks});}
+      return res;}};
+}
 /* Dev only: expose the game state to the browser console (handy for testing). Not in the built game. */
 if(import.meta.env.DEV){Object.defineProperty(window,'S',{get:()=>S,set:v=>{S=v;},configurable:true});
   Object.assign(window,{ACT,BK,SK,PACKS,carArt,render,renderAll,openPack,credits,hai,deal,mkPart,genCustomer,todaysOrders,scene,modal,$});}
