@@ -448,6 +448,14 @@ function carSVG(type,lv,rim,id=''){
   return `<svg class="carsvg lv${blk?0:lv}" viewBox="0 0 340 135" ${id?`id="${id}"`:''} style="width:100%;overflow:visible"><ellipse cx="170" cy="120" rx="158" ry="6" fill="#000" opacity=".18"/>${glow}${[82,258].map(x=>PISTON_CYL(x,SH.wy)).join('')}<g class="body">${[82,258].map(x=>PISTON_ROD(x,SH.wy)).join('')}${SH.lift?`<g transform="translate(0 ${SH.lift})">${body}</g>`:body}</g>${wheel(82,'wr')}${wheel(258,'wf')}</svg>`;
 }
 const partLabel=p=>`${p.v} · <span class="tier" style="color:${p.hidden?'#555':TCOL[p.tier]}">${p.hidden?'???':TIERS[p.tier]}</span>`;
+/* What parts and sets are worth outside a haggle. The dealer buys loose parts back cheap (Pops' Keller parts: nothing);
+   the Schaufenster sells one whole set to a walk-in at a fixed price. So a good build is clearly worth more than its
+   parts, and a real customer who wants exactly that set still pays the most. */
+const ANKAUF=[5,10,25,60,140];
+const partSell=p=>p.keller?0:ANKAUF[p.tier];
+const hotSet=()=>{const h=new Set();todaysOrders().forEach(o=>Object.entries(wishSlots(o.wish)).forEach(([k,v])=>h.add(k+':'+v)));return h;};
+const winHits=parts=>{const h=hotSet();return SK.filter(k=>parts[k]&&h.has(k+':'+parts[k].v)).length;};
+const winPrice=parts=>{const q=Math.min(...SK.map(k=>parts[k].tier));return r10(250*(1+.15*(S.week-1))*QMULT[q]*.8*(1+.06*winHits(parts)));};
 const qLabel=set=>setKnown(set)?`<span class="tier" style="color:${TCOL[setQ(set)]}">${TIERS[setQ(set)]}</span>`:'<span class="tier">???</span>';
 
 /* ---------- bubbles / fx / modal ---------- */
@@ -573,7 +581,9 @@ function nextCustomer(){
   if(S.served>=custPerDay()){toEvening();return;}
   S.served++;S.customer=todaysOrders()[S.served-1]||genCustomer(S.cup==='you'&&S.served===1);play('arrive',S.customer.vip);if(S.customer.vip){fx('VIP-KUNDE!');play('fanfare');if(S.crew.promoter)say('promoter','VIP IM HAUS!!! ROTER TEPPICH!!! Wir haben keinen. EGAL!!!','yell');}render();
 }
-function toEvening(){S.phase='evening';S.customer=null;say('pops',S.today.earned>0?`${money(S.today.earned)} heute. Ich hab schon schlechtere Tage gesehen. Gestern zum Beispiel.`:'Null Umsatz. Ich geh mal kurz in den Keller und schrei.');crewSay();render();if(S.haiMet&&!S.acts.race&&S.cash>=BUILDING*.6&&S.cash<BUILDING)actRace();}
+function toEvening(){S.phase='evening';S.customer=null;
+  /* the walk-in buys the window set: taken out first, then paid, so it can only sell once */
+  S.winSold=null;if(S.window){const w=S.window;S.window=null;const v=winPrice(w.parts);S.cash+=v;S.today.earned+=v;S.today.sold=(S.today.sold||0)+1;S.winSold={v,q:setQ(w)};setTimeout(()=>{fx('SCHAUFENSTER: +'+v+' $');play('cash');},400);}say('pops',S.today.earned>0?`${money(S.today.earned)} heute. Ich hab schon schlechtere Tage gesehen. Gestern zum Beispiel.`:'Null Umsatz. Ich geh mal kurz in den Keller und schrei.');crewSay();render();if(S.haiMet&&!S.acts.race&&S.cash>=BUILDING*.6&&S.cash<BUILDING)actRace();}
 function endWeek(){S.week++;S.day=0;S.phase='morning';S.served=0;S.today={sold:0,earned:0};S.bounce=null;genMarket();say('pops',pick(POPS.morning));render();
   if(S.week===2&&!S.haiMet)hai();}
 function hai(){S.haiMet=true;scene('Akt 3: Sterling Lux',[['pops','idle'],['du','idle'],['sterling','smug']],[
@@ -743,8 +753,14 @@ const ACT={
   fetch(){if(!S.customer||S.customer.step!=='arrive')return;VIEW='build';BK.last=null;BK.tab=SK[0];play('whoosh');render();scrollTo({top:0,behavior:'smooth'});},
   keller(k){const c=S.customer;if(S.phase!=='customer'||!c||c.step!=='arrive'||!SLOTS[k]||(c.keller&&c.keller[k])||S.parts.some(p=>p.slot===k))return;
     c.keller={...(c.keller||{}),[k]:true}; /* claimed first: a double click gets one part */
-    const p=mkPart(k,pick(SLOTS[k][1]),0,false);S.parts.push(p);S.sel[k]=p.id;BK.flash=p.id;
+    const p=mkPart(k,pick(SLOTS[k][1]),0,false);p.keller=true;S.parts.push(p);S.sel[k]=p.id;BK.flash=p.id;
     BK.last=`🧰 <b>${SLOTS[k][0]}: ${p.v}</b> aus Pops' Keller. Rostig, aber drin.`;play('bonk1');say('pops','Hier, aus meinem Keller. Nicht fragen, woher. Und nicht anfassen ohne Handschuhe.');renderAll();},
+  /* Each of these takes the item out of its old place before anything else, so a double click can't sell or move it twice. */
+  sellpart(id){if(S.phase!=='morning')return;const i=S.parts.findIndex(x=>x.id==id);if(i<0)return;const p=S.parts[i],v=partSell(p);if(!v||p.hidden)return;
+    S.parts.splice(i,1);if(S.sel[p.slot]===p.id)S.sel[p.slot]=null;S.cash+=v;pow('#bench',`+${v} $`,{size:26,color:'#2fbf71'});play('cash');BK.last=`💵 <b>${SLOTS[p.slot][0]}: ${p.v}</b> an den Händler verkauft.`;renderAll();},
+  win(id){if(S.phase!=='morning'||S.window)return;const i=S.sets.findIndex(x=>x.id==id);if(i<0||!setKnown(S.sets[i]))return;S.window=S.sets.splice(i,1)[0];
+    play('clonk');pow('.char.shop','INS FENSTER!',{size:24});say('pops','Schön ins Licht stellen. Und nicht anfassen. Die Leute sollen sabbern, nicht tatschen.');renderAll();},
+  unwin(){if(!S.window||!(S.phase==='morning'||(S.phase==='customer'&&VIEW==='build')))return;const w=S.window;S.window=null;S.sets.push(w);play('clonk');renderAll();},
   back(){VIEW='scene';render();scrollTo({top:0,behavior:'smooth'});},
   eil(k){const c=S.customer;if(S.phase!=='customer'||!c||c.step!=='arrive'||eilUsed(c,k))return;const v=wishSlots(c.wish)[k],cost=eilCost();if(!v||S.cash<cost)return;
     c.eil=true;S.cash-=cost;const p=mkPart(k,v,1,false);S.parts.push(p);S.sel[k]=p.id;BK.flash=p.id; /* c.eil is set before anything else: a double click buys once */
@@ -829,7 +845,7 @@ const ACT={
     const go=()=>{S.phase='bounce';S.bounce=newBounce();render();};if(S.acts.cup)go();else{render();actCup(go);}},
   /* Friday evening without a set and with missing slots: Pops' cellar fills each empty slot with a rusty part, once a week */
   ekeller(){if(S.phase!=='evening'||S.day!==4||bestSet()||S.ekW===S.week)return;S.ekW=S.week;
-    SK.forEach(k=>{if(!S.parts.some(p=>p.slot===k))S.parts.push(mkPart(k,pick(SLOTS[k][1]),0,false));});play('bonk1');say('pops','Alles aus meinem Keller. Rostig, aber es rollt. Fast.');ACT.ebuild();},
+    SK.forEach(k=>{if(!S.parts.some(p=>p.slot===k)){const p=mkPart(k,pick(SLOTS[k][1]),0,false);p.keller=true;S.parts.push(p);}});play('bonk1');say('pops','Alles aus meinem Keller. Rostig, aber es rollt. Fast.');ACT.ebuild();},
   haiCall(){modal(`<h2>Sterling Lux anrufen?</h2><p>Er geht nach dem ersten Klingeln ran. Natürlich tut er das.</p><p><b>STERLING LUX:</b> „${money(haiOffer())}. Und ich lass dich sogar im Kiosk arbeiten.“</p>`,[{label:'Unterschreiben',cls:'bad',fn:sellOut},{label:'Aufleg-en. Dramatisch.',cls:'go',fn:()=>say('pops','Hast du gerade... STERLING LUX angerufen?! Ich geh in den Keller.')}]);},
   house(){if(S.haiMet&&S.cash>=BUILDING)buyHouse();},
   bStart(){if(S.cash<50)return;S.cash-=50;S.bounce.state='hop';render();},
@@ -1027,7 +1043,9 @@ function renderSides(){
   const b=k=>S.bubbles[k]?`<div class="bub">${S.bubbles[k]}</div>`:'';
   const G=ART==='gemini',mo=k=>(S.moods||{})[k]||'idle';
   morph($('#left'),`<div class="char">${G?figImg('pops',mo('pops'),'fig','R'):'<div class="face" style="background:#6d4c41">P</div>'}<div class="nm">POPS „Big Chrome“</div><div class="rl">Gründer · 30 Jahre im Geschäft</div>${b('pops')}</div>
-  <div class="char shop"><div class="nm">Schaufenster</div>${S.cup==='you'?`<div class="cupw">${cupSVG(56)}</div><div class="rl"><b>Der Pimp-Cup!</b> VIP-Kunden kommen. Sterling will ihn zurück.</div>`:`<div class="muted cupw" style="height:70px;border:2px dashed #bbb;border-radius:10px;margin:6px 0;display:flex;align-items:center;justify-content:center">leer</div><div class="rl">${S.acts.cup?'Der Pimp-Cup steht bei Sterling Lux. Hol ihn beim Bounce-Off.':'Hier stand mal was Goldenes. Pops erzählt es dir am Freitag.'}</div>`}</div>`);
+  <div class="char shop"><div class="nm">Schaufenster</div>${S.cup==='you'?`<div class="cupw">${cupSVG(56)}</div><div class="rl"><b>Der Pimp-Cup!</b> VIP-Kunden kommen. Sterling will ihn zurück.</div>`:''}
+  ${S.window?`<div class="winset">${rimSVG(S.window.parts,64)}<div class="rl"><b>${qLabel(S.window)}-Satz im Fenster.</b> Heute Abend kauft ihn ein Laufkunde für <b>${money(winPrice(S.window.parts))}</b>.</div>${S.phase==='morning'||(S.phase==='customer'&&VIEW==='build')?`<button class="sm ghost" data-act="unwin">Zurück ins Lager</button>`:''}</div>`
+   :S.cup==='you'?'':`<div class="muted cupw" style="height:70px;border:2px dashed #bbb;border-radius:10px;margin:6px 0;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px">${S.phase==='morning'?'leer: stell einen fertigen Satz rein!':'leer'}</div><div class="rl">${S.phase==='morning'?'Ein Satz im Fenster wird abends an einen Laufkunden verkauft. Festpreis, kein Feilschen.':S.acts.cup?'Der Pimp-Cup steht bei Sterling Lux. Hol ihn beim Bounce-Off.':'Hier stand mal was Goldenes. Pops erzählt es dir am Freitag.'}</div>`}</div>`);
   morph($('#right'),Object.keys(CREW).map(k=>{const C=CREW[k];return S.crew[k]?`<div class="char">${G?figImg(k,mo(k),'fig','L'):`<div class="face" style="background:${C.col}">${C.ini}</div>`}<div class="nm">${C.name}</div><div class="rl">${C.role}</div>${b(k)}</div>`:`<div class="char empty">${G?figImg(k,'idle','fig','L'):'<div class="face" style="background:#bbb">?</div>'}<div class="nm">Freier Platz</div><div class="rl">${C.role} · abends anheuern</div></div>`;}).join(''));
 }
 /* Pops' tips for the first game: one per situation, shown until the player clicks OK. */
@@ -1071,7 +1089,7 @@ function maybeTour(){setTimeout(()=>{if($('#tour')||!$('#modal').hidden)return;
   else if(S.phase==='customer'&&S.customer&&S.customer.step==='arrive'&&VIEW==='scene'&&!S.tips.tour2){S.tips.arrive=true;$('#tip')?.remove();tour('tour2');}
   else if(S.phase==='customer'&&S.customer&&S.customer.step==='arrive'&&VIEW==='build'&&!S.tips.tour3){tour('tour3');}},500);}
 const TIPS={
- morning:'Kauf eine <b>Kiste vom Schrottplatz</b> (ab 30 $, du suchst dir Teile aus) oder Teile beim Händler. Unten im <b>Felgen-Baukasten</b>: in jedem Reiter ein Teil antippen, die große Felge zeigt das Ergebnis. Dann „Satz bauen“. Einen Startsatz hast du schon im Lager.',
+ morning:'Kauf eine <b>Kiste vom Schrottplatz</b> (ab 30 $, du suchst dir Teile aus) oder Teile beim Händler. Unten im <b>Felgen-Baukasten</b>: in jedem Reiter ein Teil antippen, die große Felge zeigt das Ergebnis. Dann „Satz bauen“. Einen fertigen Satz kannst du <b>ins Schaufenster</b> stellen: abends kauft ihn ein Laufkunde.',
  arrive:'Lies die <b>Wünsche</b> (Stern, Lippe, Größe, Finish, manchmal ein Spinner). Je mehr passt, desto mehr zahlt der Kunde. Dann unten <b>„Felge holen“</b>.',
  spin:'Klick <b>„Beat starten“</b>. Trifft ein Kreis die <b>gelbe Linie</b>, drück den Knopf in seiner Farbe. Im Takt = mehr Geld.',
  haggle:'Erst <b>3 Sprüche</b>: wahre Sprüche zu seinen Wünschen (✓) machen ihn spendabler, Lügen (✗) und Druck kosten. Dann den Preis ansagen. Zu hoch kostet <b>Geduld</b> (❤️).',
@@ -1089,13 +1107,13 @@ function renderStage0(){
   if(S.phase==='morning'){
     st.innerHTML=`<h2>${DAYS[S.day]}, Woche ${S.week}: Morgens</h2><p class="muted">Erst einkaufen und schrauben, dann Laden auf. Heute kommen ${custPerDay()} Kunden.</p>${satWarn()}${rentWarn()}
     ${(()=>{const L=todaysOrders();return `<h3>🔮 Heute angesagt im Viertel</h3><p class="muted" style="margin:0 0 4px">Das Gerede auf der Straße. Wer genau was will, weiß keiner. Aber das hier ist gerade gefragt:</p><div class="orders vibes">${vibes(L)}</div>${S.perkToday?`<p class="muted">✊ Heute eingelöst: ${S.perkToday.cust?'ein Kunde extra':''}${S.perkToday.cust&&S.perkToday.disc?' · ':''}${S.perkToday.disc?'Händler 30 % billiger':''}</p>`:''}`;})()}
-    <h3>Händler</h3><div class="cards" id="market">${S.market.map((m,i)=>`<div class="card"><div class="mk-pic">${partIcon(m.p,58)}</div><div class="muted">${SLOTS[m.p.slot][0]}</div><div>${partLabel(m.p)}</div><div class="own-m">Du hast: <b>${ownCount(m.p.slot,m.p.v)}</b></div><div class="bigprice" style="font-size:22px">${money(m.price)}</div><button class="sm" data-act="buy" data-id="${i}" ${S.cash<m.price?'disabled':''}>Kaufen</button></div>`).join('')||'<span class="muted">Ausverkauft.</span>'}
+    <h3>Händler <span class="muted" style="font-size:13px">kauft auch an: Teil in der Werkbank antippen → 💵 Verkaufen</span></h3><div class="cards" id="market">${S.market.map((m,i)=>`<div class="card"><div class="mk-pic">${partIcon(m.p,58)}</div><div class="muted">${SLOTS[m.p.slot][0]}</div><div>${partLabel(m.p)}</div><div class="own-m">Du hast: <b>${ownCount(m.p.slot,m.p.v)}</b></div><div class="bigprice" style="font-size:22px">${money(m.price)}</div><button class="sm" data-act="buy" data-id="${i}" ${S.cash<m.price?'disabled':''}>Kaufen</button></div>`).join('')||'<span class="muted">Ausverkauft.</span>'}
     ${Object.entries(PACKS).map(([k,K])=>`<div class="card hl"><div class="mk-pic">${crateSVG(k,58)}</div><div class="muted">Schrottplatz</div><div><b>${K.name}</b></div><div style="font-size:12px">${K.txt}</div><div class="bigprice" style="font-size:22px">${crateCost(K)} $</div>${S.pack?`<button class="sm" data-act="crate">Offene Kiste</button>`:`<button class="sm" data-act="crate" data-id="${k}" ${S.cash<crateCost(K)?'disabled':''}>Kaufen</button>`}</div>`).join('')}</div>
     <div class="row" style="margin-top:16px"><button class="go" style="font-size:22px" data-act="open">LADEN AUF!</button></div>`;return;}
   if(S.phase==='evening'&&VIEW==='ebuild'){st.innerHTML=`<div class="cstrip"><div class="strip-txt"><h2 style="margin:0">Ein Satz für Samstag</h2><p class="muted" style="margin:2px 0 0">Wähl für jedes Teil eins aus und klick <b>„Satz bauen!“</b>.</p></div></div><div class="row"><button class="ghost" data-act="eback">← Zurück zum Feierabend</button></div>`;return;}
   if(S.phase==='evening'){
     const fri=S.day===4,hireable=Object.keys(CREW).filter(k=>!S.crew[k]);
-    st.innerHTML=`<h2>${DAYS[S.day]}: Feierabend</h2><p>Heute: ${nSets(S.today.sold)} verkauft, <b>${money(S.today.earned)}</b> eingenommen.</p>
+    st.innerHTML=`<h2>${DAYS[S.day]}: Feierabend</h2><p>Heute: ${nSets(S.today.sold)} verkauft, <b>${money(S.today.earned)}</b> eingenommen.</p>${S.winSold?`<p>🪟 <b>Schaufenster:</b> Ein Laufkunde hat deinen ${TIERS[S.winSold.q]}-Satz gekauft: <b>+${money(S.winSold.v)}</b>.</p>`:''}
     ${fri?`<p><b>Freitag! Miete fällig: ${money(rent())}.</b>${S.loan?` <span class="muted">(davon ${money(S.loan)} für Tante Gisela)</span>`:''} Danach: Samstag Bounce-Off um den Pimp-Cup.</p>`:satWarn()}
     ${fri&&!bestSet()?`<div class="warnbox"><b>⚠️ Du hast keinen fertigen Satz im Lager.</b> Ohne Felgen kein Bounce-Off: Sterling gewinnt kampflos. ${SK.every(k=>S.parts.some(p=>p.slot===k))?'Bau noch schnell einen!':'Dir fehlen Teile für einen ganzen Satz.'}<div class="row" style="margin-top:8px">${SK.every(k=>S.parts.some(p=>p.slot===k))?`<button class="go" data-act="ebuild">🔧 Zur Werkbank</button>`:S.ekW!==S.week?`<button class="go" data-act="ekeller">🧰 Pops' Keller: fehlende Teile (rostig, gratis)</button>`:''}</div></div>`:''}${fri?rentWarn():''}
     ${hireable.length?`<h3>Crew anheuern</h3><div class="cards">${hireable.map(k=>{const C=CREW[k];return `<div class="card" style="max-width:220px">${ART==='gemini'?figImg(k,'hyped','fig hirefig'):`<div class="face" style="background:${C.col};width:44px;height:44px;font-size:18px">${C.ini}</div>`}<div class="nm">${C.name}</div><p class="muted">${C.desc}</p><button class="sm" data-act="hire" data-id="${k}" ${S.cash<C.cost?'disabled':''}>Anheuern (${money(C.cost)})</button></div>`;}).join('')}</div>`:''}
@@ -1339,7 +1357,7 @@ function renderBench(){
   const byMatch=canMount?[...S.sets].sort((a,b)=>matchInfo(b,c.wish).ratio-matchInfo(a,c.wish).ratio):S.sets;
   const sets=byMatch.map(s=>{const m=c&&c.step==='arrive'?matchInfo(s,c.wish):null;
     return `<div class="card lg ${m&&m.all?'hl':''}">${rimSVG(s.parts,52)}<div><div style="font-size:12px">${s.parts.stern.v} · ${s.parts.lippe.v} · ${s.parts.size.v} · ${s.parts.finish.v}${s.parts.cap.v==='Spinner'?' · Spinner':''}</div><div>${qLabel(s)}${m?` <span class="muted">· passt ${m.c.filter(x=>x.ok).length}/${m.c.length}</span>`:''}</div>
-    <div class="row" style="justify-content:center;gap:4px;margin-top:4px">${canMount?`<button class="sm pk" data-act="mount" data-id="${s.id}">Montieren</button>`:''}<button class="sm ghost" data-act="dism" data-id="${s.id}">Zerlegen</button></div></div></div>`;}).join('')||'<span class="muted">Keine fertigen Sätze. Bau einen an der Werkbank!</span>';
+    <div class="row" style="justify-content:center;gap:4px;margin-top:4px">${canMount?`<button class="sm pk" data-act="mount" data-id="${s.id}">Montieren</button>`:''}${S.phase==='morning'&&!S.window&&setKnown(s)?`<button class="sm" data-act="win" data-id="${s.id}">🪟 Ins Schaufenster · ${money(winPrice(s.parts))}</button>`:''}<button class="sm ghost" data-act="dism" data-id="${s.id}">Zerlegen</button></div></div></div>`;}).join('')||'<span class="muted">Keine fertigen Sätze. Bau einen an der Werkbank!</span>';
   /* an unopened crate must shout: wobbling crate, glow, a big button and what's inside */
   const boxes=S.boxes.map(b=>`<div class="card lg boxwait" data-act="box" data-id="${b.id}"><div class="lgbox">${crateSVG('schrott',58)}</div><div><b style="font-size:13px">📦 Kiste wartet!</b><div class="muted" style="font-size:12px">Altsatz von ${b.from}: 5 Teile, du nimmst 2</div><button class="pk" data-act="box" data-id="${b.id}">Aufmachen!</button></div></div>`).join('');
   const max=S.crew.schrauberin?4:2;
@@ -1357,8 +1375,9 @@ function renderBench(){
   const wanted=p=>W[p.slot]!=null&&W[p.slot]===p.v;
   const list=S.parts.filter(p=>p.slot===T).sort((a,b)=>(wanted(b)-wanted(a))||(b.tier-a.tier));
   const chips=list.map(p=>{const on=S.sel[T]===p.id;
+    const sell=on&&S.phase==='morning'&&partSell(p)>0&&!p.hidden?`<button class="pc-sell" data-act="sellpart" data-id="${p.id}">💵 Verkaufen · ${partSell(p)} $</button>`:'';
     const up=on&&p.tier<max?`<button class="pc-up" data-act="polish" data-id="${p.id}" ${S.cash<POLISH[p.tier]?'disabled':''}>⬆ ${p.tier===2?'Ice drauf':p.tier===3?'Juwelen':'Polieren'}<br>→ ${TIERS[p.tier+1]} · ${POLISH[p.tier]} $</button>`:'';
-    return `<div class="pc ${on?'sel':''} ${wanted(p)?'w':''} ${BK.flash===p.id?'just':''}" data-act="pick" data-id="${p.id}">${wanted(p)?'<span class="wish">♥ Wunsch</span>':''}${rimSVG(prev({...selP,[T]:p}),58)}${p.v}<br><span class="tier" style="color:${TCOL[p.tier]}">${TIERS[p.tier]}</span>${up}</div>`;}).join('')||`<span class="muted">Keine ${SLOTS[T][0]}-Teile. Kauf welche beim Händler oder eine Schrottkiste.</span>`;
+    return `<div class="pc ${on?'sel':''} ${wanted(p)?'w':''} ${BK.flash===p.id?'just':''}" data-act="pick" data-id="${p.id}">${wanted(p)?'<span class="wish">♥ Wunsch</span>':''}${rimSVG(prev({...selP,[T]:p}),58)}${p.v}<br><span class="tier" style="color:${TCOL[p.tier]}">${TIERS[p.tier]}</span>${up}${sell}</div>`;}).join('')||`<span class="muted">Keine ${SLOTS[T][0]}-Teile. Kauf welche beim Händler oder eine Schrottkiste.</span>`;
   /* rush order: only while a customer waits, only for a wished part you don't have, once per customer, at a markup */
   const eil=canMount&&W[T]&&!eilUsed(c,T)&&!S.parts.some(p=>p.slot===T&&!p.hidden&&p.v===W[T])?`<div class="eil"><button data-act="eil" data-id="${T}" ${S.cash<eilCost()?'disabled':''}>🚚 Eilbestellung: ${T==='cap'?'Spinner':W[T]} (${TIERS[1]}) · ${money(eilCost())}</button><span class="muted">Der Kurier bringt’s sofort. Kostet doppelt, einmal pro Kunde.${S.cash<eilCost()?' <b>Zu wenig Geld.</b>':''}</span></div>`:'';
   /* Pops' Keller: a slot with no parts at all gets one free rusty part per customer, so an empty wallet never blocks a customer */
@@ -1369,6 +1388,7 @@ function renderBench(){
   <div class="bk" style="margin-top:10px"><div class="bk-prev ${full?'':'part-missing'}">${rimSVG(prev(selP),140).replace('<svg ',`<svg class="big${BK.flash?' bump':''}" `)}
     <div class="bk-slots">${SK.map(k=>`<span class="bk-slot ${selP[k]?'ok':''} ${k===T?'on':''}" data-act="tab" data-id="${k}"><span class="ck">✓</span> ${SLOTS[k][0]}</span>`).join('')}</div>
     <div style="font-size:13px;min-height:34px">${full?`Qualität: <b class="tier" style="color:${TCOL[q]}">${TIERS[q]}</b><br><span class="muted" style="font-size:11px">das schlechteste Teil zählt</span>`:`Noch <b>${open.length}</b> ${open.length===1?'Teil':'Teile'} offen`}</div>
+    <div class="worth">${full&&!SK.some(k=>selP[k].hidden)?`Lose verkauft: <b>${money(SK.reduce((a,k)=>a+partSell(selP[k]),0))}</b><br>Als Satz im Schaufenster: <b>${money(winPrice(selP))}</b><br>${SK.reduce((a,k)=>a+partSell(selP[k]),0)>=winPrice(selP)?`<span style="color:#b3261e">Das schlechteste Teil zieht den Satz runter. Tausch es aus!</span>`:`<span class="muted">Ein passender Kunde zahlt mehr.</span>`}`:`<span class="muted">Wert: sobald alle 5 Teile ${full?'bekannt':'drin'} sind.</span>`}</div>
     <button class="go" style="margin-top:8px;width:100%" data-act="build" ${full?'':'disabled'}>${full?(canMount?'Bauen & montieren!':'Satz bauen!'):`Satz ${5-open.length}/5`}</button>
     <div class="bk-tools">${tools}</div></div>
   <div><div class="bk-tabs">${SK.map(k=>{const n=S.parts.filter(p=>p.slot===k).length;return `<button class="bk-tab ${k===T?'on':''} ${selP[k]?'done':''} ${BK.bounce===k?'nexttab':''}" data-act="tab" data-id="${k}">${SLOTS[k][0]}<i>${n}</i></button>`;}).join('')}</div>

@@ -353,3 +353,13 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 /* phone: the hand is one swipeable row, so the customer stays close above it */
 @media(max-width:600px){.talkcards{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-right:-10px}.talkcards .tk{flex:0 0 74%;width:auto;scroll-snap-align:start;min-height:0}}
 @media(max-width:600px){.bk-order{position:static}} /* phone: the order card scrolled over the rim preview */
+/* Ankauf button on the selected part chip (sits under the polish button) */
+.pc-sell{display:block;width:100%;margin-top:4px;font-size:11px;padding:4px 4px;background:#c8f7d9;box-shadow:2px 2px 0 var(--ink);line-height:1.15}
+/* what the set in the preview is worth: fixed height, so the Werkbank doesn't move when the last part goes in */
+.worth{font-size:12px;line-height:1.35;min-height:50px;margin-top:6px;padding:4px 6px;border:2px dashed #c9bfa5;border-radius:8px;background:#fffdf5}
+.worth b{color:#0d6b33}
+/* Schaufenster with a set in it */
+.winset{display:flex;flex-direction:column;align-items:center;gap:4px;margin:6px 0;padding:6px;border:2px solid var(--ink);border-radius:10px;background:linear-gradient(#fff9e0,#ffe9a8);box-shadow:inset 0 0 0 3px #fff}
+.winset .rl{font-size:12px;text-align:center}
+/* the phone hides side-panel text, but the window's price must stay visible */
+@media(max-width:600px){#left .char .winset .rl{display:block}.winset{flex-direction:row;text-align:left}.winset .rl{text-align:left}}
