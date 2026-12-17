@@ -126,7 +126,7 @@ let LASTCUST='',DROVE=null,LEFTC=null;const custReactOnce=c=>{const s=custSrc(c)
 const driveIn=c=>{if(DROVE===c)return '';DROVE=c;LASTCUST=custSrc(c);return ' drivein';};
 function custReact(c){for(const [k,cl] of [['laugh','shake'],['sweat','sweat'],['close','shake'],['leave','leave'],['fair','jump'],['cheap','jump'],['greedy','jump']])if(CUST[k].includes(c.msg))return cl;return '';}
 const PIV={hop:'24.1% 75.6%',V:'24.1% 75.6%',H:'75.9% 75.6%'};
-const carArt=(type,lv,rim,id='')=>carSVG(type,lv,rim,id);
+const carArt=(type,lv,rim,id='',paint)=>carSVG(type,lv,rim,id,paint);
 /* ---------- sound: synthesized with Web Audio, no files. Starts on the first tap (browsers require a gesture). ---------- */
 const SND={on:store.get('felgen-sound')!=='off',ctx:null,nb:null,w:null};
 function ac(){if(!SND.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;SND.ctx=new C();SND.master=SND.ctx.createGain();SND.master.gain.value=.45;SND.master.connect(SND.ctx.destination);loadSamples();}
@@ -462,13 +462,22 @@ const CARSH={
    The rod (axle −30 … +16) hangs from the body; at the full 48 px tip its lower end just reaches the cylinder top. */
 const PISTON_CYL=(x,wy)=>`<g><rect x="${x-12}" y="${wy-32}" width="24" height="34" rx="4" fill="#3a3f44" stroke="#000" stroke-width="2.4"/><rect x="${x-8}" y="${wy-30}" width="5" height="30" fill="#9aa4ab" opacity=".7"/>${[wy-28,wy-12].map(y=>`<rect x="${x-13.5}" y="${y}" width="27" height="5" rx="2" fill="#e0201b" stroke="#000" stroke-width="1.4"/>`).join('')}</g>`;
 const PISTON_ROD=(x,wy)=>`<g><rect x="${x-6}" y="${wy-30}" width="12" height="46" rx="4" fill="#eef3f6" stroke="#000" stroke-width="2"/><path d="M${x-2.5} ${wy-28}v40" stroke="#fff" stroke-width="2.6"/><polyline points="${Array.from({length:9},(_,i)=>`${x+(i%2?12:-12)},${wy-30+i*5}`).join(' ')}" fill="none" stroke="#ff3b30" stroke-width="3.6" stroke-linejoin="round"/></g>`;
-function carSVG(type,lv,rim,id=''){
+/* Paint jobs for Bling and Legendär cars: neon glows, flake sparkles like real metal-flake lowriders.
+   hi = the colour of the flakes. Each customer brings one (c.paint); older saves without it keep the type's candy/gold. */
+const PAINTS={neonpink:{n:'Neon-Pink',c:'#ff1fb4',neon:1,flames:1},neongreen:{n:'Neon-Grün',c:'#3dff3a',neon:1},neonorange:{n:'Neon-Orange',c:'#ff7a00',neon:1},
+ elektro:{n:'Elektro-Blau',c:'#18a8ff',neon:1,flames:1},lila:{n:'Lila Flake',c:'#b493ff',flake:1,hi:'#ffffff'},purple:{n:'Purple Flake',c:'#6a1fb8',flake:1,hi:'#e9d4ff'},
+ rose:{n:'Rosé Flake',c:'#ff86c8',flake:1,hi:'#ffffff'},teal:{n:'Teal Flake',c:'#12b3a8',flake:1,hi:'#e6fffd'},gold:{n:'Gold Flake',c:'#f2b10a',flake:1,hi:'#fffbe0'}};
+let PAINTN=0;
+function carSVG(type,lv,rim,id='',pj){
   const blk=type==='sterling',T=TYPES[type]||TYPES.og,SH=blk?CARSH.og:CARSH[type]||CARSH.og; lv=clamp(lv,0,4);
-  const paint=blk?'#1d1d24':lv===0?'#8a8378':lv<=2?T.col:lv===3?T.candy:'#f2b10a', chrome=lv>=2||blk, cr='#eef3f6';
+  const PJ=!blk&&lv>=3&&PAINTS[pj]||null; /* the customer's paint job shows once the car is Bling or better */
+  const paint=blk?'#1d1d24':lv===0?'#8a8378':lv<=2?T.col:PJ?PJ.c:lv===3?T.candy:'#f2b10a', chrome=lv>=2||blk, cr='#eef3f6';
   const wheel=(x,cls)=>`<g class="${cls}"><g transform="translate(${x} ${SH.wy}) scale(${SH.ws})">${rim?`<g class="rot">${rimInner(rim)}</g>`:`<g class="rot"><circle r="48" fill="#1d1d1d"/><circle r="29" fill="${lv===0&&!blk?'#7a6a58':'#9aa2a6'}" stroke="#000" stroke-width="2.5"/>${[0,1,2,3,4].map(i=>{const a=i/5*6.283;return `<circle cx="${(Math.cos(a)*15).toFixed(1)}" cy="${(Math.sin(a)*15).toFixed(1)}" r="2.6" fill="#333"/>`;}).join('')}<circle r="9" fill="#555" stroke="#000" stroke-width="1.5"/>${blk?'':'<circle cx="-12" cy="14" r="6" fill="#8b4513" opacity=".8"/><circle cx="16" cy="-10" r="4.5" fill="#8b4513" opacity=".75"/><circle cx="6" cy="20" r="3" fill="#8b4513" opacity=".7"/><path d="M-26 -6q4 -8 10 -6" stroke="#000" stroke-width="1.5" fill="none" opacity=".5"/>'}</g>`}${chrome?'<circle r="44" fill="none" stroke="#f6f6f6" stroke-width="6"/>':''}</g></g>`;
-  let body=`<path d="${SH.shape}" fill="${paint}" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/>`;
+  let body=`<path d="${SH.shape}" fill="${paint}" stroke="#000" stroke-width="3.5" stroke-linejoin="round"${PJ&&PJ.neon?` style="filter:drop-shadow(0 0 5px ${PJ.c}) drop-shadow(0 0 10px ${PJ.c})"`:''}/>`;
+  if(PJ&&PJ.flake){const n=++PAINTN; /* metal flake: a fine dot pattern plus a top-down sheen, clipped to the body shape */
+    body+=`<defs><pattern id="fk${n}" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.6" r=".75" fill="${PJ.hi}" opacity=".85"/><circle cx="4.4" cy="4.6" r=".6" fill="${PJ.hi}" opacity=".6"/><circle cx="4.6" cy="1" r=".4" fill="#fff" opacity=".9"/><circle cx="2" cy="4.8" r=".35" fill="#000" opacity=".2"/></pattern><linearGradient id="sh${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient></defs><path d="${SH.shape}" fill="url(#fk${n})"/><path d="${SH.shape}" fill="url(#sh${n})"/><path d="${SH.shape}" fill="none" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/>`;} /* outline again on top of the flakes */
   if(lv===0&&!blk) body+=`<path d="M156 63L234 64L236 95L156 95Z" fill="#b0a99c"/><path d="M58 74q6-6 13 0t10 4q-8 7-14 2t-9-6z" fill="#8b4513" opacity=".75"/><circle cx="252" cy="72" r="5" fill="#8b4513" opacity=".7"/><circle cx="294" cy="83" r="3.5" fill="#8b4513" opacity=".7"/><circle cx="112" cy="86" r="4" fill="#8b4513" opacity=".6"/>`;
-  if(lv===3&&!blk) body+=`<path d="M323 68L323 93L250 93Q228 91 206 86Q230 83 242 79Q218 77 196 70Q226 69 244 71Q228 62 214 55Q250 60 270 66Z" fill="#ff7a00" stroke="#000" stroke-width="2" stroke-linejoin="round"/><path d="M321 72L321 90L254 90Q238 88 224 85Q244 82 252 78Q234 76 220 72Q242 71 256 73Q246 66 238 62Q262 66 276 71Z" fill="#ffd400"/>`;
+  if(lv===3&&!blk&&(!PJ||PJ.flames)) body+=`<path d="M323 68L323 93L250 93Q228 91 206 86Q230 83 242 79Q218 77 196 70Q226 69 244 71Q228 62 214 55Q250 60 270 66Z" fill="#ff7a00" stroke="#000" stroke-width="2" stroke-linejoin="round"/><path d="M321 72L321 90L254 90Q238 88 224 85Q244 82 252 78Q234 76 220 72Q242 71 256 73Q246 66 238 62Q262 66 276 71Z" fill="#ffd400"/>`;
   if(lv===4&&!blk){for(let i=0;i<26;i++)body+=`<circle cx="${30+(i*53)%285}" cy="${68+(i*17)%26}" r="1.1" fill="#fff8d0"/>`;}
   body+=`<path d="M16 84L324 84L324 90Q324 96 317 96L23 96Q16 96 16 90Z" fill="#000" opacity=".16"/>`;
   body+=[82,258].map(x=>`<path d="M${x-SH.ar} 98A${SH.ar} ${SH.ar} 0 0 1 ${x+SH.ar} 98Z" fill="#141414" stroke="#000" stroke-width="2"/>`).join('');
@@ -481,7 +490,8 @@ function carSVG(type,lv,rim,id=''){
   body+=`<rect x="8" y="86" width="22" height="7" rx="3" fill="${bc}" stroke="#000" stroke-width="1.5"/><rect x="310" y="86" width="24" height="7" rx="3" fill="${bc}" stroke="#000" stroke-width="1.5"/>`;
   body+=`<path d="M32 69L104 65M246 65L308 68${SH.roofless?'':'M142 38L204 38'}" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity="${chrome?.8:.3}"/>`;
   if(lv===4&&!blk) body+=spark(60,52,8,0)+spark(200,22,9,.4)+spark(300,34,7,.8)+spark(120,28,6,.2);
-  const glow=lv>=3&&!blk?`<ellipse class="glow" cx="170" cy="119" rx="150" ry="9" fill="${lv>=4?'#ff3fa4':'#e040fb'}"/>`:'';
+  const glow=lv>=3&&!blk?`<ellipse class="glow" cx="170" cy="119" rx="150" ry="9" fill="${PJ?PJ.c:lv>=4?'#ff3fa4':'#e040fb'}"/>`:'';
+  if(PJ&&PJ.flake) body+=spark(70,72,6,.1)+spark(150,70,5,.7)+spark(232,74,6,1.3)+spark(296,72,5,.4); /* flakes catch the light */
   return `<svg class="carsvg lv${blk?0:lv}" viewBox="0 0 340 135" ${id?`id="${id}"`:''} style="width:100%;overflow:visible"><ellipse cx="170" cy="120" rx="158" ry="6" fill="#000" opacity=".18"/>${glow}${[82,258].map(x=>PISTON_CYL(x,SH.wy)).join('')}<g class="body">${[82,258].map(x=>PISTON_ROD(x,SH.wy)).join('')}${SH.lift?`<g transform="translate(0 ${SH.lift})">${body}</g>`:body}</g>${wheel(82,'wr')}${wheel(258,'wf')}</svg>`;
 }
 const partLabel=p=>`${p.v} · <span class="tier" style="color:${p.hidden?'#555':TCOL[p.tier]}">${p.hidden?'???':TIERS[p.tier]}</span>`;
@@ -674,7 +684,7 @@ function genCustomer(vip){
   b*=gosMult()*albumMult(); /* gossip today × collector's reputation (album rows in ⭐) */
   const old={};SK.forEach(k=>old[k]=mkPart(k,null,0,false));
   const name=ART==='gemini'?who.name:vip?pick(VIPS):pick(NAMES);
-  return {vip:!!vip,fem:!!who.fem,name,fig:who.f,type:tk,wish,budget:b,patience:3,step:'arrive',set:null,old,oldLv:Math.random()<.5?0:1,msg:who.hi||(vip?'Ich hab gehört, hier steht der Pimp-Cup. Ich kauf nur bei Champions. Geld spielt keine Rolle.':T.hi)};
+  return {paint:pick(Object.keys(PAINTS)),vip:!!vip,fem:!!who.fem,name,fig:who.f,type:tk,wish,budget:b,patience:3,step:'arrive',set:null,old,oldLv:Math.random()<.5?0:1,msg:who.hi||(vip?'Ich hab gehört, hier steht der Pimp-Cup. Ich kauf nur bei Champions. Geld spielt keine Rolle.':T.hi)};
 }
 const wishSlots=w=>{const o={stern:w.stern};if(w.lippe)o.lippe=w.lippe;o.size=w.size;o.finish=w.finish;if(w.spinner)o.cap='Spinner';return o;};
 function matchInfo(set,w){const c=[{k:'Stern: '+w.stern,ok:set.parts.stern.v===w.stern},{k:'Größe: '+w.size,ok:set.parts.size.v===w.size},{k:'Finish: '+w.finish,ok:set.parts.finish.v===w.finish}];
@@ -694,7 +704,7 @@ const gossip=(k,who,fem)=>{(S.gossipNext=S.gossipNext||[]).push({k,who,fem:!!fem
 const gosMult=()=>S.gossip&&S.gossip.length?clamp(1+S.gossip.reduce((a,x)=>a+GOS[x.k].m,0),.7,1.15):1;
 const LATER=['Okay. Ich komm morgen wieder. Dann will ich was sehen!','Morgen. Gleiche Zeit. Enttäusch mich nicht.','Ich dreh ’ne Runde. Bis morgen. Bau mir was Richtiges.'];
 /* the customer as he comes back: same wish and car, 20 % more money, fresh patience */
-const backCopy=c=>({...JSON.parse(JSON.stringify({vip:c.vip,fem:c.fem,name:c.name,fig:c.fig,type:c.type,wish:c.wish,old:c.old,oldLv:c.oldLv})),
+const backCopy=c=>({...JSON.parse(JSON.stringify({vip:c.vip,fem:c.fem,name:c.name,fig:c.fig,type:c.type,paint:c.paint,wish:c.wish,old:c.old,oldLv:c.oldLv})),
   budget:c.budget*1.1,patience:3,step:'arrive',set:null,back:true,msg:`Da bin ich wieder. Hast du jetzt, was ich will?`});
 /* Morning: due claims and yesterday's gossip are taken out of the save first, then applied, so a second call
    (double click, reload in between) finds nothing left to apply. */
@@ -1334,7 +1344,7 @@ function renderStage0(){
   const lv=c.set?Math.max(c.q,c.oldLv):c.oldLv, rim=c.set?c.set.parts:null; // before: tired steel wheels
   const chips=c.m?c.m.c.map(x=>`<span class="chip ${x.ok?'ok':'no'}">${x.ok?'✓':'✗'} ${x.k}</span>`).join(' '):[`Stern: ${c.wish.stern}`,`Größe: ${c.wish.size}`,`Finish: ${c.wish.finish}`].concat(c.wish.lippe?[`Lippe: ${c.wish.lippe}`]:[],c.wish.spinner?['Spinner!']:[]).map(x=>`<span class="chip">${x}</span>`).join(' ');
   let h=`<div class="row" style="justify-content:space-between"><h2>Kunde ${S.served}/${custPerDay()}: ${c.name}${c.vip?' <span class="chip" style="background:var(--yel);font-size:16px">VIP</span>':''}${c.back?' <span class="chip backchip">🔁 kommt wieder</span>':''} ${c.step==='arrive'?qh('cust'):''}</h2><span class="muted">${T.name} · ${T.car}</span></div>
-  <div class="scene${ART==='gemini'?' g':''}">${(()=>{const d=driveIn(c);c._drv=d?1:0;c._out=c.step==='left'?(LEFTC===c?2:(LEFTC=c,1)):0;return '';})()}${ART==='gemini'?`<img class="custfig ${c._drv?'walkin':c._out===1?'walkout':c._out===2?'gone':custReactOnce(c)}${mir(custSrc(c),c.step==='left'?'L':'R')}" src="${custSrc(c)}" alt="">`:''}<div class="carbox${c._drv?' drivein':c._out===1?' driveout':c._out===2?' gone':''}">${carArt(c.type,lv,rim,'ccar')}</div><div style="flex:1;min-width:220px"><div class="bubble">${c.msg}<div style="margin-top:6px">${chips}</div></div></div></div><p class="muted est">${c.set&&c.m?setTxt(c):budgetTxt(c)}</p>`;
+  <div class="scene${ART==='gemini'?' g':''}">${(()=>{const d=driveIn(c);c._drv=d?1:0;c._out=c.step==='left'?(LEFTC===c?2:(LEFTC=c,1)):0;return '';})()}${ART==='gemini'?`<img class="custfig ${c._drv?'walkin':c._out===1?'walkout':c._out===2?'gone':custReactOnce(c)}${mir(custSrc(c),c.step==='left'?'L':'R')}" src="${custSrc(c)}" alt="">`:''}<div class="carbox${c._drv?' drivein':c._out===1?' driveout':c._out===2?' gone':''}">${carArt(c.type,lv,rim,'ccar',c.paint)}</div><div style="flex:1;min-width:220px"><div class="bubble">${c.msg}<div style="margin-top:6px">${chips}</div></div></div></div><p class="muted est">${c.set&&c.m?setTxt(c):budgetTxt(c)}</p>`;
   if(c.step==='arrive'){const ok=S.sets.some(x=>matchInfo(x,c.wish).all);h+=`<p class="muted" style="margin:10px 0 0">${S.sets.length?`Im Lager: ${S.sets.length} ${S.sets.length===1?'Satz':'Sätze'}${ok?', einer passt genau!':'.'}`:(S.boxes.length?`Kein fertiger Satz, aber 📦 ${S.boxes.length} ${S.boxes.length===1?'Kiste wartet':'Kisten warten'} im Lager: aufmachen und bauen!`:'Kein fertiger Satz im Lager: du baust einen an der Werkbank.')}</p><div class="row"><button class="go big-next" data-act="fetch">🔧 Felge holen</button><button class="ghost" data-act="away">${c.back?'🙅 Nochmal wegschicken (für immer, −2 ✊)':'🙅 Wegschicken: kommt morgen wieder'}</button></div>`;st.innerHTML=h;return;}
   if(c.step==='spin'){
     if(c.spinRes){h+=`<h3>Hydraulik-Beat</h3><p class="big" style="font-size:19px">${c.spinRes}</p><div class="row"><button class="pk big-next" data-act="toHaggle">Weiter: Feilschen!</button></div>`;st.innerHTML=h;return;}
@@ -1456,7 +1466,7 @@ function renderBounce(st){
   if(B.state==='ready'){st.innerHTML=`<h2>Samstag: BOUNCE-OFF um den Pimp-Cup ${qh('bounce')}</h2>
     <p>${holder?'Der Cup steht in <b>deinem</b> Schaufenster. Sterling Lux will ihn zurück.':'Der Cup steht seit drei Jahren in Sterling Lux’ Büro. Seine Chrome-Chain-Crew verteidigt ihn.'}
     Drei Runden: <b>Hop</b>, <b>Switch-Battle</b>, <b>Urteil der Straße</b>. Dein bester Satz: ${qLabel(best)}${hopBonus(best)>1?` · Lippe + Größe: Hop +${Math.round((hopBonus(best)-1)*100)} %`:''} · Hydraulik: ${BATT[S.batt].n} Batterien · Preis: ${money(250*S.week)} + der Cup.</p>${cheat}
-    <div class="street" style="max-width:480px;margin:10px auto;padding-top:90px">${streetDeco(B,'ready')}<div class="carlayer">${carArt('og',q,best.parts)}</div></div>
+    <div class="street" style="max-width:480px;margin:10px auto;padding-top:90px">${streetDeco(B,'ready')}<div class="carlayer">${carArt('og',q,best.parts,'',S.paint||'lila')}</div></div>
     <div class="row"><button class="go" data-act="bStart">${S.cash>=50?'Antreten! (50 $)':'Antreten! (Pops legt die 50 $ aus)'}</button><button class="ghost" data-act="bSkip">${holder?'Cup kampflos abgeben':'Aussetzen'}</button></div>`;return;}
   if(B.state==='hop')return hopRound(st,B,best,q,cheat);
   if(B.state==='switch')return switchRound(st,B,best,q);
@@ -1465,7 +1475,7 @@ function renderBounce(st){
 /* Round 1: rock the car up like a swing. Pump while the front is down; early pumps kill the swing; mashing overheats the hose. */
 function hopRound(st,B,best,q,cheat){
   st.innerHTML=`<h2>Runde 1: HOP</h2><p class="muted">Pumpen${kb(' (Leertaste)')}, wenn die Front <b>unten</b> ist. Wie eine Schaukel. Zu früh: der Schwung bricht. Hämmern: der Schlauch platzt. Sterling: <b>${B.rivalHop} Zoll</b>.</p>${cheat}
-  <div class="row" style="align-items:flex-end;gap:20px"><div class="street" id="hst" style="flex:1;min-width:240px;max-width:440px;padding-top:170px">${streetDeco(B,'hop')}<div id="hc" class="noanim carlayer">${carArt('og',q,best.parts)}</div><div id="hfx" class="big" style="position:absolute;top:34px;left:40%;font-size:30px;color:var(--yel);-webkit-text-stroke:1.5px #000;paint-order:stroke fill;z-index:3"></div></div>
+  <div class="row" style="align-items:flex-end;gap:20px"><div class="street" id="hst" style="flex:1;min-width:240px;max-width:440px;padding-top:170px">${streetDeco(B,'hop')}<div id="hc" class="noanim carlayer">${carArt('og',q,best.parts,'',S.paint||'lila')}</div><div id="hfx" class="big" style="position:absolute;top:34px;left:40%;font-size:30px;color:var(--yel);-webkit-text-stroke:1.5px #000;paint-order:stroke fill;z-index:3"></div></div>
   <div style="position:relative;width:46px;height:230px;border:3px solid var(--ink);border-radius:8px;background:#fff;overflow:hidden"><div id="hbar" style="position:absolute;bottom:0;left:0;right:0;background:var(--pink);height:0"></div><div id="hbest" style="position:absolute;left:0;right:0;height:4px;background:#d99a00;bottom:0"></div><div style="position:absolute;left:0;right:0;height:4px;background:var(--red);bottom:${(B.rivalHop/90*100).toFixed(1)}%"></div></div>
   <div style="min-width:160px"><div class="big" style="font-size:20px">Zeit <span id="ht">12.0</span> s</div><div class="big" style="font-size:20px">Höhe <span id="hh">0</span> Zoll</div><div class="big" style="font-size:20px">Rekord <span id="hb">0</span> Zoll</div><div class="muted">Rot = Sterling, Gold = dein Rekord</div><div class="muted" style="margin-top:6px">Hydraulik-Hitze</div><div class="track" style="height:16px"><div id="heatf" style="position:absolute;top:0;bottom:0;left:0;width:0;background:#ffb300"></div></div></div></div>
   <div class="swingm"><div class="swl"><span>▼ Front unten</span><span>Front oben ▲</span></div><div class="swtrack"><i id="hzone"></i><b id="hneedle"></b></div><div class="muted" id="hswtxt">Pumpen, wenn der Zeiger im <b>Grünen</b> ist.</div></div>
@@ -1520,7 +1530,7 @@ function switchRound(st,B,best,q){
   const flash=()=>{const b=$('#beat');b.style.background='var(--pink)';setTimeout(()=>{b.style.background='#fff';},130);};
   B.combo.forEach((m,i)=>setTimeout(()=>{if(my!==token)return;const c=$('#sw'+i);c.textContent=MV[m][1];c.classList.add('ok');carMove(sc,m);flash();play('kick');play('pssh');msg(MV[m][0].toUpperCase()+'!');},(i+1)*BEAT*1000));
   setTimeout(()=>{if(my!==token)return;B.combo.forEach((m,i)=>{const c=$('#sw'+i);c.textContent='?';c.classList.remove('ok');});
-    sc.innerHTML=carArt('og',q,best.parts);$('#swinfo').innerHTML='<b>Du bist dran!</b> Nachmachen mit den Pfeiltasten oder Knöpfen.';msg('');phase='input';pads.forEach(b=>b.disabled=false);
+    sc.innerHTML=carArt('og',q,best.parts,'',S.paint||'lila');$('#swinfo').innerHTML='<b>Du bist dran!</b> Nachmachen mit den Pfeiltasten oder Knöpfen.';msg('');phase='input';pads.forEach(b=>b.disabled=false);
     if(BOT)B.combo.forEach((m,i)=>setTimeout(()=>{if(my===token&&phase==='input')press(Math.random()<BOT.skill?m:pick(['L','V','H','R'].filter(x=>x!==m)));},400+i*450));},(B.combo.length+2)*BEAT*1000);
   /* four beats of count-in (3, 2, 1, LOS!) so the freestyle never starts by surprise */
   const countIn=()=>{const blind=B.cheat.k==='speaker'&&!B.countered;$('#swinfo').innerHTML='<b>Gleich: FREESTYLE!</b> 5 Sekunden lang im Takt drücken, genau wenn der Punkt blinkt.';
