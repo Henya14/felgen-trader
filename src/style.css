@@ -31,7 +31,7 @@ button.go{background:var(--grn);color:#fff}button.bad{background:var(--red);colo
   #stage>.row:last-child{background:transparent;padding:0}}
 #stage>.row:empty{display:none} /* no empty sticky box once the beat started */
 /* Phone: Pops shrinks to a strip, the empty shop window and empty crew places step aside, so the game starts higher up. */
-@media(max-width:600px){#left .char .fig{height:66px}#left .char .rl,#right .char .rl{display:none}.char.shop:has(.cupw.muted){display:none}#right .char.empty{display:none}#right:not(:has(.char:not(.empty))){display:none}.char .fig{height:66px}}
+@media(max-width:600px){#left .char .fig{height:66px}#left .char .rl,#right .char .rl{display:none}body:not([data-view=morning]) .char.shop:has(.cupw.muted){display:none}#right .char.empty{display:none}#right:not(:has(.char:not(.empty))){display:none}.char .fig{height:66px}}
 @media(max-width:950px){#game{grid-template-columns:minmax(0,1fr);padding:8px;gap:10px}.side{flex-direction:row!important;flex-wrap:wrap;gap:8px}.side>*{flex:1 1 150px}
  .char{display:grid;grid-template-columns:auto 1fr;column-gap:10px;text-align:left;align-items:start;padding:8px}
  .char>.face,.char>.fig,.char>.cupw{grid-row:span 4;margin:0}.char .fig{height:92px}.char .face{width:48px;height:48px;font-size:20px}
@@ -373,3 +373,10 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 /* phone: six top buttons must fit; they wrap instead of running off the edge */
 #hud .hbtn button{white-space:nowrap}
 @media(max-width:600px){#hud .hbtn{flex-wrap:wrap}.fbi{display:none}}
+/* "?" buttons: Pops explains this part of the page again */
+.qh{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;min-width:0;padding:0;margin:0 0 0 4px;border-radius:50%;font-size:15px;line-height:1;vertical-align:middle;background:var(--yel);color:var(--ink);border:2.5px solid var(--ink);box-shadow:2px 2px 0 var(--ink);cursor:pointer}
+.qh:hover{transform:rotate(-8deg) scale(1.1)}
+.char .nm .qh{width:20px;height:20px;font-size:13px}
+@media(max-width:600px){body[data-view=morning] #left .char.shop .rl{display:block}}
+.bp-hot{position:absolute;right:4px;bottom:3px;font-size:19px;line-height:1;filter:drop-shadow(0 0 3px #ffd23f)}
+#market .card{position:relative}#market .card .bp-hot{right:6px;bottom:auto;top:5px;font-size:20px}
