@@ -98,9 +98,17 @@ const VIPR=[{f:'chantal',fem:1,name:'Chantal Chrome'},{f:'gisela',fem:1,name:'Ta
 const IDLEPIC=new Set(['dieter','gisela','juergen','chantal','olaf']);
 const CFIG={'Big Dieter':'dieter','Tante Gisela':'gisela','Yung Jürgen':'juergen','Chantal Chrome':'chantal','Old-School-Olaf':'olaf','Diamant-Doris':'gisela','Bling-Brigitte':'chantal'};
 const CTYPE={og:'olaf',donk:'dieter',tuner:'juergen'};
-function custMood(c){if(c.step==='left')return 'leave';if(c.step==='done')return CUST.greedy.includes(c.msg)?'angry':'happy';
-  for(const [k,m] of [['laugh','laugh'],['sweat','shock'],['close','talk']])if(CUST[k].includes(c.msg))return m;
-  return c.mood||(c.step==='arrive'?'idle':'talk');}
+/* One mood value drives the face from mounting to the end, so it only moves step by step:
+   how well the set fits, plus how spendabel beat and talk made the customer (c.max against c.base). */
+function moodVal(c){if(!c.base||!c.m)return 0;
+  const fit=c.q>=3?1:c.m.all?.5:c.m.ratio<.4?-1.5:c.m.ratio<.75?-.5:0;return fit+((c.max||c.base)/c.base-1)*6;}
+function moodFace(c){const v=moodVal(c);return v<=-2?'angry':v<=-.75?'shock':v<.75?'talk':v<1.75?'happy':'laugh';}
+function custMood(c){if(c.step==='left')return 'leave';
+  /* a sale never ends angry: a price at the limit makes them sweat, a cheap one makes them laugh */
+  if(c.step==='done')return CUST.greedy.includes(c.msg)?'shock':CUST.cheap.includes(c.msg)?'laugh':'happy';
+  /* reactions to a named price: way too high is not funny for them */
+  for(const [k,m] of [['laugh','angry'],['sweat','shock'],['close','talk']])if(CUST[k].includes(c.msg))return m;
+  return c.step==='arrive'?(c.mood||'idle'):moodFace(c);}
 const custSrc=c=>{const f=c.fig||CFIG[c.name]||CTYPE[c.type];let m=custMood(c);if(m==='idle'&&!IDLEPIC.has(f))m='talk';return `art/cust_${f}${m==='idle'?'':'_'+m}.webp`;};
 let NEXTING=false; /* the leaving car is on screen; a second click must not skip a customer */
 /* The customer flow is a row of screens. VIEW only says whether the "Felge holen" screen is open while a
@@ -149,7 +157,10 @@ const SFX={
   kick(at=0){tone(150,.16,{type:'sine',vol:.65,slide:-115,at});},
   cheer(){[0,.12,.3].forEach(a=>noise(1.5,{freq:1100,vol:.28,at:a}));tone(1600,.35,{type:'sine',vol:.08,slide:900,at:.2});tone(1500,.3,{type:'sine',vol:.08,slide:800,at:.7});},
   boo(){noise(1.3,{freq:380,vol:.45,type:'lowpass'});tone(130,1.1,{type:'sawtooth',vol:.07,slide:-30});},
-  hat(at=0){noise(.04,{freq:8500,vol:.12,type:'highpass',at});}};
+  hat(at=0){noise(.04,{freq:8500,vol:.12,type:'highpass',at});},
+  /* beat pads: short and punchy, so a press feels like a hit, not a sound effect */
+  hop(){tone(120,.07,{type:'sine',vol:.6,slide:-70});noise(.045,{freq:1900,vol:.32});},
+  tick(){tone(2600,.035,{type:'triangle',vol:.07});}};
 /* Recorded sounds (Freesound, all CC0; see CREDITS.md). Loaded once the audio context exists; until a buffer is ready,
    or if loading fails, every sound falls back to its synthesized version, so the game never goes silent. */
 /* Arrival horns: Henrik's candidates from Freesound (CREDITS.md). Which ones rotate is picked in the soundcheck and stored. */
@@ -700,7 +711,6 @@ const ACT={
     pow('#ccar .wr','BRRRT!',{fy:.5,size:28,delay:60});pow('#ccar .wf','BRRRT!',{fy:.5,size:28,delay:320});play('brrt');play('brrt',.28);
     pow('#ccar',c.q>=4?'BLING BLING!!!':c.q>=3?'ICE!':c.m.all?'PASST!':'NAJA...',{size:44,fy:.1,delay:700,color:c.q>=4?'#ff3fa4':c.q>=3?'#bfefff':null});setTimeout(()=>play(c.q>=3?'bling':c.m.all?'good':'bad'),700);
     say('pops',pick(c.m.all?POPS.mountAll:c.m.ratio>=.5?POPS.mountHalf:POPS.mountBad));
-    c.mood=c.q>=4?'shock':c.q>=3||c.m.all?'happy':'talk';
     c.msg=c.q>=4?'*fällt auf die Knie* ICH SEHE MEIN SPIEGELBILD. ICH SEHE GOTT.':c.q>=3?'Ist das... Ice? Meine Augen! Meine schönen Augen!':c.m.all?'Genau so hab ich mir das vorgestellt!':'Hm. Okay. Mal sehen, wie die laufen.';
     renderAll();},
   rshop(k){const r=RSHOP.find(x=>x.k===k);if(!r||S.respekt<r.cost)return;
@@ -713,24 +723,24 @@ const ACT={
   toHaggle(){const c=S.customer;if(!c||c.step!=='spin')return;c.step='haggle';c.talk={round:1,base:c.max,deck:talkDeck(c),hand:null,done:false};
     say('pops','Erst reden, dann Preis. Erzähl ihm was Wahres über die Felgen. Bei ✗ lügst du, und das merkt er.');c.msg='Erzähl mir was über die Felgen.';renderStage();},
   line(i){const c=S.customer;if(!c||c.step!=='haggle'||!c.talk||c.talk.done)return;const T=c.talk,card=T.hand&&T.hand[+i];if(!card)return;
-    let d=0,mood='happy',msg='';
+    let d=0,msg='';
     switch(card.kind){
-      case 'wish':d=card.d;mood=d>=.09?'laugh':'happy';msg=pick(['„Genau das wollte ich hören.“','„Jaaa, Bruder!“','„Du verstehst mich.“']);break;
-      case 'lie':d=-.09;mood='angry';msg=card.r;break;
-      case 'push':d=.06;c.patience--;mood='shock';msg='„Stress mich nicht…“ *schwitzt*';break;
-      case 'risk':if(Math.random()<.5){d=.12;mood='laugh';msg='„WELCHER?! Erzähl!“';}else{d=-.08;mood='angry';msg='„Glaub ich dir kein Wort.“';}break;
-      case 'honest':d=.05;mood='happy';msg=card.r;break;
-      case 'hype':d=0;T.boost=true;mood='shock';msg='„Echt jetzt? Erzähl weiter!“';break;
-      case 'calm':d=0;c.patience=Math.min(3,c.patience+1);mood='happy';msg='„…okay. Danke. Mit zwei Zucker.“';break;
-      case 'rival':if(S.respekt>=3){d=.08;mood='shock';msg='„Das Doppelte?! Okay, okay.“';}else{d=-.05;mood='laugh';msg='„Chrome-Chain? Die kennen dich nicht mal.“';}break;
-      case 'beat':if((c.spinR||0)>=.45){d=.08;mood='laugh';msg='„JA! Die Straße hat getanzt!“';}else{d=-.06;mood='angry';msg='„Getanzt? Das war ein Unfall.“';}break;
-      case 'rap':d=({tuner:.1,donk:.05,og:-.04})[c.type]||0;mood=d>0?'laugh':'angry';msg=d>=.1?'„YOOO! Nochmal!“':d>0?'„Ganz okay, Bruder.“':'„Junge. Das ist kein Rap. Das ist Lärm.“';break;
-      case 'sob':d=.07;mood='talk';msg='„*seufzt* Grüß Pops von mir.“';break;
-      default:d=card.d;mood=d<0?'angry':'happy';msg=card.r;}
+      case 'wish':d=card.d;msg=pick(['„Genau das wollte ich hören.“','„Jaaa, Bruder!“','„Du verstehst mich.“']);break;
+      case 'lie':d=-.09;msg=card.r;break;
+      case 'push':d=.06;c.patience--;msg='„Stress mich nicht…“ *schwitzt*';break;
+      case 'risk':if(Math.random()<.5){d=.12;msg='„WELCHER?! Erzähl!“';}else{d=-.08;msg='„Glaub ich dir kein Wort.“';}break;
+      case 'honest':d=.05;msg=card.r;break;
+      case 'hype':d=0;T.boost=true;msg='„Echt jetzt? Erzähl weiter!“';break;
+      case 'calm':d=0;c.patience=Math.min(3,c.patience+1);msg='„…okay. Danke. Mit zwei Zucker.“';break;
+      case 'rival':if(S.respekt>=3){d=.08;msg='„Das Doppelte?! Okay, okay.“';}else{d=-.05;msg='„Chrome-Chain? Die kennen dich nicht mal.“';}break;
+      case 'beat':if((c.spinR||0)>=.45){d=.08;msg='„JA! Die Straße hat getanzt!“';}else{d=-.06;msg='„Getanzt? Das war ein Unfall.“';}break;
+      case 'rap':d=({tuner:.1,donk:.05,og:-.04})[c.type]||0;msg=d>=.1?'„YOOO! Nochmal!“':d>0?'„Ganz okay, Bruder.“':'„Junge. Das ist kein Rap. Das ist Lärm.“';break;
+      case 'sob':d=.07;msg='„*seufzt* Grüß Pops von mir.“';break;
+      default:d=card.d;msg=card.r;}
     /* Pops' shout doubles the next line, good or bad */
     if(card.kind!=='hype'&&T.boost){d*=2;T.boost=false;}
     /* the talk can lift the limit by a third at most, so a perfect talk never makes haggling trivial */
-    c.max=r10(clamp(c.max*(1+d),T.base*.7,T.base*1.35));c.mood=mood;c.msg=msg;T.deck=T.deck.filter(x=>x.id!==card.id);T.round++;
+    c.max=clamp(c.max*(1+d),T.base*.7,T.base*1.35);c.msg=msg; /* unrounded: on a 40 $ set rounding to 10 swallowed every ±6 % */T.deck=T.deck.filter(x=>x.id!==card.id);T.round++;
     /* the two unplayed lines stay; only the played slot gets a fresh card from the deck */
     {const rest=T.deck.filter(x=>!T.hand.some(h=>h.id===x.id));T.hand.splice(+i,1);if(rest.length)T.hand.splice(+i,0,pick(rest));}
     const fx=card.kind==='hype'?['DOPPELT!','#ffd23f']:card.kind==='calm'?['+1 ❤️','#2fbf71']:[d>0?`+${Math.round(d*100)} %`:`${Math.round(d*100)} %`,d>0?'#2fbf71':'#ff4d4d'];
@@ -987,20 +997,23 @@ function beatTest(c){
   const clock=()=>performance.now()/1000;
   let t0=0,started=false,perf=0,good=0,miss=0;
   const lane=$('#blane'),notesEl=$('#bnotes'),judgeEl=$('#bjudge'),car=$('#ccar');
-  const hop=()=>{car&&car.animate([{transform:'translateY(0)'},{transform:'translateY(-30px)'},{transform:'translateY(0)'}],{duration:320,easing:'ease-out'});};
-  const move=k=>{if(!car)return;if(k==='J'){hop();play('pssh');}else carMove(car,k);};
-  const judge=k=>{if(!started||my!==token)return;move(k);if(k==='V')play('pump');else if(k==='H')play('pssh');else play('bonk',.7);const now=(clock()-t0)/SPB;
+  const hop=()=>{car&&car.animate([{transform:'translateY(0)'},{transform:'translateY(-24px)'},{transform:'translateY(0)'}],{duration:200,easing:'ease-out'});};
+  const move=k=>{if(!car)return;if(k==='J')hop();else carMove(car,k);};
+  /* hit feedback stays on the line and lasts a blink: a long effect would hide the next arrow */
+  const flashLine=q=>{const b=lane.querySelector('.bline');b&&b.animate([{background:q==='p'?'#fff':'#ffd23f',boxShadow:`0 0 ${q==='p'?22:12}px ${q==='p'?8:4}px #ffd23f`,transform:'scaleX(2.4)'},{background:'#ffd23f',boxShadow:'none',transform:'none'}],{duration:170,easing:'ease-out'});
+    judgeEl.animate([{transform:'scale(1.35)'},{transform:'none'}],{duration:150});};
+  const judge=k=>{if(!started||my!==token)return;move(k);play(k==='V'?'pump':k==='H'?'pssh':'hop');const now=(clock()-t0)/SPB;
     let best=null,bd=9;for(const n of notes)if(!n.j&&n.k===k){const d=Math.abs(n.beat-now)*SPB;if(d<bd){bd=d;best=n;}}
-    if(best&&bd<PERF){best.j='p';perf++;judgeEl.textContent='PERFEKT!';pow('#blane','PERFEKT!',{size:26,color:'#ffd23f',fy:.2});}
-    else if(best&&bd<GOOD){best.j='g';good++;judgeEl.textContent='gut';}
+    if(best&&bd<PERF){best.j='p';perf++;judgeEl.textContent='PERFEKT!';flashLine('p');play('tick');}
+    else if(best&&bd<GOOD){best.j='g';good++;judgeEl.textContent='gut';flashLine('g');}
     else judgeEl.textContent='daneben';};
   document.querySelectorAll('#bpad [data-bm]').forEach(bt=>bt.addEventListener('pointerdown',e=>{e.preventDefault();judge(bt.dataset.bm);}));
   keyAct=e=>{const k={ArrowUp:'V',KeyW:'V',ArrowDown:'H',KeyS:'H',Space:'J'}[e.code];if(!k)return false;if(!e.repeat)judge(k);return true;};
   const finish=()=>{const r=(perf*2+good)/(N*2);c.spinR=r;let mult,txt;
-    if(r>=.75){mult=1.25;c.patience++;c.mood='happy';txt='Die Straße tanzt mit! Kunde zahlt mehr, Geduld +1.';play('good');say('pops',pick(POPS.spinPerfect));}
-    else if(r>=.45){mult=1;c.mood='talk';txt='Sauber im Takt.';say('pops',pick(POPS.spinGood));}
-    else if(r>=.25){mult=.9;c.mood='talk';txt='Etwas aus dem Takt. Kunde zahlt etwas weniger.';say('pops',pick(POPS.spinGood));}
-    else{mult=.75;c.patience=Math.max(1,c.patience-1);c.mood='shock';txt='Hydraulik-Salat! Kunde zahlt weniger, Geduld −1.';play('wobble');say('pops',pick(POPS.spinMiss));}
+    if(r>=.75){mult=1.25;c.patience++;txt='Die Straße tanzt mit! Kunde zahlt mehr, Geduld +1.';play('good');say('pops',pick(POPS.spinPerfect));}
+    else if(r>=.45){mult=1;txt='Sauber im Takt.';say('pops',pick(POPS.spinGood));}
+    else if(r>=.25){mult=.9;txt='Etwas aus dem Takt. Kunde zahlt etwas weniger.';say('pops',pick(POPS.spinGood));}
+    else{mult=.75;c.patience=Math.max(1,c.patience-1);txt='Hydraulik-Salat! Kunde zahlt weniger, Geduld −1.';play('wobble');say('pops',pick(POPS.spinMiss));}
     c.max=r10(c.base*mult);c.spinRes=`${txt} <span class="muted">(${perf} perfekt, ${good} gut, ${miss} verpasst)</span>`;renderStage();};
   $('#bgo').addEventListener('click',()=>{if(started)return;started=true;$('#bgo').remove();const ctx=ac();t0=clock()+.2;
     if(ctx&&SND.on)for(let i=0;i<Math.ceil(endBeat)*2;i++){const at=.2+i*SPB/2;if(i%4===0||i%8===5)SFX.kick(at);if(i%4===2)SFX.pssh(at);SFX.hat(at);}});
