@@ -251,7 +251,6 @@ body:not([data-view=morning]):not([data-view=build]) #bench{display:none}
 .strip-txt{min-width:0}
 body[data-view=build] #stage{min-height:0}
 button.big-next{font-size:22px;padding:14px 22px}
-body[data-step=spin] #stage>.scene.g,body[data-step=haggle] #stage>.scene.g{height:clamp(220px,28vh,260px)}
 .lager-row>span.muted{flex:0 0 150px}@media(min-width:1150px){.lager-row>span.muted{flex:none}}
 
 /* Hydraulik-Beat lane */
@@ -288,11 +287,14 @@ body[data-step=spin] #stage>.scene.g,body[data-step=haggle] #stage>.scene.g{heig
 .talkcards .tk{text-box:normal;width:205px;min-height:150px;display:flex;flex-direction:column;gap:6px;text-align:left;background:#fff;color:var(--ink);font-family:"Trebuchet MS",Verdana,sans-serif;font-size:14px;line-height:1.3;padding:9px 10px;text-transform:none;letter-spacing:0;border:3px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink);transition:transform .12s}
 .talkcards .tk:hover{transform:translateY(-5px) rotate(-1deg)}
 .tk .hd{font-weight:bold;font-size:12px}
-.tk .tk-fx{display:flex;flex-direction:column;gap:3px}
+.tk .tk-fx{display:flex;flex-direction:column;gap:4px}
+.eff{font-size:13px;line-height:1.25;padding:4px 7px;border-radius:9px;border:2px solid var(--ink)}
+.eff b{font-family:'Luckiest Guy',Impact;font-weight:normal;font-size:17px;letter-spacing:.5px;white-space:nowrap}
+.eff.pos{background:#c8f7d9;color:#0d4f27}.eff.neg{background:#ffd6d6;color:#7d1616}.eff.neu{background:#d8ecff;color:#0b3a66}
 .tk .badge{align-self:flex-start;font-family:'Luckiest Guy',Impact;font-size:19px;padding:2px 7px;border-radius:10px;border:2px solid var(--ink);white-space:nowrap;letter-spacing:.5px}
 .badge.pos{background:#c8f7d9;color:#0d6b33}.badge.neu{background:#d8ecff;color:#0b4a80}
-.cbar{position:relative;display:block;height:16px;border:2px solid var(--ink);border-radius:8px;background:#ffb3b3;overflow:hidden}
-.cbar i{position:absolute;left:0;top:0;bottom:0;background:#5fd48c}.cbar em{position:absolute;left:6px;top:-1px;font-style:normal;font-weight:bold;font-size:12px}
+.cbar{position:relative;display:block;height:20px;border:2px solid var(--ink);border-radius:8px;background:#ffb3b3;overflow:hidden}
+.cbar i{position:absolute;left:0;top:0;bottom:0;background:#5fd48c}.cbar em{position:absolute;left:7px;top:1px;font-style:normal;font-weight:bold;font-size:13px}
 .odds{display:flex;gap:6px;flex-wrap:wrap}.odds b{font-family:'Luckiest Guy',Impact;font-size:16px;padding:1px 6px;border-radius:8px;border:2px solid var(--ink);font-weight:normal}
 .odds .w{background:#c8f7d9;color:#0d6b33}.odds .l{background:#ffd0d0;color:#9b1c1c}
 .tk .ln{font-size:14px}.tk .rule{font-size:12px;color:#555;line-height:1.25}
@@ -316,3 +318,31 @@ body[data-step=spin] #stage>.scene.g,body[data-step=haggle] #stage>.scene.g{heig
 @keyframes bp{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}16%{opacity:1;transform:translate(-50%,-50%) scale(1.3)}28%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1;transform:translate(-50%,-75%)}100%{opacity:0;transform:translate(-50%,-95%)}}
 .tburst{position:fixed;z-index:60;font-size:26px;pointer-events:none}
 @media(max-width:600px){.talkcards .tk{width:calc(50% - 5px)}.bigpop b{font-size:44px}}
+/* beat pads share their note's colour; the key sits on a little keycap */
+#bpad .bpad{color:#fff;-webkit-text-stroke:0;display:inline-flex;align-items:center;gap:8px}
+#bpad .bpad.V{background:var(--pink)}#bpad .bpad.H{background:var(--pur)}#bpad .bpad.J{background:var(--grn)}
+kbd{display:inline-block;font:bold 12px/1 "Trebuchet MS",Verdana,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-bottom-width:4px;border-radius:6px;padding:3px 6px;text-transform:none}
+.bnote kbd{position:absolute;top:36px;left:50%;transform:translateX(-50%);font-size:11px;padding:1px 4px;border-bottom-width:3px}
+.beatlane{height:76px}
+/* Laptop: a shorter street scene, and the customer's bubble lives in it (right of the car), so talk and cards stay on screen */
+@media(min-width:951px){
+  #stage>.scene.g,body[data-step=spin] #stage>.scene.g,body[data-step=haggle] #stage>.scene.g{height:clamp(220px,31vh,280px);grid-template-columns:auto auto minmax(0,1fr);grid-template-rows:1fr}
+  /* the bubble floats over the sky, above the car (the car fills the lower 58 %) */
+  #stage>.scene.g>div:last-child{grid-column:2/-1!important;grid-row:1;align-self:start;justify-self:start;margin:12px 14px 0 18px;position:relative;z-index:2;min-width:0!important;max-width:560px}
+  #stage>.scene.g .bubble{font-size:15px;box-shadow:3px 3px 0 var(--ink)}
+  #stage>.scene.g .bubble:after{bottom:auto;top:22px;left:-13px;border:11px solid transparent;border-right-color:var(--ink);border-left:0}
+}
+.boxwait{cursor:pointer;border-color:var(--pink)!important;box-shadow:0 0 0 3px #ffd23f,0 0 16px 4px rgba(255,63,164,.55)!important;animation:boxglow 1.6s ease-in-out infinite}
+.boxwait .lgbox{animation:crateWob 1.6s ease-in-out infinite;transform-origin:50% 90%}
+.boxwait button{margin-top:4px}
+@keyframes boxglow{50%{box-shadow:0 0 0 3px #ffd23f,0 0 26px 8px rgba(255,63,164,.8)}}
+@keyframes crateWob{0%,70%,100%{transform:none}76%{transform:rotate(-8deg)}84%{transform:rotate(7deg)}92%{transform:rotate(-4deg)}}
+.boxbadge{display:inline-block;white-space:nowrap;font-family:"Trebuchet MS",Verdana,sans-serif;font-size:13px;background:var(--pink);color:#fff;border:2px solid var(--ink);border-radius:10px;padding:2px 8px;vertical-align:middle;animation:boxglow 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.boxwait,.boxwait .lgbox,.boxbadge{animation:none}}
+
+.est{margin:6px 0 2px;font-size:13px}
+.thead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 10px;font-size:14px}
+.thead .tlaune{display:inline-flex;align-items:center;gap:6px}.thead .track{position:relative;display:inline-block;width:150px;height:16px;margin:0}
+.thead .pill{font-size:12px;font-weight:bold;background:#fff7d6;border:2px solid var(--ink);border-radius:10px;padding:2px 8px}
+/* room for the bubble's tail under it (phone); on laptop the tail points left instead */
+.scene .bubble{margin-bottom:12px}@media(min-width:951px){#stage>.scene.g .bubble{margin-bottom:0}}
