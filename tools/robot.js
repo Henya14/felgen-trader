@@ -52,6 +52,8 @@ window.ROBOT=(opt={})=>{const SK=['stern','lippe','cap','finish','size'],PC=t=>M
       if(has('[data-act="bagopen"]'))return {act:'bagopen'};
       return {act:'next'};}
     if(S.phase==='evening'){
+      /* the goal: buy the house as soon as it can, before rent */
+      if(S.haiMet&&S.cash>=TXT.building&&has('[data-act="house"]:not([disabled])'))return {act:'house'};
       if(S.day===4&&S.rentW!==S.week)return {act:'rent'};
       /* crew for tomorrow (opt.crew=false: none): book in this order while the money stays above next rent's share */
       if(opt.crew!==false){const nB=Object.keys(S.book||{}).length,cm=1+.25*(S.week-1);
