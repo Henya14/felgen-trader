@@ -380,3 +380,4 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 @media(max-width:600px){body[data-view=morning] #left .char.shop .rl{display:block}}
 .bp-hot{position:absolute;right:4px;bottom:3px;font-size:19px;line-height:1;filter:drop-shadow(0 0 3px #ffd23f)}
 #market .card{position:relative}#market .card .bp-hot{right:6px;bottom:auto;top:5px;font-size:20px}
+.pc .bp-hot{top:3px;bottom:auto;right:4px;font-size:16px} /* top corner: a selected chip grows sell/polish buttons at the bottom */
