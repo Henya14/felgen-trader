@@ -64,6 +64,11 @@ const CREW={
  cousine:{name:'Ka-Ching Keke',role:'Feilsch-Profi',cost:300,wage:70,busy:'ist morgen auf der Hochzeit ihrer Cousine',col:'#e0218a',ini:'K',desc:'Zeigt beim Feilschen, was der Kunde wirklich zahlen kann. Fängt Bestechung beim Bounce-Off ab.',lines:['Ich hätte mehr rausgeholt. Aber okay, für dich.','Der schwitzt. Der zahlt. Glaub mir.','Familienrabatt gibt es nicht. Nicht mal für Familie.']},
  promoter:{name:'Megaphone Mo',role:'Promoter',cost:250,wage:80,busy:'flyert morgen in der Nachbarstadt',col:'#ff6b00',ini:'M',desc:'+1 Kunde pro Tag, Kunden bringen 20 % mehr Budget. Beatboxt, wenn Sterling den Lautsprecher sabotiert.',lines:['MEGAFON-DURCHSAGE: HIER GIBT ES FELGEN!!!','Ich hab Flyer auf alle Laternen geklebt. Auch auf ein Polizeiauto.','Die ganze Straße redet über uns. Gut. Glaube ich.']},
  airbrush:{name:'Candy Paint Cleo',role:'Lackierkabine',cost:350,wage:50,busy:'lackiert morgen einen Eiswagen',col:'#8338ec',ini:'C',desc:'Finish umlackieren: Chrom → Gold → Candy (60 $). Lackiert Sterlings Fake-Plakate um.',lines:['Das schreit nach Candy. ALLES schreit nach Candy.','Ich hab aus Versehen die Katze lackiert. Sieht aber gut aus.','Kunst kommt von Können. Und von Lack.']},
+ sigi:{name:'Schrauber-Sigi',role:'Schnell-Schrauber',cost:0,wage:60,busy:'liegt morgen unter einem Traktor',col:'#5a6b7a',ini:'S',desc:'Der Eilkurier kostet nur die Hälfte. Sigi kennt jeden Fahrer persönlich.',lines:['Früher haben wir Felgen mit der Hand gegossen. Mit DER Hand.','Ich bin schneller fertig als du mit Gucken.','Schraube locker? Bei mir nie. Bei dir vielleicht.']},
+ hanna:{name:'Hype-Hanna',role:'Influencerin',cost:0,wage:80,busy:'dreht morgen ein Video im Freibad',col:'#ff7eb6',ini:'H',desc:'+1 Kunde pro Tag. Ihr Video läuft: Kunden bringen 10 % mehr Budget.',lines:['Leute, LINK IN BIO! Also... die Werkstatt.','Das Licht hier ist eine Katastrophe. Ich lieb’s.','12.000 Views in einer Stunde. Drei davon meine Mama.']},
+ boris:{name:'Bass-Boris',role:'Soundsystem',cost:0,wage:60,busy:'beschallt morgen eine Hochzeit',col:'#2b3a67',ini:'B',desc:'Hydraulik-Beat: größeres Treffer-Fenster. Der Bass trägt dich.',lines:['Spürst du das? Das ist der Bass. Oder dein Magen.','Lauter? Lauter geht immer.','Mein Ghettoblaster hat mehr Watt als dein Kühlschrank.']},
+ lotte:{name:'Lager-Lotte',role:'Lageristin',cost:0,wage:50,busy:'macht morgen Inventur. Bei sich zu Hause',col:'#6b8e23',ini:'L',desc:'Jede Kiste hat ein Teil mehr zur Auswahl.',lines:['Ich hab die Schrauben nach Glanz sortiert.','Wer hat den Nabendeckel neben die Lippen gelegt?! WER?','Ordnung ist das halbe Felgenleben.']},
+ oemer:{name:'Onkel Ömer',role:'Schrotthändler',cost:0,wage:50,busy:'ist morgen auf dem Flohmarkt',col:'#8b5a2b',ini:'Ö',desc:'Morgens 2 Kisten mehr auf dem Schrottplatz.',lines:['Für dich? Sonderpreis. Für alle anderen auch.','Die Kiste hier war mal bei einem Rapper im Keller.','Schrott ist nur Gold, das noch nicht weiß, dass es Gold ist.']},
  schrauberin:{name:'Ice Wrench Ivy',role:'Ice & Juwelen',cost:400,wage:90,busy:'hat morgen Zahnarzt',col:'#00a3a3',ini:'I',desc:'Polieren bis Bling (Ice) und Legendär (Juwelen). Grüne Zone breiter. Wischt Sterlings Öl weg.',lines:['Ich hör am Klang, dass das eiert. Ich hör auch, dass du Hunger hast.','Diamanten sind wie Schrauben. Nur teurer.','Gib mir zehn Minuten und das Ding blendet Flugzeuge.']}};
 const POPS={
  morning:['Früher haben wir Felgen mit der Zahnbürste poliert. Mit MEINER Zahnbürste.','Kauf billig, verkauf teuer. Und sag deiner Mutter nicht, was die Miete kostet.','Ich spür’s in der Hüfte: Heute kommen Kunden.','Ein Satz ist nur so gut wie sein schlechtestes Teil. Wie diese Familie.'],
@@ -92,10 +97,10 @@ const CUST={
 /* ---------- art style: "code" (drawn in SVG) or "gemini" (Henrik's concept art) ---------- */
 const store={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
 const ART='gemini'; // mixed style: Gemini art for people, code for cars, rims and effects
-const FIG={pops:'pops',cousine:'keke',promoter:'mo',airbrush:'cleo',schrauberin:'ivy',sterling:'sterling',spin:'spin'};
+const FIG={pops:'pops',cousine:'keke',promoter:'mo',airbrush:'cleo',schrauberin:'ivy',sterling:'sterling',spin:'spin',sigi:'sigi',hanna:'hanna',boris:'boris',lotte:'lotte',oemer:'oemer'};
 /* Poses per figure (Henrik's two Gemini sheets). A mood a figure has no picture for shows idle. */
-const BASEM='idle hyped sad smug shock angry talk';
-const FMOOD={pops:BASEM+' faint cry laugh',spin:BASEM+' think',keke:BASEM+' money',mo:BASEM+' yell',cleo:BASEM+' spray',ivy:BASEM+' polish',sterling:BASEM+' cash'};
+const BASEM='idle hyped sad smug shock angry talk think',NEWM='idle hyped sad smug shock talk think work';
+const FMOOD={sigi:NEWM,hanna:NEWM,boris:NEWM,lotte:NEWM,oemer:NEWM,pops:BASEM+' faint cry laugh',spin:BASEM+' laugh',keke:BASEM+' money',mo:BASEM+' yell',cleo:BASEM+' spray',ivy:BASEM+' polish',sterling:BASEM+' cash'};
 const FACE={};('cleo_angry R cleo_shock L cleo_spray R cleo_talk L cust_chantal R cust_chantal_happy R cust_chantal_laugh L cust_chantal_leave R cust_chantal_shock R cust_chantal_talk L '+
  'cust_dieter_angry R cust_dieter_laugh R cust_dieter_leave R cust_dieter_shock R cust_dieter_talk L cust_gisela_angry L cust_gisela_leave L cust_gisela_talk R cust_juergen_angry L cust_juergen_leave L cust_juergen_talk L '+
  'cust_olaf_leave L cust_olaf_talk L ivy_angry R ivy_idle R ivy_polish R ivy_talk L keke_angry R keke_money R keke_smug R keke_talk R mo_angry L mo_hyped R mo_idle R mo_shock L mo_smug R mo_talk L mo_yell R '+
@@ -104,6 +109,9 @@ const FACE={};('cleo_angry R cleo_shock L cleo_spray R cleo_talk L cust_chantal 
  'cust_ilona_laugh R cust_ilona_talk L cust_mario_laugh R cust_mario_talk L cust_rosi_laugh L cust_rosi_talk L cust_sabine_laugh R cust_sabine_talk L '+
  'cust_sven_laugh R cust_sven_talk R cust_tanja_laugh R cust_tanja_talk L '+
  'cust_benny_leave R cust_dj_leave R cust_erik_leave R cust_heinz_leave R cust_hubert_leave R cust_ilona_leave R cust_mario_leave R cust_rosi_leave R cust_sabine_leave R cust_sven_leave R cust_tanja_leave R').split(' ').forEach((v,i,a)=>{if(i%2)FACE[a[i-1]]=v;});
+/* Henrik's second Gemini round (emotion sheets): which way each new picture gestures, measured when the sheets were cut. '' = straight ahead. */
+const NEWFACE={"boris_hyped":"L","boris_idle":"L","boris_sad":"L","boris_shock":"L","boris_smug":"L","boris_talk":"","boris_think":"L","boris_work":"R","cleo_hyped":"","cleo_idle":"L","cleo_sad":"R","cleo_shock":"L","cleo_smug":"L","cleo_spray":"R","cleo_talk":"L","cleo_think":"L","cust_baron_angry":"","cust_baron_happy":"","cust_baron_laugh":"R","cust_baron_pleased":"R","cust_baron_shock":"R","cust_baron_skeptic":"R","cust_baron_talk":"R","cust_baron_think":"R","cust_benny_angry":"","cust_benny_happy":"L","cust_benny_laugh":"L","cust_benny_pleased":"L","cust_benny_shock":"L","cust_benny_skeptic":"L","cust_benny_talk":"L","cust_benny_think":"","cust_chantal_angry":"L","cust_chantal_happy":"L","cust_chantal_laugh":"","cust_chantal_pleased":"","cust_chantal_shock":"","cust_chantal_skeptic":"L","cust_chantal_talk":"L","cust_chantal_think":"L","cust_chrom_angry":"L","cust_chrom_happy":"L","cust_chrom_laugh":"L","cust_chrom_pleased":"R","cust_chrom_shock":"R","cust_chrom_skeptic":"L","cust_chrom_talk":"R","cust_chrom_think":"L","cust_dieter_angry":"","cust_dieter_happy":"","cust_dieter_laugh":"","cust_dieter_pleased":"L","cust_dieter_shock":"L","cust_dieter_skeptic":"L","cust_dieter_talk":"L","cust_dieter_think":"L","cust_dj_angry":"","cust_dj_happy":"L","cust_dj_laugh":"R","cust_dj_pleased":"L","cust_dj_shock":"","cust_dj_skeptic":"R","cust_dj_talk":"L","cust_dj_think":"","cust_doris_angry":"","cust_doris_happy":"","cust_doris_laugh":"","cust_doris_pleased":"R","cust_doris_shock":"R","cust_doris_skeptic":"R","cust_doris_talk":"R","cust_doris_think":"R","cust_erik_angry":"","cust_erik_happy":"R","cust_erik_laugh":"R","cust_erik_pleased":"R","cust_erik_shock":"R","cust_erik_skeptic":"R","cust_erik_talk":"","cust_erik_think":"R","cust_gisela_angry":"","cust_gisela_happy":"","cust_gisela_laugh":"","cust_gisela_pleased":"R","cust_gisela_shock":"R","cust_gisela_skeptic":"R","cust_gisela_talk":"R","cust_gisela_think":"R","cust_heinz_angry":"","cust_heinz_happy":"L","cust_heinz_laugh":"R","cust_heinz_pleased":"","cust_heinz_shock":"L","cust_heinz_skeptic":"R","cust_heinz_talk":"L","cust_heinz_think":"R","cust_hubert_angry":"R","cust_hubert_happy":"R","cust_hubert_laugh":"","cust_hubert_pleased":"L","cust_hubert_shock":"L","cust_hubert_skeptic":"","cust_hubert_talk":"L","cust_hubert_think":"","cust_ilona_angry":"L","cust_ilona_happy":"L","cust_ilona_laugh":"L","cust_ilona_pleased":"","cust_ilona_shock":"L","cust_ilona_skeptic":"L","cust_ilona_talk":"L","cust_ilona_think":"L","cust_juergen_angry":"","cust_juergen_happy":"R","cust_juergen_laugh":"L","cust_juergen_pleased":"R","cust_juergen_shock":"L","cust_juergen_skeptic":"R","cust_juergen_talk":"L","cust_juergen_think":"","cust_kapitaen_angry":"","cust_kapitaen_happy":"R","cust_kapitaen_laugh":"","cust_kapitaen_pleased":"R","cust_kapitaen_shock":"R","cust_kapitaen_skeptic":"","cust_kapitaen_talk":"R","cust_kapitaen_think":"R","cust_mario_angry":"","cust_mario_happy":"L","cust_mario_laugh":"L","cust_mario_pleased":"L","cust_mario_shock":"L","cust_mario_skeptic":"L","cust_mario_talk":"L","cust_mario_think":"","cust_mogul_angry":"L","cust_mogul_happy":"L","cust_mogul_laugh":"L","cust_mogul_pleased":"R","cust_mogul_shock":"R","cust_mogul_skeptic":"","cust_mogul_talk":"L","cust_mogul_think":"","cust_olaf_angry":"","cust_olaf_happy":"L","cust_olaf_laugh":"","cust_olaf_pleased":"L","cust_olaf_shock":"L","cust_olaf_skeptic":"L","cust_olaf_talk":"L","cust_olaf_think":"L","cust_rosi_angry":"L","cust_rosi_happy":"L","cust_rosi_laugh":"L","cust_rosi_pleased":"L","cust_rosi_shock":"L","cust_rosi_skeptic":"L","cust_rosi_talk":"L","cust_rosi_think":"L","cust_sabine_angry":"R","cust_sabine_happy":"R","cust_sabine_laugh":"R","cust_sabine_pleased":"R","cust_sabine_shock":"","cust_sabine_skeptic":"","cust_sabine_talk":"L","cust_sabine_think":"R","cust_sultan_angry":"","cust_sultan_happy":"","cust_sultan_laugh":"","cust_sultan_pleased":"","cust_sultan_shock":"R","cust_sultan_skeptic":"","cust_sultan_talk":"","cust_sultan_think":"","cust_sven_angry":"","cust_sven_happy":"","cust_sven_laugh":"R","cust_sven_pleased":"R","cust_sven_shock":"","cust_sven_skeptic":"","cust_sven_talk":"R","cust_sven_think":"R","cust_tanja_angry":"R","cust_tanja_happy":"","cust_tanja_laugh":"R","cust_tanja_pleased":"","cust_tanja_shock":"L","cust_tanja_skeptic":"R","cust_tanja_talk":"L","cust_tanja_think":"R","hanna_hyped":"","hanna_idle":"","hanna_sad":"R","hanna_shock":"L","hanna_smug":"R","hanna_talk":"","hanna_think":"L","hanna_work":"R","ivy_hyped":"R","ivy_idle":"R","ivy_polish":"R","ivy_sad":"R","ivy_shock":"R","ivy_smug":"R","ivy_talk":"R","ivy_think":"L","keke_hyped":"","keke_idle":"L","keke_money":"L","keke_sad":"","keke_shock":"","keke_smug":"L","keke_talk":"L","keke_think":"L","lotte_hyped":"R","lotte_idle":"R","lotte_sad":"R","lotte_shock":"R","lotte_smug":"R","lotte_talk":"R","lotte_think":"R","lotte_work":"R","mo_hyped":"L","mo_idle":"","mo_sad":"R","mo_shock":"R","mo_smug":"R","mo_talk":"R","mo_think":"","mo_yell":"","oemer_hyped":"R","oemer_idle":"R","oemer_sad":"","oemer_shock":"R","oemer_smug":"R","oemer_talk":"R","oemer_think":"R","oemer_work":"R","pops_hyped":"R","pops_idle":"R","pops_laugh":"","pops_sad":"L","pops_shock":"R","pops_smug":"","pops_talk":"R","pops_think":"","sigi_hyped":"L","sigi_idle":"R","sigi_sad":"L","sigi_shock":"R","sigi_smug":"R","sigi_talk":"R","sigi_think":"L","sigi_work":"R","spin_hyped":"","spin_idle":"R","spin_laugh":"","spin_sad":"L","spin_shock":"R","spin_smug":"R","spin_talk":"L","spin_think":"L","sterling_angry":"","sterling_cash":"L","sterling_hyped":"R","sterling_idle":"R","sterling_sad":"L","sterling_shock":"L","sterling_smug":"","sterling_talk":""};
+for(const k in NEWFACE){if(NEWFACE[k])FACE[k]=NEWFACE[k];else delete FACE[k];}
 /* Mirror a picture when it looks away from where it should: figures on the left look right, figures on the right look left. */
 const mir=(src,want)=>{const f=FACE[src.slice(4,-5)];return want&&f&&f!==want?' mir':'';};
 function figSrc(who,mood='idle'){const f=FIG[who];return `art/${f}_${FMOOD[f].split(' ').includes(mood)?mood:'idle'}.webp`;}
@@ -127,26 +135,33 @@ const ROSTER=[
  {f:'sven',name:'Schnauzer-Sven',type:'tuner',hi:'Ey, ich wohn hier um die Ecke. Gib mir Nachbarschaftspreis, Digga.'}];
 const VIPR=[{f:'chantal',fem:1,name:'Chantal Chrome'},{f:'gisela',fem:1,name:'Tante Gisela'},
  {f:'ilona',fem:1,name:'Immobilien-Ilona',hi:'*am Telefon* Ja, Schatz, ich kauf nur kurz Felgen. Nein, nicht billig. Nie billig.'},
+ {f:'baron',name:'Baron von Blech',hi:'Mein Stammbaum ist länger als deine Straße. Meine Felgen sollen das auch zeigen.'},
+ {f:'doris',fem:1,name:'Diamant-Doris',hi:'Der Pudel will Gold. Ich will Gold. So einig waren wir uns selten.'},
+ {f:'mogul',name:'Lil’ Mogul',hi:'Ich bin 17 und hab drei Plattenverträge. Mach mir Felgen, die man im Video sieht.'},
+ {f:'chrom',fem:1,name:'Frau Dr. Chrom',hi:'Ich bin Zahnärztin. Ich erkenne Glanz, wenn ich ihn sehe. Bitte weit aufmachen: die Werkstatt.'},
+ {f:'kapitaen',name:'Kapitän Kurbel',hi:'Meine Yacht hat Chrom. Mein Wagen braucht mehr Chrom. Leinen los!'},
+ {f:'sultan',name:'Sultan of Sound',hi:'*telefoniert auf zwei Handys* Ja. Nein. Felgen. GOLD. Ich ruf zurück.'},
  {f:'hubert',name:'Hochwürden Hubert',hi:'Der Herr hat gesagt: Hubert, deine Felgen sind eine Sünde. Ich hörte, hier steht der Pimp-Cup.'}];
 const IDLEPIC=new Set(['dieter','gisela','juergen','chantal','olaf']);
-const CFIG={'Big Dieter':'dieter','Tante Gisela':'gisela','Yung Jürgen':'juergen','Chantal Chrome':'chantal','Old-School-Olaf':'olaf','Diamant-Doris':'gisela','Bling-Brigitte':'chantal'};
+const CFIG={'Big Dieter':'dieter','Tante Gisela':'gisela','Yung Jürgen':'juergen','Chantal Chrome':'chantal','Old-School-Olaf':'olaf'};
 const CTYPE={og:'olaf',donk:'dieter',tuner:'juergen',cabrio:'olaf'};
 /* One mood value drives the face from mounting to the end, so it only moves step by step:
    how well the set fits, plus how spendabel beat and talk made the customer (c.max against c.base). */
 function moodVal(c){if(!c.base||!c.m)return 0;
   const fit=[-1,-.5,0,.6,1][c.q]+(c.m.all?.5:c.m.ratio<.4?-1.5:c.m.ratio<.75?-.7:-.2);return fit+((c.max||c.base)/c.base-1)*6;}
-const FACES=['angry','shock','talk','happy','laugh'];
-function moodFace(c){const v=moodVal(c);return v<=-2?'angry':v<=-.75?'shock':v<.75?'talk':v<1.75?'happy':'laugh';}
+const FACES=['angry','skeptic','talk','pleased','happy','laugh'];
+function moodFace(c){const v=moodVal(c);return v<=-2?'angry':v<=-.75?'skeptic':v<.5?'talk':v<1.1?'pleased':v<1.75?'happy':'laugh';}
 /* the face follows the mood one step per event (mount, beat, each card): no jumps from laughing to shocked */
 function faceStep(c){const k=Math.round(c.max||c.base||0)+'|'+(c.q||0)+'|'+(c.m?c.m.ratio:0);
-  if(c.fk!==k){c.fk=k;const t=FACES.indexOf(moodFace(c));c.fi=c.fi==null?clamp(t,1,3):clamp(t,c.fi-1,c.fi+1);}return FACES[c.fi];}
+  if(c.fk!==k){c.fk=k;const t=FACES.indexOf(moodFace(c));c.fi=c.fi==null||!FACES[c.fi]?clamp(t,1,3):clamp(t,c.fi-1,c.fi+1);}return FACES[c.fi];}
 function custMood(c){if(c.step==='left')return 'leave';
   /* a sale never ends angry: a price at the limit makes them sweat, a cheap one makes them laugh */
-  if(c.step==='done')return CUST.cheap.includes(c.msg)?'laugh':CUST.greedy.includes(c.msg)||(c.m&&c.m.ratio<.6)?'talk':'happy'; /* at the limit: a calm "Autsch", not a shock */
+  if(c.step==='done')return CUST.cheap.includes(c.msg)?'laugh':CUST.greedy.includes(c.msg)||(c.m&&c.m.ratio<.6)||c.q<=1?'skeptic':c.m&&c.m.all&&c.q>=2?'happy':'pleased'; /* at the limit or a junk set: skeptical, not shocked */
   /* reactions to a named price: way too high is not funny for them */
-  for(const [k,m] of [['laugh','shock'],['sweat','talk'],['close','talk']])if(CUST[k].includes(c.msg))return m;
+  for(const [k,m] of [['laugh','shock'],['sweat','skeptic'],['close','think']])if(CUST[k].includes(c.msg))return m;
   return c.step==='arrive'?(c.mood||'idle'):faceStep(c);}
-const custSrc=c=>{const f=c.fig||CFIG[c.name]||CTYPE[c.type];let m=custMood(c);if(m==='idle'&&!IDLEPIC.has(f))m='talk';return `art/cust_${f}${m==='idle'?'':'_'+m}.webp`;};
+const NOLEAVE=new Set(['baron','doris','mogul','chrom','kapitaen','sultan']); /* new VIPs: no walking-away picture, they leave skeptical */
+const custSrc=c=>{const f=c.fig||CFIG[c.name]||CTYPE[c.type];let m=custMood(c);if(m==='idle')m='talk';if(m==='leave'&&NOLEAVE.has(f))m='skeptic';return `art/cust_${f}${m==='idle'?'':'_'+m}.webp`;};
 let NEXTING=false; /* the leaving car is on screen; a second click must not skip a customer */
 /* The customer flow is a row of screens. VIEW only says whether the "Felge holen" screen is open while a
    customer waits; it is UI state, never saved, and falls back to the scene as soon as the step or customer changes. */
@@ -359,7 +374,7 @@ const setKnown=set=>allParts(set).every(p=>!p.hidden);
 const KB=()=>matchMedia('(hover: hover) and (pointer: fine)').matches,kb=t=>KB()?t:'';
 /* The courier costs about twice the dealer (a Gebraucht part is ~40 $ there) and comes once per customer:
    it rescues one missing part, it must not replace morning shopping. Pops' Keller covers the truly broke. */
-const eilCost=()=>r10(80*weekMult());
+const eilCost=()=>r10(80*weekMult()*(S.crew.sigi?.5:1));
 const eilUsed=c=>!!c.eil;
 const nSets=n=>`${n} ${n===1?'Satz':'Sätze'}`;
 /* rent due this Friday, plus what Tante Gisela lent last time (×1.5) */
@@ -368,7 +383,7 @@ const rent=()=>RENT[Math.min(S.week-1,RENT.length-1)]+(S.loan&&S.week>=S.loanWee
 const satWarn=()=>S.day>=3&&S.day<=4&&!bestSet()?`<div class="warnbox"><b>⚠️ Samstag ist Bounce-Off!</b> Du brauchst einen <b>fertigen Satz im Lager</b>, den du nicht verkaufst. Sonst gewinnt Sterling kampflos.</div>`:'';
 const rentWarn=()=>S.day===4&&S.cash<rent()?`<div class="warnbox"><b>🏠 Miete heute Abend: ${money(rent())}.</b> Dir fehlen noch <b>${money(rent()-S.cash)}</b>.</div>`:'';
 const haiOffer=()=>r10(Math.max(8000+4000*S.week,(BUILDING-S.cash)*.6)); /* tempting when you're far from the house, small change when you're rich */
-const custPerDay=()=>3+(S.crew.promoter?1:0)+(S.perkToday&&S.perkToday.cust?1:0);
+const custPerDay=()=>3+(S.crew.promoter?1:0)+(S.crew.hanna?1:0)+(S.perkToday&&S.perkToday.cust?1:0);
 /* Today's customers are decided in the morning (and saved), so the order board can show their wishes before the shop opens.
    Perks bought with Respekt the evening before start here. */
 function todaysOrders(){const k=S.week+'-'+S.day;if(S.orders&&S.orders.k===k)return S.orders.list;
@@ -700,7 +715,7 @@ function crateSVG(k,px){const m=k==='mega',j=k==='jumbo',w=m?'#c48a2c':'#a0703c'
   return `<svg viewBox="-50 -50 100 100" width="${px}" height="${px}">${m?'<circle r="46" fill="#ffd23f" opacity=".35"/>':''}<rect x="${j||m?-40:-34}" y="-26" width="${j||m?80:68}" height="58" rx="4" fill="${w}" stroke="#000" stroke-width="3"/><path d="M${j||m?-40:-34} -8h${j||m?80:68}M${j||m?-40:-34} 12h${j||m?80:68}" stroke="${e}" stroke-width="3"/><path d="M${j||m?-36:-30} -24l${j||m?72:60} 54" stroke="${e}" stroke-width="4"/><rect x="${j||m?-44:-38}" y="-36" width="${j||m?88:76}" height="14" rx="3" fill="${m?'#e0a92e':'#8b5a2b'}" stroke="#000" stroke-width="3"/><text y="${m?-40:-40}" font-size="13" text-anchor="middle" font-family="Impact" fill="#000">${m?'★ MEGA ★':j?'JUMBO':''}</text><circle cx="-8" cy="20" r="3" fill="#000"/><circle cx="10" cy="-2" r="3" fill="#000"/></svg>`;}
 /* The dealer's 4 parts: 1-2 of them are on today's board (wanted by several first), the rest random, then shuffled.
    Today's customers are decided first, so the board and the dealer agree. */
-function genMarket(){genCrates();S.busy=pick(Object.keys(CREW));S.book=S.book||{};const L=todaysOrders(),want=vibeList(L),hot=want.filter(w=>w[3]>=2),cold=want.filter(w=>w[3]<2);
+function genMarket(){genCrates();{const old=['cousine','promoter','airbrush','schrauberin'],pool=S.week>1?Object.keys(CREW):old;S.avail=pool.slice().sort(()=>Math.random()-.5).slice(0,S.week>1?5:3);}S.book=S.book||{};const L=todaysOrders(),want=vibeList(L),hot=want.filter(w=>w[3]>=2),cold=want.filter(w=>w[3]<2);
   const pool=[...hot.sort(()=>Math.random()-.5),...cold.sort(()=>Math.random()-.5)],n=Math.min(pool.length,1);
   const tier=()=>Math.random()<.12?3:Math.random()<.45?2:1,price=t=>r10([0,40,95,230][t]*rnd(.8,1.25));
   S.market=[];pool.slice(0,n).forEach(([b,k,v])=>{const t=tier();S.market.push({p:mkPart(k,v,t,false),price:price(t)});});
@@ -716,7 +731,7 @@ function genCustomer(vip){
   S.recentCust=[who.f,...recent].slice(0,4);
   const tk=who.type||pick(Object.keys(TYPES)),T=TYPES[tk];
   const wish={stern:T.stern,size:T.size,finish:pick(['Chrom','Gold','Candy']),spinner:Math.random()<.4,lippe:Math.random()<.65?(Math.random()<.75?T.lippe:pick(SLOTS.lippe[1])):null};
-  let b=T.budget*weekMult()*(1+.01*Math.min(S.respekt,20))*(S.crew.promoter?1.2:1)*(vip?1.3:1)*rnd(.85,1.15);
+  let b=T.budget*weekMult()*(1+.01*Math.min(S.respekt,20))*(S.crew.promoter?1.2:1)*(S.crew.hanna?1.1:1)*(vip?1.3:1)*rnd(.85,1.15);
   if(S.haiNo&&S.respekt<5)b*=.9;
   b*=gosMult()*albumMult(); /* gossip today × collector's reputation (album rows in ⭐) */
   const old={};SK.forEach(k=>old[k]=mkPart(k,null,0,false));
@@ -828,11 +843,11 @@ const PKW=['ROST.','OK.','SAUBER!','BLING!','JACKPOT!'],PKC=['#b8a99a','#9aa3ab'
    reopens it instead of losing the money; the chosen parts move into S.parts in one step when you press "Nehmen". */
 const crateCost=K=>r10(K.price*costMult()*(S.perkToday&&S.perkToday.disc?.7:1));
 /* which slots a crate holds: 5-part crates hold one of each; small crates lean towards slots you have few parts of */
-function crateSlots(n){if(n>=SK.length)return SK.slice().sort(()=>Math.random()-.5);
+function crateSlots(n){if(n>=SK.length){const o=SK.slice().sort(()=>Math.random()-.5);return n>SK.length?o.concat(crateSlots(n-SK.length)):o;} /* Lotte's extra part leans to what you lack */
   const pool=SK.slice(),out=[];while(out.length<n&&pool.length){const w=pool.map(k=>1/Math.pow(1+S.parts.filter(p=>p.slot===k).length,1.5)),t=w.reduce((a,b)=>a+b,0);
     let r=Math.random()*t,i=0;while(i<w.length-1&&(r-=w[i])>0)i++;out.push(pool.splice(i,1)[0]);}return out;}
 /* today's scrapyard: 4 crates, gone is gone. At least one Schrottkiste, at most one Mega. */
-function genCrates(){const ks=['schrott'];while(ks.length<4){const r=Math.random();ks.push(r<.45?'schrott':r<.85||ks.includes('mega')?'jumbo':'mega');}
+function genCrates(){const ks=['schrott'];while(ks.length<4+(S.crew.oemer?2:0)){const r=Math.random();ks.push(r<.45?'schrott':r<.85||ks.includes('mega')?'jumbo':'mega');}
   S.crates=ks.map(k=>({k,sold:false}));}
 const PACKS={schrott:{name:'Schrottkiste',n:3,take:3,price:30,shift:-.15,leg:.005,txt:'3 Teile, alle deine. Eher was dir fehlt.'},
   jumbo:{name:'Jumbo-Kiste',n:5,take:2,price:50,shift:-.05,leg:.01,txt:'Von jedem Teil eins, du nimmst 2'},
@@ -894,7 +909,7 @@ const ACT={
   /* Buying checks money and "no other pack open" and pays in the same synchronous step, so a double click cannot buy twice. */
   crate(i){if(S.pack){openPack();return;}const cr=S.crates&&S.crates[+i];if(!cr||cr.sold)return;const k=cr.k,K=PACKS[k],cost=crateCost(K);if(S.cash<cost)return;
     cr.sold=true;S.cash-=cost; /* stock claim and payment in the same tick: a double click buys this crate once */
-    S.pack={title:K.name+'!',kind:k,take:K.take,open:[],pick:[],parts:crateSlots(K.n).map(sl=>mkPart(sl,null,rollTier(K.shift,K.leg),false))};
+    S.pack={title:K.name+'!',kind:k,take:K.take,open:[],pick:[],parts:crateSlots(K.n+(S.crew.lotte?1:0)).map(sl=>mkPart(sl,null,rollTier(K.shift,K.leg),false))};
     play('clonk');say('pops',k==='mega'?'Die Mega-Kiste! Da riecht sogar der Rost nach Geld.':'Schrottkiste! Wie Weihnachten, nur rostiger.');renderAll();openPack();},
   flip(i){const P=S.pack;i=+i;const p=P&&P.parts[i],el=$('#bp-'+i);if(!p||!el)return;
     if(el.dataset.busy)return;
@@ -1024,7 +1039,7 @@ const ACT={
     if(c&&c.step==='left'&&c._leftAt){const rest=1800-(performance.now()-c._leftAt);if(rest>0){NEXTING=true;setTimeout(go,rest);return;}}
     if(c&&c.step==='done'&&car&&!matchMedia('(prefers-reduced-motion: reduce)').matches){NEXTING=true;car.classList.add('driveout');play('arrive');$('.custfig')?.classList.add('walkout');setTimeout(go,1300);}else go();},
   /* book tomorrow's crew: the checks and the payment run in one synchronous step, so a double click books (and pays) once */
-  book(k){const C=CREW[k];if(!C||S.phase!=='evening'||S.book[k]||k===S.busy||Object.keys(S.book).length>=CREWMAX)return;const w=wage(k);if(S.cash<w)return;
+  book(k){const C=CREW[k];if(!C||S.phase!=='evening'||S.book[k]||!(S.avail||Object.keys(CREW)).includes(k)||Object.keys(S.book).length>=CREWMAX)return;const w=wage(k);if(S.cash<w)return;
     S.cash-=w;S.book[k]=w;play('clonk');say(k,pick(['Morgen? Bin da. Kaffee bringst du.','Gebucht. Ich komm pünktlich. Ungefähr.','Morgen rocken wir den Laden.']),'hyped');render();},
   /* cancel the same evening: gives back exactly what this booking paid */
   unbook(k){if(S.phase!=='evening'||!S.book[k])return;S.cash+=S.book[k];delete S.book[k];render();},
@@ -1253,7 +1268,8 @@ function renderSides(){
   <div class="char shop"><div class="nm">Schaufenster ${qh('shop')}</div>${S.cup==='you'?`<div class="cupw">${cupSVG(56)}</div><div class="rl"><b>Der Pimp-Cup!</b> VIP-Kunden kommen. Sterling will ihn zurück.</div>`:''}
   ${S.window?`<div class="winset">${rimSVG(S.window.parts,64)}<div class="rl"><b>${qLabel(S.window)}-Satz im Fenster.</b> Heute Abend kauft ihn ein Laufkunde für <b>${money(winPrice(S.window.parts))}</b>.</div>${S.phase==='morning'||(S.phase==='customer'&&VIEW==='build')?`<button class="sm ghost" data-act="unwin">Zurück ins Lager</button>`:''}</div>`
    :S.cup==='you'?'':`<div class="muted cupw" style="height:70px;border:2px dashed #bbb;border-radius:10px;margin:6px 0;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px">leer</div><div class="rl">${S.phase==='morning'?'Stell einen fertigen Satz rein: abends kauft ihn ein Laufkunde. Festpreis, kein Feilschen.':S.acts.cup?'Der Pimp-Cup steht bei Sterling Lux. Hol ihn beim Bounce-Off.':'Hier stand mal was Goldenes. Pops erzählt es dir am Freitag.'}</div>`}</div>`);
-  morph($('#right'),Object.keys(CREW).map(k=>{const C=CREW[k];return S.crew[k]?`<div class="char">${G?figImg(k,mo(k),'fig','L'):`<div class="face" style="background:${C.col}">${C.ini}</div>`}<div class="nm">${C.name}</div><div class="rl">${C.role}</div>${b(k)}</div>`:`<div class="char empty">${G?figImg(k,'idle','fig','L'):'<div class="face" style="background:#bbb">?</div>'}<div class="nm">Frei heute</div><div class="rl">${C.role} · abends buchen</div></div>`;}).join(''));
+  {const today=Object.keys(CREW).filter(k=>S.crew[k]); /* only who works today, then the free places */
+  morph($('#right'),today.map(k=>{const C=CREW[k];return `<div class="char">${G?figImg(k,mo(k),'fig','L'):`<div class="face" style="background:${C.col}">${C.ini}</div>`}<div class="nm">${C.name}</div><div class="rl">${C.role}</div>${b(k)}</div>`;}).concat(Array.from({length:Math.max(0,CREWMAX-today.length)},()=>`<div class="char empty"><div class="face" style="background:#bbb">?</div><div class="nm">Freier Platz</div><div class="rl">Crew abends buchen</div></div>`)).join(''));}
 }
 /* Pops explains: a library of steps (element + one short text). Tours run once, the first time a situation appears;
    the "?" buttons replay the steps for one part of the page at any time. */
@@ -1384,7 +1400,7 @@ function renderStage0(){
     st.innerHTML=`<h2>${DAYS[S.day]}: Feierabend</h2><div id="ev-sum"><p>Heute: ${nSets(S.today.sold)} verkauft, <b>${money(S.today.earned)}</b> eingenommen.</p>${S.winSold?`<p>🪟 <b>Schaufenster:</b> Ein Laufkunde hat deinen ${TIERS[S.winSold.q]}-Satz gekauft: <b>+${money(S.winSold.v)}</b>.</p>`:''}</div>
     ${fri&&S.rentW===S.week?`<p><b>Miete bezahlt ✓.</b> Bau dir noch was, dann: Samstag Bounce-Off`:fri?`<p><b>Freitag! Miete fällig: ${money(rent())}.</b>${S.loan&&S.week>=S.loanWeek?` <span class="muted">(davon ${money(S.loan)} für Tante Gisela)</span>`:''} Danach: Samstag Bounce-Off um den Pimp-Cup.</p>`:satWarn()}
     ${fri&&!bestSet()?`<div class="warnbox"><b>⚠️ Du hast keinen fertigen Satz im Lager.</b> Ohne Felgen kein Bounce-Off: Sterling gewinnt kampflos. ${SK.every(k=>S.parts.some(p=>p.slot===k))?'Bau noch schnell einen!':'Dir fehlen Teile für einen ganzen Satz.'}<div class="row" style="margin-top:8px">${SK.every(k=>S.parts.some(p=>p.slot===k))?`<button class="go" data-act="ebuild">🔧 Zur Werkbank</button>`:S.ekW!==S.week?`<button class="go" data-act="ekeller">🧰 Pops' Keller: fehlende Teile (rostig, gratis)</button>`:''}</div></div>`:''}${fri?rentWarn():''}
-    <div id="ev-crew"><h3>Crew für ${fri?'den Bounce-Off':'morgen'} ${qh('crew')} <span class="muted" style="font-size:14px">Plätze ${nB}/${CREWMAX}</span></h3><p class="muted" style="margin-top:0">Tageslohn, sofort bezahlt. Wer nicht gebucht ist, bleibt ${fri?'Samstag und Montag':'morgen'} zu Hause.</p><div class="cards">${Object.keys(CREW).map(k=>{const C=CREW[k],bk=S.book[k],busy=k===S.busy;return `<div class="card${bk?' hl':''}" style="max-width:200px">${ART==='gemini'?figImg(k,busy?'idle':'hyped','fig hirefig'):`<div class="face" style="background:${C.col};width:44px;height:44px;font-size:18px">${C.ini}</div>`}<div class="nm">${C.name}</div><p class="muted">${C.desc}</p>${busy?`<p class="muted"><i>${C.busy}.</i></p>`:bk?`<button class="sm" data-act="unbook" data-id="${k}">Gebucht ✓ · Absagen (+${money(bk)})</button>`:`<button class="sm" data-act="book" data-id="${k}" ${S.cash<wage(k)||nB>=CREWMAX?'disabled':''}>Buchen (${money(wage(k))})</button>`}</div>`;}).join('')}</div></div>
+    <div id="ev-crew"><h3>Crew für ${fri?'den Bounce-Off':'morgen'} ${qh('crew')} <span class="muted" style="font-size:14px">Plätze ${nB}/${CREWMAX}</span></h3><p class="muted" style="margin-top:0">Tageslohn, sofort bezahlt. Wer nicht gebucht ist, bleibt ${fri?'Samstag und Montag':'morgen'} zu Hause.</p><div class="cards">${(S.avail||Object.keys(CREW)).map(k=>{const C=CREW[k],bk=S.book[k],busy=false;return `<div class="card${bk?' hl':''}" style="max-width:200px">${ART==='gemini'?figImg(k,busy?'idle':'hyped','fig hirefig'):`<div class="face" style="background:${C.col};width:44px;height:44px;font-size:18px">${C.ini}</div>`}<div class="nm">${C.name}</div><p class="muted">${C.desc}</p>${busy?`<p class="muted"><i>${C.busy}.</i></p>`:bk?`<button class="sm" data-act="unbook" data-id="${k}">Gebucht ✓ · Absagen (+${money(bk)})</button>`:`<button class="sm" data-act="book" data-id="${k}" ${S.cash<wage(k)||nB>=CREWMAX?'disabled':''}>Buchen (${money(wage(k))})</button>`}</div>`;}).join('')}</div>${(()=>{const no=Object.keys(CREW).filter(k=>!(S.avail||Object.keys(CREW)).includes(k)&&(S.week>1||['cousine','promoter','airbrush','schrauberin'].includes(k)));return no.length?`<p class="muted" style="margin:6px 0 0">Keine Zeit: ${no.map(k=>`<b>${CREW[k].name}</b> ${CREW[k].busy}`).join(' · ')}.</p>`:'';})()}</div>
     <div id="ev-resp"><h3>Respekt einlösen ${qh('resp')} <span class="muted" style="font-size:14px">du hast ✊ ${S.respekt}</span></h3><p class="muted" style="margin-top:0">Respekt macht Kunden reicher und Kisten besser. Du kannst ihn auch ausgeben:</p>
     <div class="cards">${RSHOP.map(r=>`<div class="card" style="max-width:200px"><b>${r.n}</b><p class="muted" style="font-size:12px;margin:4px 0">${r.t}</p><button class="sm" data-act="rshop" data-id="${r.k}" ${S.respekt<rcost(r)||(r.once&&S.perkNext&&S.perkNext[r.k])||(r.k==='kiste'&&S.pack)?'disabled':''}>${r.once&&S.perkNext&&S.perkNext[r.k]?'Gebucht ✓':`✊ ${rcost(r)}`}</button></div>`).join('')}</div></div>
     <div id="ev-batt"><h3>Hydraulik ${qh('batt')}</h3><p>Im Kofferraum: <b>${BATT[S.batt].n} Batterien</b>. Mehr Batterien = höhere Hops. Die Hitze bleibt gleich: einfach nicht hämmern.</p>${S.batt<BATT.length-1?`<button class="sm" data-act="batt" ${S.cash<BATT[S.batt+1].cost?'disabled':''}>Auf ${BATT[S.batt+1].n} Batterien (${money(BATT[S.batt+1].cost)})</button>`:''}</div>
@@ -1447,7 +1463,7 @@ function beatTest(c){
   const my=token,N=c.vip?16:12,BPM=92,SPB=60/BPM,LEAD=4,q=c.q;
   const GAP=[1,1,1,1,1,.5,1,.5,.5,1,1,.5,1,.5,.5,1]; /* eighth-note grid: every arrow lands on the backing beat */
   const notes=[];let b=LEAD;for(let i=0;i<N;i++){notes.push({beat:b,k:i===N-1||i%6===5?'J':Math.random()<.5?'V':'H',j:null});b+=GAP[i%GAP.length];}
-  const endBeat=notes[N-1].beat+1.5,GOOD=.15+.01*Math.min(q,4),PERF=.09;
+  const endBeat=notes[N-1].beat+1.5,GOOD=.15+.01*Math.min(q,4)+(S.crew.boris?.05:0),PERF=S.crew.boris?.12:.09; /* Bass-Boris: wider windows */
   /* The page clock drives the notes: the audio clock stays frozen while the browser blocks sound, and the beat must run anyway. */
   const clock=()=>performance.now()/1000;
   let t0=0,started=false,perf=0,good=0,miss=0,junk=0;
