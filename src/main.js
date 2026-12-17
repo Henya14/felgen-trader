@@ -383,6 +383,23 @@ function rimSVG(p,px=70,id=''){
   if(!hid&&q>=3){sp=spark(-30,-34,7,0)+spark(34,-20,6,.4)+spark(28,32,7,.8)+(q>=4?spark(-36,26,8,.2,'#ffe3f4')+spark(0,-46,6,.6,'#e3f0ff'):'');}
   return `<svg viewBox="-50 -50 100 100" width="${px}" height="${px}" ${id?`id="${id}"`:''}><g class="rot">${rimInner(p)}</g>${sp}${hid?'<circle r="48" fill="#777" opacity=".55"/><text y="12" font-size="34" text-anchor="middle" font-family="Impact" fill="#fff" stroke="#000" stroke-width="1.5">?</text>':''}</svg>`;
 }
+/* One part on its own, drawn so you see at a glance what it is (in crates and at the dealer):
+   Stern = the spokes, Lippe = the lip band, Nabendeckel = a big hub cap, Finish = a paint swatch, Größe = the number.
+   Rust spots on Schrott, sparkles from Bling up, like the full rim. */
+function partIcon(p,px=70){
+  if(p.hidden||p.slot==='stern')return rimSVG(withPH({[p.slot]:p}),px);
+  const k=p.slot,v=p.v,T=p.tier,tire='<circle r="48" fill="#1d1d1d"/><circle r="44" fill="none" stroke="#3a3a3a" stroke-width="2" stroke-dasharray="3 4"/>';
+  let g='';
+  if(k==='lippe'){const w={'Flach':5,'Tief':11,'Extra tief':18}[v]||8;
+    g=tire+`<circle r="38" fill="#2b2b2b" stroke="#000" stroke-width="1.5"/><circle r="${38-w/2}" fill="none" stroke="#ffd23f" stroke-width="${w}"/><circle r="38" fill="none" stroke="#000" stroke-width="1.5"/><circle r="${38-w}" fill="none" stroke="#000" stroke-width="1.5"/><path d="M${-38} 0h${w}" stroke="#ff3fa4" stroke-width="2.5"/>`;}
+  else if(k==='cap'){g=`<circle r="44" fill="#c9d1d6" stroke="#000" stroke-width="2"/><circle r="34" fill="#eef3f6" stroke="#000" stroke-width="1.5"/>`+
+    (v==='Spinner'?[0,1,2].map(i=>`<path transform="rotate(${i*120})" d="M0 -6Q22 -30 36 -14Q20 -18 6 0Z" fill="#ffd23f" stroke="#000" stroke-width="1.5"/>`).join('')+'<circle r="8" fill="#555" stroke="#000" stroke-width="1.5"/>'
+     :'<text y="13" font-size="38" text-anchor="middle" font-family="Luckiest Guy,Impact" fill="#e0218a" stroke="#000" stroke-width="1.5">P</text>');}
+  else if(k==='finish'){const c=FIN[v]||'#ccc';g=`<circle r="44" fill="${c}" stroke="#000" stroke-width="2"/><path d="M-30 -14A33 33 0 0 1 -6 -32" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".75"/><circle cx="22" cy="20" r="5" fill="#fff" opacity=".5"/>`;}
+  else if(k==='size'){const r={'13"':26,'18"':34,'26"':44}[v]||34;g=`<circle r="${r}" fill="none" stroke="#1d1d1d" stroke-width="9"/><text y="11" font-size="${v==='26"'?30:28}" text-anchor="middle" font-family="Luckiest Guy,Impact" fill="#1d1d1d">${v}</text>`;}
+  if(T===0)g+='<circle cx="-22" cy="18" r="6" fill="#8b4513" opacity=".8"/><circle cx="24" cy="-16" r="4.5" fill="#8b4513" opacity=".75"/><circle cx="10" cy="28" r="3" fill="#8b4513" opacity=".7"/>';
+  const sp=T>=3?spark(-30,-34,7,0)+spark(34,-20,6,.4)+(T>=4?spark(-36,26,8,.2,'#ffe3f4'):''):'';
+  return `<svg viewBox="-50 -50 100 100" width="${px}" height="${px}">${g}${sp}</svg>`;}
 /* The car gets hotter with the rim tier, like the concept stages: rusty primer -> paint -> chrome+whitewalls -> candy+flames+neon -> gold+gems+cup.
    Pistons sit behind the body: they only show when the hydraulics lift the body off the wheels. */
 const CARSH={
@@ -619,7 +636,7 @@ const PACKS={schrott:{name:'Schrottkiste',n:3,take:2,price:30,shift:-.1,txt:'3 T
    The parts are rolled and saved when the crate is bought; a reload skips straight to the cards. */
 let PKRUN=0;
 function openPack(){const P=S.pack;if(!P)return;const all=P.take>=P.parts.length,fresh=!P.open.length,run=++PKRUN;
-  const cards=P.parts.map((p,i)=>`<div class="bp t${p.tier}${P.open.includes(i)?' open':''}${P.pick.includes(i)?' picked':''}${fresh?' hidden-card':''}" id="bp-${i}" data-act="flip" data-id="${i}"><div class="bp-in"><div class="bp-back">?</div><div class="bp-front"><span class="bp-word" style="color:${PKC[p.tier]}">${PKW[p.tier]}</span>${rimSVG(withPH({[p.slot]:p}),70)}<span class="sl">${SLOTS[p.slot][0]}</span><b>${p.v}</b><span class="tier" style="color:${TCOL[p.tier]}">${TIERS[p.tier]}</span></div></div><span class="bp-tick">✓ NEHMEN</span></div>`).join('');
+  const cards=P.parts.map((p,i)=>`<div class="bp t${p.tier}${P.open.includes(i)?' open':''}${P.pick.includes(i)?' picked':''}${fresh?' hidden-card':''}" id="bp-${i}" data-act="flip" data-id="${i}"><div class="bp-in"><div class="bp-back">?</div><div class="bp-front"><span class="bp-word" style="color:${PKC[p.tier]}">${PKW[p.tier]}</span>${partIcon(p,70)}<span class="sl">${SLOTS[p.slot][0]}</span><b>${p.v}</b><span class="tier" style="color:${TCOL[p.tier]}">${TIERS[p.tier]}</span></div></div><span class="bp-tick">✓ NEHMEN</span></div>`).join('');
   modal(`<h2>${P.title}</h2><p class="muted" id="bphint">${fresh?'Die Kiste wackelt …':all?'Ein Geschenk: alles gehört dir.':`Such dir <b>${P.take}</b> aus. Der Rest bleibt auf dem Schrottplatz.`}</p>
     ${S.phase==='morning'||S.phase==='customer'?`<details class="bp-vibes" open><summary>📋 Heute gefragt</summary><div class="orders vibes">${vibes(todaysOrders())}</div></details>`:''}
     <div class="bp-stage">${fresh?`<div class="bp-crate" id="bpcrate">${crateSVG(P.kind||'schrott',150)}</div>`:''}<div class="bp-row">${cards}</div></div>
@@ -733,33 +750,38 @@ const ACT={
   bagopen(){const c=S.customer;if(!c)return;c.bagSeen=true;ACT.box(c.trade);},
   bagkeep(){const c=S.customer;if(!c)return;c.bagSeen=true;pow('.lager-row','+ ALTSATZ',{size:24});play('clonk');renderAll();},
   away(){const c=S.customer;if(!c)return;c.step='left';c._leftAt=performance.now();S.respekt=Math.max(0,S.respekt-1);c.msg=pick(CUST.leave);say('pops',pick(POPS.leave));pow('.custfig','PFFF!',{color:'#d0d0d0'});play('bad');renderAll();},
-  toHaggle(){const c=S.customer;if(!c||c.step!=='spin')return;c.step='haggle';c.talk={round:1,base:c.max,deck:talkDeck(c),hand:null,done:false};
-    say('pops','Erst reden, dann Preis. Erzähl ihm was Wahres über die Felgen. Bei ✗ lügst du, und das merkt er.');c.msg='Erzähl mir was über die Felgen.';renderStage();},
-  line(i){const c=S.customer;if(!c||c.step!=='haggle'||!c.talk||c.talk.done)return;const T=c.talk,card=T.hand&&T.hand[+i];if(!card)return;
-    let d=0,msg='';
-    switch(card.kind){
-      case 'wish':d=card.d;msg=pick(['„Genau das wollte ich hören.“','„Jaaa, Bruder!“','„Du verstehst mich.“']);break;
-      case 'lie':d=-.09;msg=card.r;break;
-      case 'push':d=.06;c.patience--;msg='„Stress mich nicht…“ *schwitzt*';break;
-      case 'risk':if(Math.random()<.5){d=.12;msg='„WELCHER?! Erzähl!“';}else{d=-.08;msg='„Glaub ich dir kein Wort.“';}break;
-      case 'honest':d=.05;msg=card.r;break;
-      case 'hype':d=0;T.boost=true;msg='„Echt jetzt? Erzähl weiter!“';break;
-      case 'calm':d=0;c.patience=Math.min(3,c.patience+1);msg='„…okay. Danke. Mit zwei Zucker.“';break;
-      case 'rival':if(S.respekt>=3){d=.08;msg='„Das Doppelte?! Okay, okay.“';}else{d=-.05;msg='„Chrome-Chain? Die kennen dich nicht mal.“';}break;
-      case 'beat':if((c.spinR||0)>=.45){d=.08;msg='„JA! Die Straße hat getanzt!“';}else{d=-.06;msg='„Getanzt? Das war ein Unfall.“';}break;
-      case 'rap':d=({tuner:.1,donk:.05,og:-.04})[c.type]||0;msg=d>=.1?'„YOOO! Nochmal!“':d>0?'„Ganz okay, Bruder.“':'„Junge. Das ist kein Rap. Das ist Lärm.“';break;
-      case 'sob':d=.07;msg='„*seufzt* Grüß Pops von mir.“';break;
-      default:d=card.d;msg=card.r;}
-    /* Pops' shout doubles the next line, good or bad */
-    if(card.kind!=='hype'&&T.boost){d*=2;T.boost=false;}
-    /* the talk can lift the limit by a third at most, so a perfect talk never makes haggling trivial */
-    c.max=clamp(c.max*(1+d),T.base*.7,T.base*1.35);c.msg=msg; /* unrounded: on a 40 $ set rounding to 10 swallowed every ±6 % */T.deck=T.deck.filter(x=>x.id!==card.id);T.round++;
-    /* the two unplayed lines stay; only the played slot gets a fresh card from the deck */
-    {const rest=T.deck.filter(x=>!T.hand.some(h=>h.id===x.id));T.hand.splice(+i,1);if(rest.length)T.hand.splice(+i,0,pick(rest));}
-    const fx=card.kind==='hype'?['DOPPELT!','#ffd23f']:card.kind==='calm'?['+1 ❤️','#2fbf71']:[d>0?`+${Math.round(d*100)} %`:`${Math.round(d*100)} %`,d>0?'#2fbf71':'#ff4d4d'];
-    pow('.custfig',fx[0],{size:30,color:fx[1]});play(d>=0?'good':'bad');
+  toHaggle(){const c=S.customer;if(!c||c.step!=='spin')return;c.step='haggle';c.like=c.like||LIKES[[...c.name].reduce((a,ch)=>a+ch.charCodeAt(0),0)%LIKES.length];
+    c.talk={round:1,base:c.max,deck:talkDeck(c),hand:null,done:false,boost:false,chain:0,trust:0,swapped:false,log:[],fresh:'all'};
+    say('pops','Erst reden, dann Preis. Grüne Zahl = sicher. Balken = Zocken: die Nadel entscheidet.');c.msg=`Erzähl mir was über die Felgen. ${LIKEHINT[c.like]}`;renderStage();},
+  line(i){const c=S.customer;if(TALKBUSY||!c||c.step!=='haggle'||!c.talk||c.talk.done)return;const T=c.talk,card=T.hand&&T.hand[+i];if(!card)return;
     if(c.patience<=0){walkOff(c);return;}
-    if(T.round>3)talkDone(c);else renderStage();},
+    const el=document.querySelectorAll('#stage .tk')[+i];
+    /* The outcome is rolled and stored first (and saved), the show only plays it back:
+       a reload during the animation can't re-roll a lost gamble. */
+    const pr=talkProf(c,card),{m,mods}=talkMult(c,card),cb=talkChain(c,card),u=Math.random(),won=u<pr.p,R=([a,b])=>a+Math.random()*(b-a);
+    let d=0;if(card.kind!=='calm'&&card.kind!=='hype')d=won?R(pr.win)*m+cb:R(pr.lose)*m;
+    if(card.kind==='push')c.patience--;if(card.kind==='calm')c.patience=Math.min(3,c.patience+1);if(isBluff(card.kind)&&!won)c.patience--;
+    if(isBluff(card.kind))T.trust=0;if(card.kind==='car')T.trust=.2;
+    if(card.kind==='hype')T.boost=true;else if(T.boost&&d)T.boost=false;
+    T.chain=card.kind==='wish'?(T.chain||0)+1:0;
+    /* the talk can move the limit between −35 % and +50 %: big gambles matter, but never make haggling trivial */
+    c.max=clamp(c.max*(1+d),T.base*.65,T.base*1.5);
+    c.msg=({wish:pick(['„Genau das wollte ich hören.“','„Jaaa, Bruder!“','„Du verstehst mich.“']),lie:won?'„Wirklich? …na gut, ich glaub dir.“':card.r,fake:won?'„Neuwertig? …okay, sieht so aus.“':card.r,
+      risk:won?'„WELCHER Rapper?! Erzähl!“':'„Glaub ich dir kein Wort.“',jack:won?'„NEIN. Die gehören MIR!“':'„Dann soll er sie doch haben. Pff.“',push:'„Stress mich nicht…“ *schwitzt*',
+      calm:'„…okay. Danke. Mit zwei Zucker.“',hype:'„Echt jetzt? Erzähl weiter!“',rival:won?'„Das Doppelte?! Okay, okay.“':'„Chrome-Chain? Die kennen dich nicht mal.“',
+      beat:won?'„JA! Die Straße hat getanzt!“':'„Getanzt? Das war ein Unfall.“',rap:won?'„YOOO! Nochmal!“':'„Junge. Das ist kein Rap. Das ist Lärm.“'})[card.kind]||card.r||'„Hm.“';
+    const how=pr.p<1?(won?`🍀 geklappt (${Math.round(pr.p*100)} %)`:`💥 daneben (${Math.round(pr.p*100)} %)`):'';
+    T.log.push(`<b>${card.tag}</b>: ${[how,...mods].filter(Boolean).join(' · ')}${d?` = <b style="color:${d>0?'#1f9e4f':'#b3261e'}">${pcT(d)}</b>`:card.kind==='calm'?' +1 ❤️':' ×2 aktiv'}${isBluff(card.kind)&&!won?' · −1 ❤️':''}`);
+    T.deck=T.deck.filter(x=>x.id!==card.id);T.round++;
+    /* the two unplayed lines stay; only the played slot gets a fresh card from the deck */
+    {const rest=T.deck.filter(x=>!T.hand.some(h=>h.id===x.id));T.hand.splice(+i,1);if(rest.length){T.hand.splice(+i,0,pick(rest));T.fresh=+i;}else T.fresh=null;}
+    saveGame();TALKBUSY=true;
+    talkShow(c,el,{p:pr.p,u,won,d,kind:card.kind,how,mods,cb}).then(()=>{TALKBUSY=false;if(S.customer!==c||c.step!=='haggle'||c.talk.done)return;
+      if(c.patience<=0){walkOff(c);return;}if(T.round>3)talkDone(c);else renderStage();},()=>{TALKBUSY=false;renderStage();});},
+  tswap(){const c=S.customer;if(TALKBUSY||!c||c.step!=='haggle'||!c.talk||c.talk.done||c.talk.swapped)return;const T=c.talk;
+    T.swapped=true;c.patience--;T.log.push('🔄 Hand getauscht: −1 ❤️');play('whoosh');
+    const rest=T.deck.filter(x=>!T.hand.some(h=>h.id===x.id)).sort(()=>Math.random()-.5);T.hand=rest.slice(0,3).concat(T.hand).slice(0,3);T.fresh='all';
+    if(c.patience<=0){walkOff(c);return;}renderStage();},
   talkdone(){const c=S.customer;if(c&&c.step==='haggle'&&c.talk&&!c.talk.done)talkDone(c);},
   offer(){const c=S.customer;if(!c||c.step!=='haggle')return;const v=+$('#price').value;c.lastOffer=v;c.counter=null;
     if(v<=c.max){deal(v,false);return;}
@@ -801,30 +823,106 @@ const ACT={
 function leaveBag(c){const b={id:uid++,from:c.name,type:c.type};S.boxes.push(b);c.trade=b.id;c.bagSeen=false;}
 /* The lines on offer come from the customer's wishes: true claims about a wish the set meets raise the limit,
    claims about a wish it misses are lies. A few general lines add risk or pressure. */
-function talkDeck(c){const P=c.set.parts,w=c.wish,m=matchInfo(c.set,w),D=[];let id=0;const add=o=>D.push(Object.assign({id:id++},o));
+/* ---------- Sprüche-Battle: keep 2 + draw 1. Safe lines bring a little (rolled), gambles show a chance bar and a needle decides.
+   Chain for truths in a row, the customer's favourite kind ×2, round 3 ×1.5, one hand swap for 1 ❤️. ---------- */
+const LIKES=['Ehre','Charme','Qualität','Risiko','Auto'];
+const LIKEHINT={Ehre:'Und zeig ein bisschen Respekt.',Charme:'Und sei nett zu mir.',Qualität:'Ich will was über Qualität hören.',Risiko:'Je wilder die Story, desto besser.',Auto:'Und sag was über meinen Schlitten.'};
+function talkDeck(c){const w=c.wish,m=matchInfo(c.set,w),D=[];let id=0;const add=o=>D.push(Object.assign({id:id++},o));
   const ok=k=>m.c.find(x=>x.k.startsWith(k));
-  const W=[['Stern',ok('Stern'),`„${w.stern}-Speichen, genau wie du wolltest. Handverlesen.“`,`„Das sind ${w.stern}-Speichen. Guck nicht so genau hin.“`,`„Das sind doch keine ${w.stern}-Speichen!“`,.09],
-    ['Größe',ok('Größe'),w.size==='26"'?'„26 Zoll. Größer geht im ganzen Viertel nicht.“':`„Genau ${w.size}, wie bestellt.“`,`„Das sind ${w.size}. Ehrlich. Ungefähr.“`,`„Ich kann messen, Bruder!“`,.08],
-    ['Finish',ok('Finish'),`„${w.finish} wie im Musikvideo.“`,`„Das glänzt wie ${w.finish}. Bei Nacht.“`,`„Das ist doch kein ${w.finish}!“`,.09]];
-  if(w.lippe)W.push(['Lippe',ok('Lippe'),({Flach:'„Lippe flach und clean. Wie frisch gebügelt.“',Tief:'„Lippe tief: da passt deine Faust rein.“','Extra tief':'„Lippe extra tief: da passt deine Faust rein. Mit Uhr.“'})[w.lippe]||`„Lippe ${w.lippe}, wie bestellt.“`,`„Die Lippe ist ${w.lippe}. Wenn du die Augen zukneifst.“`,'„Die Lippe ist ganz anders!“',.07]);
-  if(w.spinner)W.push(['Spinner',ok('Spinner'),'„Der Spinner dreht noch, wenn du parkst.“','„Da ist ein Spinner drin. Unsichtbar.“','„Wo ist mein Spinner?!“',.1]);
-  W.forEach(([tag,x,tr,li,re,d])=>add(x&&x.ok?{kind:'wish',tag,t:tr,d}:{kind:'lie',tag,t:li,r:re}));
+  const W=[['Stern',ok('Stern'),`„${w.stern}-Speichen, genau wie du wolltest. Handverlesen.“`,`„Das sind ${w.stern}-Speichen. Guck nicht so genau hin.“`,`„Das sind doch keine ${w.stern}-Speichen!“`],
+    ['Größe',ok('Größe'),w.size==='26"'?'„26 Zoll. Größer geht im ganzen Viertel nicht.“':`„Genau ${w.size}, wie bestellt.“`,`„Das sind ${w.size}. Ehrlich. Ungefähr.“`,`„Ich kann messen, Bruder!“`],
+    ['Finish',ok('Finish'),`„${w.finish} wie im Musikvideo.“`,`„Das glänzt wie ${w.finish}. Bei Nacht.“`,`„Das ist doch kein ${w.finish}!“`]];
+  if(w.lippe)W.push(['Lippe',ok('Lippe'),({Flach:'„Lippe flach und clean. Wie frisch gebügelt.“',Tief:'„Lippe tief: da passt deine Faust rein.“','Extra tief':'„Lippe extra tief: da passt deine Faust rein. Mit Uhr.“'})[w.lippe]||`„Lippe ${w.lippe}, wie bestellt.“`,`„Die Lippe ist ${w.lippe}. Wenn du die Augen zukneifst.“`,'„Die Lippe ist ganz anders!“']);
+  if(w.spinner)W.push(['Spinner',ok('Spinner'),'„Der Spinner dreht noch, wenn du parkst.“','„Da ist ein Spinner drin. Unsichtbar.“','„Wo ist mein Spinner?!“']);
+  W.forEach(([tag,x,tr,li,re])=>add(x&&x.ok?{kind:'wish',tag,t:tr}:{kind:'lie',tag,t:li,r:re}));
   if(m.c.some(x=>!x.ok))add({kind:'honest',tag:'Ehrlich',t:'„Ehrlich: nicht alles ist wie bestellt. Dafür kriegst du’s fair.“',r:'„Ehrlich? Respekt. Das sagt hier keiner.“'});
-  add({kind:'car',tag:'Auto',t:({og:'„Dein ’64er hat mehr Seele als meine Ex.“',donk:'„Mit dem Donk siehst du über jeden Stau.“',tuner:'„Der Kompakte ist tiefer als die Kontostände hier.“'})[c.type]||'„Geiles Auto. Ehrlich.“',d:.05,r:'„Gell? GELL?!“'});
+  add({kind:'car',tag:'Auto',t:({og:'„Dein ’64er hat mehr Seele als meine Ex.“',donk:'„Mit dem Donk siehst du über jeden Stau.“',tuner:'„Der Kompakte ist tiefer als die Kontostände hier.“'})[c.type]||'„Geiles Auto. Ehrlich.“',r:'„Gell? GELL?!“'});
   add({kind:'hype',tag:'Pops ruft',t:'Pops ruft aus der Werkstatt: „Der Junge hat Gold in den Händen!“'});
   add({kind:'calm',tag:'Kaffee',t:'„Setz dich erstmal. Kaffee?“'});
   add({kind:'rival',tag:'Konkurrenz',t:'„Chrome-Chain verlangt das Doppelte. Frag rum.“'});
   add({kind:'beat',tag:'Show',t:'„Hast du gesehen, wie die eben getanzt haben?“'});
   add({kind:'rap',tag:'Freestyle',t:'„Yo, die Felgen glänzen, dein Auto tanzt, du bist der King, wenn du hier kaufst…“'});
-  if(S.day===4)add({kind:'sob',tag:'Mitleid',t:'„Heute ist Miete fällig. Pops weint schon.“'});
+  if(S.day===4)add({kind:'sob',tag:'Mitleid',t:'„Heute ist Miete fällig. Pops weint schon.“',r:'„*seufzt* Grüß Pops von mir.“'});
   add({kind:'push',tag:'Druck',t:'„Nur heute! Morgen doppelt so teuer.“'});
-  add({kind:'honor',tag:'Ehre',t:'„Pops hat sie persönlich poliert.“',d:.04,r:'„Respekt an Pops.“'});
+  add({kind:'honor',tag:'Ehre',t:'„Pops hat sie persönlich poliert.“',r:'„Respekt an Pops.“'});
   add({kind:'risk',tag:'Risiko',t:'„Die hatte schon ein Rapper drauf.“'});
-  add({kind:'charm',tag:'Charme',t:'„Für dich mach ich’s mit Liebe.“',d:.03,r:'„Hör auf, ich werd rot.“'});
-  add(c.q>=3?{kind:'shine',tag:'Qualität',t:'„So sauber, du siehst dein Gehalt drin.“',d:.06,r:'„Ich seh mich da drin!“'}:{kind:'fake',tag:'Qualität',t:'„Neuwertig! Fast.“',d:-.06,r:'„Neuwertig? Da ist Rost dran.“'});
+  add({kind:'jack',tag:'Alles oder nichts',t:`„Nimm sie jetzt. Sonst holt ${S.haiMet?'Sterling Lux':'Chrome-Chain'} sie heute Abend.“`});
+  add({kind:'charm',tag:'Charme',t:'„Für dich mach ich’s mit Liebe.“',r:'„Hör auf, ich werd rot.“'});
+  add(c.q>=3?{kind:'shine',tag:'Qualität',t:'„So sauber, du siehst dein Gehalt drin.“',r:'„Ich seh mich da drin!“'}:{kind:'fake',tag:'Qualität',t:'„Neuwertig! Fast.“',r:'„Neuwertig? Da ist Rost dran.“'});
   return D;}
-const TALKNOTE={push:'+6 % · kostet 1 ❤️ Geduld',risk:'50/50: +12 % oder −8 %',hype:'Nächster Spruch zählt doppelt. Auch Lügen!',calm:'+1 ❤️ Geduld zurück',rival:'Klappt erst ab ✊ 3 Respekt',beat:'Zieht nur nach einem guten Beat',rap:'Geschmackssache: kommt aufs Auto an',honest:'Ehrlich währt am längsten',sob:'Nur freitags'};
+const talkMood=c=>clamp(50+(c.max/c.talk.base-1)*160,5,100);
+const isBluff=k=>k==='lie'||k==='fake';
+/* Every card is a profile: chance p to win, a win range and a loss range, rolled when played.
+   Safe cards (p=1) bring little; the big numbers only come with a real chance to lose. */
+function talkProf(c,card){const T=c.talk;
+  switch(card.kind){
+    case 'wish':return {p:1,win:[.05,.09]};
+    case 'honest':return {p:1,win:[.03,.06]};
+    case 'honor':case 'charm':case 'shine':return {p:1,win:[.02,.07]};
+    case 'car':return {p:1,win:[.01,.04]};
+    case 'sob':return {p:1,win:[.05,.09]};
+    case 'push':return {p:1,win:[.07,.12]};
+    case 'lie':case 'fake':return {p:clamp(.25+(talkMood(c)-50)/50*.35+(T.trust||0),.15,.9),win:[.18,.28],lose:[-.3,-.2]};
+    case 'risk':return {p:.5,win:[.1,.16],lose:[-.12,-.06]};
+    case 'jack':return {p:.3,win:[.35,.45],lose:[-.18,-.12]};
+    case 'rival':return {p:clamp(.2+.15*S.respekt,.2,.9),win:[.08,.14],lose:[-.08,-.04]};
+    case 'beat':return {p:clamp(c.spinR||0,.1,.95),win:[.08,.12],lose:[-.08,-.04]};
+    case 'rap':return {p:({tuner:.8,donk:.55,og:.25})[c.type]||.5,win:[.1,.16],lose:[-.1,-.05]};
+    default:return {p:1,win:[0,0]};}}
+function talkMult(c,card){const T=c.talk;let m=1;const mods=[];
+  if(card.tag===c.like){m*=2;mods.push('♥ ×2 Geschmack');}
+  if(T.boost&&card.kind!=='hype'){m*=2;mods.push('📣 ×2 Pops');}
+  if(T.round===3){m*=1.5;mods.push('🎯 ×1,5 Closer');}
+  return {m,mods};}
+const talkChain=(c,card)=>card.kind==='wish'&&c.talk.chain>=1?(c.talk.chain>=2?.06:.03):0;
+const pcT=x=>`${x>0?'+':x<0?'−':'±'}${Math.round(Math.abs(x)*100)} %`;
+const rngT=([a,b],m,add=0)=>{let lo=a*m+add,hi=b*m+add;if(Math.abs(lo)>Math.abs(hi))[lo,hi]=[hi,lo];return Math.round(lo*100)===Math.round(hi*100)?pcT(lo):`${pcT(lo)}…${Math.round(Math.abs(hi)*100)} %`;};
+const TALKKM={wish:['✓','Wahrheit'],lie:['✗','Bluff'],fake:['✗','Bluff'],honest:['🤲','Ehrlich'],car:['🤝','Kompliment'],hype:['📣','Pops ruft'],calm:['☕','Kaffee'],rival:['🏪','Konkurrenz'],beat:['🎵','Show'],rap:['🎤','Freestyle'],sob:['😢','Mitleid'],push:['⏰','Druck'],honor:['🙏','Ehre'],risk:['🎲','Risiko'],jack:['💰','Alles oder nichts'],charm:['💋','Charme'],shine:['✨','Qualität']};
+const TALKRULE={wish:x=>`Stimmt: ${x.tag} ist ✓. Sicher. Hintereinander = Kette.`,lie:x=>`Gelogen: ${x.tag} ist ✗. Bessere Laune = bessere Chance. Verlust kostet 1 ❤️.`,fake:()=>'Gelogen: der Satz ist nicht sauber. Ein Bluff wie jeder andere.',
+  honest:()=>'Sicher, aber klein.',car:()=>'Klein. Aber dein nächster Bluff klappt öfter (+20 %).',honor:()=>'Sicher, aber klein.',charm:()=>'Sicher, aber klein.',shine:()=>'Sicher, aber klein.',sob:()=>'Nur freitags. Sicher.',
+  push:()=>'Sicher, kostet aber 1 ❤️ Geduld.',calm:()=>'Kein Geld, aber 1 ❤️ zurück.',hype:()=>'Nächster Spruch zählt doppelt. Auch ein Verlust!',risk:()=>'Münzwurf.',jack:()=>'Selten, aber dann richtig.',
+  rival:()=>'Mehr ✊ Respekt = bessere Chance.',beat:()=>'Je besser dein Beat war, desto besser die Chance.',rap:()=>'Kommt aufs Auto an: Tuner lieben es, Old-School eher nicht.'};
+/* the card face: safe = one green range; gamble = a chance bar with both outcomes */
+function talkFace(c,card){if(card.kind==='calm')return '<span class="badge neu">+1 ❤️</span>';if(card.kind==='hype')return '<span class="badge neu">×2 ➜</span>';
+  const pr=talkProf(c,card),{m}=talkMult(c,card),cb=talkChain(c,card);
+  if(pr.p>=1)return `<span class="badge pos">${rngT(pr.win,m,cb)}${card.kind==='push'?' −❤️':''}</span>`;
+  const pp=Math.round(pr.p*100);
+  return `<span class="cbar"><i style="width:${pp}%"></i><em>${pp} %</em></span><span class="odds"><b class="w">${rngT(pr.win,m)}</b><b class="l">${rngT(pr.lose,m)}${isBluff(card.kind)?' −❤️':''}</b></span>`;}
 function talkHand(c){const T=c.talk;if(!T.hand)T.hand=T.deck.slice().sort(()=>Math.random()-.5).slice(0,3);return T.hand;}
+/* ---- the show: plays back an outcome that is already stored ---- */
+let TALKBUSY=false;
+const tsleep=ms=>new Promise(r=>setTimeout(r,ms));
+const tFig=()=>$('#stage .custfig')||$('#stage .carbox')||$('#stage');
+/* clamped to the visible screen: when the cards are scrolled into view the customer can sit half under the top bar */
+function tAt(fx,fy){const r=tFig().getBoundingClientRect();return [clamp(r.left+r.width*fx,120,innerWidth-120),clamp(r.top+r.height*fy,110,innerHeight*.55)];}
+function tRoll(p,u){return new Promise(res=>{const sc=($('#stage .scene')||$('#stage')).getBoundingClientRect(),e=document.createElement('div');e.className='roller';
+  e.style.left=(sc.left+sc.width/2)+'px';e.style.top=clamp(sc.top+10,70,innerHeight*.4)+'px';
+  e.innerHTML=`<div class="rl">Chance ${Math.round(p*100)} %</div><div class="rb"><i style="width:${p*100}%"></i><s></s></div>`;document.body.appendChild(e);
+  const nd=e.querySelector('s'),fin=u*100;nd.animate([{left:'0%'},{left:'100%'},{left:'10%'},{left:'90%'},{left:fin+'%'}],{duration:1100,easing:'cubic-bezier(.3,.1,.3,1)',fill:'forwards'});
+  let k=0;const tk=setInterval(()=>{if(++k>9)clearInterval(tk);play('tick');},110);
+  setTimeout(()=>{clearInterval(tk);nd.style.left=fin+'%';e.classList.add(u<p?'win':'lose');play(u<p?'good':'bad');res();setTimeout(()=>e.remove(),900);},1150);});}
+function tFly(el){return new Promise(r=>{const a=el.getBoundingClientRect(),b=tFig().getBoundingClientRect();
+  const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height*.4-(a.top+a.height/2);el.style.position='relative';el.style.zIndex=40;
+  const an=el.animate([{transform:'none'},{transform:'translate(0,-36px) rotate(-6deg) scale(1.1)',offset:.3},{transform:`translate(${dx}px,${dy}px) rotate(16deg) scale(.25)`,opacity:.1}],{duration:520,easing:'cubic-bezier(.5,0,.8,.2)',fill:'forwards'});
+  an.onfinish=r;setTimeout(r,650); /* backstop: a paused animation must not freeze the talk */});}
+function tPop(big,small,col){const [x,y]=tAt(.5,.3),e=document.createElement('div');e.className='bigpop';e.style.left=x+'px';e.style.top=y+'px';
+  e.innerHTML=`<b style="color:${col}">${big}</b>${small?`<small>${small}</small>`:''}`;document.body.appendChild(e);setTimeout(()=>e.remove(),1700);}
+function tBurst(emo,n){const [x0,y0]=tAt(.5,.4);
+  for(let k=0;k<n;k++){const s=document.createElement('span');s.className='tburst';s.textContent=emo[k%emo.length];s.style.left=x0+'px';s.style.top=y0+'px';document.body.appendChild(s);
+    const a=Math.random()*Math.PI*2,r=60+Math.random()*80;s.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*r}px),calc(-50% + ${Math.sin(a)*r-30}px)) scale(1.1) rotate(${(Math.random()-.5)*90}deg)`,opacity:0}],{duration:800+Math.random()*300,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>s.remove();}}
+async function talkShow(c,el,o){const f=tFig();
+  document.querySelectorAll('#stage .tk').forEach(x=>{if(x!==el)x.style.opacity=.55;});
+  if(o.p<1){el&&el.animate([{transform:'none'},{transform:'translateY(-14px) scale(1.05)'}],{duration:200,fill:'forwards'});await tRoll(o.p,o.u);}
+  play('whoosh');if(el)await tFly(el);
+  if(f.tagName==='IMG')f.src=f.src.replace(/cust_([a-z]+)(_[a-z]+)?\.webp/,(m0,n)=>`cust_${n}_${o.d<0?'angry':o.d>=.15?'laugh':o.d>0?'happy':'talk'}.webp`);
+  f.animate(o.d>0||o.kind==='calm'||o.kind==='hype'?[{transform:'none'},{transform:'translateY(-30px) scale(1.08) rotate(-3deg)'},{transform:'translateY(4px) scale(.96)'},{transform:'none'}]
+    :[{transform:'none'},{transform:'translateX(-14px) rotate(-3deg)'},{transform:'translateX(14px) rotate(3deg)'},{transform:'translateX(-9px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:520,easing:'ease-out'});
+  if(o.kind==='calm'){tPop('+1 ❤️','Geduld zurück','#e0218a');tBurst(['❤️'],6);play('good');}
+  else if(o.kind==='hype'){tPop('×2!','nächster Spruch zählt doppelt','#ff9f1c');tBurst(['📣','⚡'],8);play('cheer');}
+  else{tPop(pcT(o.d),[o.how,...o.mods,o.cb&&o.won?`🔗 Kette +${o.cb*100} %`:''].filter(Boolean).join(' · '),o.d>0?'#2fbf71':'#ff4d4d');
+    tBurst(o.d>0?['💵','💸','✨']:['💢','😤'],o.d>0?Math.min(16,4+Math.round(o.d*60)):8);play(o.d>0?'cash':'bad');
+    if(o.d<=-.1)$('#stage').animate([{transform:'none'},{transform:'translate(-7px,2px)'},{transform:'translate(7px,-2px)'},{transform:'translate(-4px,1px)'},{transform:'none'}],{duration:300});}
+  await tsleep(900);}
 function talkDone(c){c.talk.done=true;{const lo=c.max*rnd(.72,.95);c.kLo=r10(lo);c.kHi=r10(lo+c.max*rnd(.25,.35));} /* Keke's range holds the real limit, but not in the middle */
   c.pLo=Math.max(10,r10(c.max*rnd(.55,.8)));c.pHi=Math.max(c.pLo+10,r10(c.max*rnd(1.05,1.3)));c.est=r10((c.pLo+c.pHi)/2); /* Pops: wide range around the limit; Keke: narrow */
   if(S.crew.cousine)say('cousine',`Psst: der zahlt jetzt zwischen ${money(c.kLo)} und ${money(c.kHi)}.`,'talk');else say('pops',`Ich schätze, der zahlt irgendwas zwischen ${money(c.pLo)} und ${money(c.pHi)}. Eher in der Mitte. Glaub ich.`);
@@ -950,7 +1048,7 @@ function renderStage0(){
   if(S.phase==='morning'){
     st.innerHTML=`<h2>${DAYS[S.day]}, Woche ${S.week}: Morgens</h2><p class="muted">Erst einkaufen und schrauben, dann Laden auf. Heute kommen ${custPerDay()} Kunden.</p>
     ${(()=>{const L=todaysOrders();return `<h3>🔮 Heute angesagt im Viertel</h3><p class="muted" style="margin:0 0 4px">Das Gerede auf der Straße. Wer genau was will, weiß keiner. Aber das hier ist gerade gefragt:</p><div class="orders vibes">${vibes(L)}</div>${S.perkToday?`<p class="muted">✊ Heute eingelöst: ${S.perkToday.cust?'ein Kunde extra':''}${S.perkToday.cust&&S.perkToday.disc?' · ':''}${S.perkToday.disc?'Händler 30 % billiger':''}</p>`:''}`;})()}
-    <h3>Händler</h3><div class="cards" id="market">${S.market.map((m,i)=>`<div class="card"><div class="mk-pic">${rimSVG(withPH({[m.p.slot]:m.p}),58)}</div><div class="muted">${SLOTS[m.p.slot][0]}</div><div>${partLabel(m.p)}</div><div class="own-m">Du hast: <b>${ownCount(m.p.slot,m.p.v)}</b></div><div class="bigprice" style="font-size:22px">${money(m.price)}</div><button class="sm" data-act="buy" data-id="${i}" ${S.cash<m.price?'disabled':''}>Kaufen</button></div>`).join('')||'<span class="muted">Ausverkauft.</span>'}
+    <h3>Händler</h3><div class="cards" id="market">${S.market.map((m,i)=>`<div class="card"><div class="mk-pic">${partIcon(m.p,58)}</div><div class="muted">${SLOTS[m.p.slot][0]}</div><div>${partLabel(m.p)}</div><div class="own-m">Du hast: <b>${ownCount(m.p.slot,m.p.v)}</b></div><div class="bigprice" style="font-size:22px">${money(m.price)}</div><button class="sm" data-act="buy" data-id="${i}" ${S.cash<m.price?'disabled':''}>Kaufen</button></div>`).join('')||'<span class="muted">Ausverkauft.</span>'}
     ${Object.entries(PACKS).map(([k,K])=>`<div class="card hl"><div class="mk-pic">${crateSVG(k,58)}</div><div class="muted">Schrottplatz</div><div><b>${K.name}</b></div><div style="font-size:12px">${K.txt}</div><div class="bigprice" style="font-size:22px">${crateCost(K)} $</div>${S.pack?`<button class="sm" data-act="crate">Offene Kiste</button>`:`<button class="sm" data-act="crate" data-id="${k}" ${S.cash<crateCost(K)?'disabled':''}>Kaufen</button>`}</div>`).join('')}</div>
     <div class="row" style="margin-top:16px"><button class="go" style="font-size:22px" data-act="open">LADEN AUF!</button></div>`;return;}
   if(S.phase==='evening'&&VIEW==='ebuild'){st.innerHTML=`<div class="cstrip"><div class="strip-txt"><h2 style="margin:0">Ein Satz für Samstag</h2><p class="muted" style="margin:2px 0 0">Wähl für jedes Teil eins aus und klick <b>„Satz bauen!“</b>.</p></div></div><div class="row"><button class="ghost" data-act="eback">← Zurück zum Feierabend</button></div>`;return;}
@@ -983,12 +1081,20 @@ function renderStage0(){
     <div class="beatlane" id="blane"><i class="bline"></i><div id="bnotes"></div></div>
     <div class="row" id="bpad"><button class="pk" data-bm="V">▲ Vorne</button><button class="pk" data-bm="H">▼ Hinten</button><button class="go" data-bm="J">💥 Hüpf</button><span id="bjudge" class="big" style="font-size:20px;min-width:120px"></span></div>
     <div class="row"><button class="big-next" id="bgo">▶ Beat starten</button></div>`;st.innerHTML=h;beatTest(c);return;}
-  if(c.step==='haggle'&&c.talk&&!c.talk.done){const T=c.talk,lift=c.max/T.base;
-    h+=`<h3>Sprüche-Battle · Runde ${Math.min(T.round,3)}/3${T.boost?' <span class="chip" style="background:var(--yel)">×2 aktiv</span>':''}</h3><p style="margin:0 0 4px">Laune <span class="muted" style="font-size:13px">(wie spendabel ${c.fem?'sie':'er'} gerade ist)</span> · Geduld: <span class="hearts">${'❤️'.repeat(Math.max(0,c.patience))}${'🖤'.repeat(Math.max(0,3-c.patience))}</span></p>
-    <div class="track" style="height:18px;max-width:420px"><div style="position:absolute;top:0;bottom:0;left:0;width:${clamp(50+(lift-1)*150,4,100).toFixed(0)}%;background:var(--yel)"></div></div>
-    <p class="muted" style="margin:8px 0 4px">Spiel einen Spruch. Passt er zu einem Wunsch mit ✓, freut er sich. Bei ✗ ist es gelogen.</p>
-    <div class="talkcards">${talkHand(c).map((x,i)=>`<button class="talkcard" data-act="line" data-id="${i}">${x.t}<span class="tag">${x.tag}</span>${TALKNOTE[x.kind]?`<span class="cnote">${TALKNOTE[x.kind]}</span>`:''}</button>`).join('')}</div>
-    <div class="row"><button class="ghost" data-act="talkdone">Genug geredet: Preis nennen</button></div>`;st.innerHTML=h;return;}
+  if(c.step==='haggle'&&c.talk&&!c.talk.done){const T=c.talk,mp=talkMood(c),bl=Math.round(talkProf(c,{kind:'lie'}).p*100);
+    const pills=[];if(T.round===3)pills.push('🎯 Letzte Runde: alles ×1,5');if(T.chain>=1)pills.push(`🔗 Kette ${T.chain}: nächste Wahrheit ${T.chain>=2?'+6':'+3'} % extra`);
+    if(T.boost)pills.push('📣 Nächster Spruch zählt ×2');if(T.trust)pills.push('🤝 Nächster Bluff +20 % Chance');pills.push(`🎲 Bluff-Chance gerade: ${bl} %`);
+    h+=`<h3>Sprüche-Battle · Runde ${Math.min(T.round,3)}/3</h3><p style="margin:0 0 4px"><span class="chip" style="background:#ffe0f0">♥ mag: ${c.like}</span> · Geduld: <span class="hearts">${'❤️'.repeat(Math.max(0,c.patience))}${'🖤'.repeat(Math.max(0,3-c.patience))}</span></p>
+    <p style="margin:6px 0 4px">Laune <span class="muted" style="font-size:13px">(wie spendabel ${c.fem?'sie':'er'} gerade ist · bessere Laune = Bluff klappt öfter)</span></p>
+    <div class="track" style="height:18px;max-width:420px"><div style="position:absolute;top:0;bottom:0;left:0;width:${mp.toFixed(0)}%;background:var(--yel);transition:width .7s"></div></div>
+    <div class="pills">${pills.map(x=>`<span>${x}</span>`).join('')}</div>
+    <div class="talkcards">${talkHand(c).map((x,i)=>{const mods=talkMult(c,x).mods.concat(talkChain(c,x)?[`🔗 Kette +${talkChain(c,x)*100} %`]:[]);
+      return `<button class="tk k-${x.kind}${talkProf(c,x).p<1?' gamble':''}" data-act="line" data-id="${i}"><div class="hd">${TALKKM[x.kind][0]} ${TALKKM[x.kind][1]}${x.kind==='wish'||x.kind==='lie'?' · '+x.tag:''}</div><div class="tk-fx">${talkFace(c,x)}</div><div class="ln">${x.t}</div><div class="rule">${TALKRULE[x.kind](x)}</div>${mods.length&&x.kind!=='calm'&&x.kind!=='hype'?`<div class="mods">${mods.map(y=>`<span>${y}</span>`).join('')}</div>`:''}</button>`;}).join('')}</div>
+    ${T.log.length?`<details class="tlog"><summary>Verlauf</summary><ol>${T.log.map(x=>`<li>${x}</li>`).join('')}</ol></details>`:''}
+    <div class="row"><button class="ghost" data-act="tswap" ${T.swapped?'disabled':''}>🔄 Hand tauschen (−1 ❤️, einmal)</button><button class="ghost" data-act="talkdone">Genug geredet: Preis nennen</button></div>`;st.innerHTML=h;
+    /* deal-in for new cards only (fresh is cleared, so a re-render doesn't replay it) */
+    if(T.fresh!=null){const cs=[...st.querySelectorAll('.tk')];(T.fresh==='all'?cs:[cs[T.fresh]]).forEach((x,k)=>x&&x.animate([{transform:'translate(70px,-30px) rotate(14deg) scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:380,delay:k*100,fill:'backwards',easing:'cubic-bezier(.2,1.4,.5,1)'}));T.fresh=null;}
+    return;}
   if(c.step==='haggle'){
     const hint=S.crew.cousine?`Keke flüstert: <b>${money(c.kLo)} bis ${money(c.kHi)}</b>`:(c.pLo?`Pops schätzt: <b>${money(c.pLo)} bis ${money(c.pHi)}</b>`:`Pops schätzt: <b>~${money(c.est)}</b>`);
     const top=r10(Math.max(c.est,c.max)*2.4),def=c.lastOffer||r10(S.crew.cousine?(c.kLo+c.kHi)/2:c.est*.8);
