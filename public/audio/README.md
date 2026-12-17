@@ -22,7 +22,11 @@ Licenses checked on 2026-12-17 on each page. Files live in this folder, cut and 
 |---|---|---|---|
 | [Urban Shop](https://opengameart.org/content/urban-shop) | **MintoDog** | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Shop playlist (`m_shop_urban`) |
 | [Funked Up](https://opengameart.org/content/funked-up) | **Joth** ([opengameart.org/users/joth](https://opengameart.org/users/joth), credit appreciated) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Street playlist, block party, credits roll (`m_shop_funkedup`). Added 2026-12-17, license checked on the page that day. |
+| [Lowrider Gang](https://pixabay.com/music/beats-colt-fingaz-lowrider-gang-403801/) | **Colt_Fingaz** (Pixabay) | [Pixabay Content License](https://pixabay.com/service/license-summary/): free use in projects, no credit required, no standalone redistribution | Street playlist, block party (`m_shop_lowrider`) |
+| [G Funk I](https://pixabay.com/music/beats-g-funk-i-277088/) | **HarmonixHub** (Pixabay) | [Pixabay Content License](https://pixabay.com/service/license-summary/) | Street playlist, block party, credits roll (`m_shop_gfunk`) |
 | [Funky Hip Hop Lofi Jam](https://opengameart.org/content/funky-hip-hop-lofi-jam) | **omfgdude** | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Shop playlist (`m_shop_lofi`) |
+
+**Pixabay tracks:** "Lowrider Gang" and "G Funk I" are under the [Pixabay Content License](https://pixabay.com/service/license-summary/), not under any license of this project's code. They ship here only as part of the game. Don't take them out of this repo to reuse or redistribute on their own; get them from their Pixabay pages instead.
 
 ### Sound effects: thank-you credits (all [CC0](https://creativecommons.org/publicdomain/zero/1.0/), Freesound)
 

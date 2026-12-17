@@ -75,7 +75,11 @@ Licenses checked on 2026-12-17 on each page. Files live in `audio/`, cut and con
 |---|---|---|---|
 | [Urban Shop](https://opengameart.org/content/urban-shop) | **MintoDog** | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Shop playlist (`m_shop_urban`) |
 | [Funked Up](https://opengameart.org/content/funked-up) | **Joth** ([opengameart.org/users/joth](https://opengameart.org/users/joth), credit appreciated) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Street playlist, block party, credits roll (`m_shop_funkedup`). Added 2026-12-17, license checked on the page that day. |
+| [Lowrider Gang](https://pixabay.com/music/beats-colt-fingaz-lowrider-gang-403801/) | **Colt_Fingaz** (Pixabay) | [Pixabay Content License](https://pixabay.com/service/license-summary/): free use in projects, no credit required, no standalone redistribution | Street playlist, block party (`m_shop_lowrider`) |
+| [G Funk I](https://pixabay.com/music/beats-g-funk-i-277088/) | **HarmonixHub** (Pixabay) | [Pixabay Content License](https://pixabay.com/service/license-summary/) | Street playlist, block party, credits roll (`m_shop_gfunk`) |
 | [Funky Hip Hop Lofi Jam](https://opengameart.org/content/funky-hip-hop-lofi-jam) | **omfgdude** | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Shop playlist (`m_shop_lofi`) |
+
+**Pixabay tracks:** "Lowrider Gang" and "G Funk I" are under the [Pixabay Content License](https://pixabay.com/service/license-summary/), not under any license of this project's code. They ship here only as part of the game. Don't take them out of this repo to reuse or redistribute on their own; get them from their Pixabay pages instead.
 
 ### Sound effects: thank-you credits (all [CC0](https://creativecommons.org/publicdomain/zero/1.0/), Freesound)
 
@@ -114,13 +118,6 @@ All 15 are in `audio/` and can be played in the game's Soundcheck. Which ones ro
 | [Shouting Yeah.wav](https://freesound.org/people/tonsil5/sounds/416843/) | **tonsil5** | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | `s_h14` |
 | [boom.wav](https://freesound.org/people/Snapper4298/sounds/157245/) | **Snapper4298** | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | `s_h15` |
 
-## Removed
-
-| Asset | Author | Why |
-|---|---|---|
-| [Lowrider Gang](https://pixabay.com/music/beats-colt-fingaz-lowrider-gang-403801/) | Colt_Fingaz (Pixabay) | Pixabay Content License forbids redistributing the file on its own, so it can't sit in a public repo. Taken out on 2026-12-17; the street playlist uses the free tracks above. |
-| [G Funk I](https://pixabay.com/music/beats-g-funk-i-277088/) | HarmonixHub (Pixabay) | Same reason, same date. |
-
 ## Maybe later (not in the game yet)
 
 | Asset | Author | License | Note |
@@ -136,9 +133,10 @@ All 15 are in `audio/` and can be played in the game's Soundcheck. Which ones ro
 ## Rules when we ship
 
 1. **The credits screen in the game shows all of #1–#21**, with the required ones (#1–#6) first. Ready to paste below.
-2. **Don't upload raw files publicly:** CraftPix (#3, #4) and NKNW_Lab (#20) don't allow redistributing their files on their own. Inside the game is fine; a public GitHub folder with the loose PNGs is not.
-3. **Keep the license file with the font:** ship the Apache LICENSE file next to the Luckiest Guy font, e.g. in `assets/fonts/`.
-4. **Watch the style mix:** #3, #4 and #10 are pixel art, while the rest is bold-outline vector. Either redraw them in our style or use pixel art on purpose, only for the background.
+2. **Pixabay (2026-12-17 decision):** the two Pixabay tracks are in the public repo as part of the game, with the license note above. Never put them in a separate asset pack.
+3. **Don't upload raw files publicly:** CraftPix (#3, #4) and NKNW_Lab (#20) don't allow redistributing their files on their own. Inside the game is fine; a public GitHub folder with the loose PNGs is not.
+4. **Keep the license file with the font:** ship the Apache LICENSE file next to the Luckiest Guy font, e.g. in `assets/fonts/`.
+5. **Watch the style mix:** #3, #4 and #10 are pixel art, while the rest is bold-outline vector. Either redraw them in our style or use pixel art on purpose, only for the background.
 
 ## Credits screen text (ready to paste)
 
