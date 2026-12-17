@@ -55,6 +55,22 @@ input[type=range]{width:100%;accent-color:var(--pink)}
 .chip{display:inline-block;font-size:12px;font-weight:bold;padding:2px 8px;border-radius:10px;border:2px solid var(--ink);background:#fff}
 .chip.ok{background:#c8f7d9}.chip.no{background:#ffd0d0;text-decoration:line-through}
 #hd-log li{margin:2px 0}
+.sc{width:205px;min-height:150px;border:3px solid var(--ink);border-radius:14px;background:#fff;padding:9px 10px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);text-align:left;font-family:inherit;display:flex;flex-direction:column;gap:6px;transition:transform .12s}
+.sc:hover{transform:translateY(-5px) rotate(-1deg)}
+.sc .hd{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:bold;font-size:12px}
+.sc .badge{font-family:'Luckiest Guy',Impact;font-size:19px;padding:2px 7px;border-radius:10px;border:2px solid var(--ink);white-space:nowrap;letter-spacing:.5px}
+.badge.pos{background:#c8f7d9;color:#0d6b33}.badge.neg{background:#ffd0d0;color:#9b1c1c}.badge.mix{background:#fff1b8;color:#7a5600;font-size:15px}.badge.neu{background:#d8ecff;color:#0b4a80}
+.sc .ln{font-size:14px;line-height:1.3}.sc .rule{font-size:12px;color:#555;line-height:1.25}
+.sc .mods{display:flex;flex-wrap:wrap;gap:4px}.sc .mods span{font-size:11px;font-weight:bold;background:var(--ink);color:var(--yel);border-radius:8px;padding:1px 6px}
+.sc.k-wish{border-color:#1f9e4f;box-shadow:3px 3px 0 #1f9e4f}.sc.k-lie{border-color:#b3261e;background:#fff6f6;box-shadow:3px 3px 0 #b3261e}
+.pills{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 0}.pills span{font-size:12px;font-weight:bold;background:#fff7d6;border:2px solid var(--ink);border-radius:10px;padding:2px 8px}
+.bigpop{position:absolute;z-index:8;pointer-events:none;transform:translate(-50%,-50%);text-align:center;animation:bp 1.6s forwards;white-space:nowrap}
+.bigpop b{display:block;font-family:'Luckiest Guy',Impact;font-size:60px;line-height:1;-webkit-text-stroke:2.5px var(--ink);paint-order:stroke fill}
+.bigpop small{display:inline-block;margin-top:4px;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:2px 8px;font-size:12px;font-weight:bold}
+@keyframes bp{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}16%{opacity:1;transform:translate(-50%,-50%) scale(1.3)}28%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1;transform:translate(-50%,-75%)}100%{opacity:0;transform:translate(-50%,-95%)}}
+.burst{position:absolute;z-index:8;font-size:26px;pointer-events:none}
+#hd-m{transition:width .7s cubic-bezier(.3,1.5,.5,1)}
+@media(max-width:600px){.sc{width:calc(50% - 5px)}.bigpop b{font-size:44px}}
 </style>
 </head>
 <body>
@@ -499,7 +515,7 @@ C:{name:'Runde 2 · Dreirad-Duell (neu)',how:'Du und Sterling fahren <b>gleichze
 /* Space goes to the game you touched last; each game registers its own handlers. */
 /* ===== Sprüche-Battle 2: keep 2 + draw 1, chain bonus, customer taste, closer, bluff, swap ===== */
 HAGGLE.D={name:'D · Sprüche-Battle 2 ✨',
- how:'Wie B, plus fünf neue Regeln. <b>Hand:</b> du behältst die 2 anderen Karten, nur 1 neue kommt dazu. <b>Kette:</b> zwei wahre ✓-Sprüche hintereinander +3 %, drei +6 %. <b>Geschmack:</b> jede Figur mag eine Sorte Spruch (Tipp steht in der Begrüßung), die zählt doppelt. <b>Closer:</b> Runde 3 zählt ×1,5. <b>Bluff:</b> eine Lüge (✗) klappt, wenn die Laune über der Bluff-Linie ist, sonst geht sie richtig schief. <b>Tausch:</b> einmal die ganze Hand wegwerfen, kostet 1 ❤️.',
+ how:'Jede Karte zeigt oben rechts, <b>was sie bringt</b>, schon mit allen Boni drin. Du behältst die 2 anderen Karten, 1 neue kommt dazu. <b>Kette:</b> wahre ✓-Sprüche hintereinander bringen extra. <b>Geschmack ♥:</b> die Lieblings-Sorte des Kunden zählt doppelt. <b>Closer:</b> Runde 3 zählt ×1,5. <b>Bluff:</b> eine Lüge (✗) klappt nur über der Bluff-Linie. <b>Tausch:</b> einmal neue Hand für 1 ❤️.',
  ingame:'Im Spiel: würde den jetzigen Sprüche-Battle ersetzen.',
  start(box,res,t){
   const PPL=[
@@ -514,7 +530,7 @@ HAGGLE.D={name:'D · Sprüche-Battle 2 ✨',
    ['Lippe','tief',.07,'„Lippe tief: da passt deine Faust rein.“','„Die Lippe ist tief. Wenn du die Augen zukneifst.“','„Die Lippe ist ganz anders!“']];
   /* 1 or 2 wishes missed, so there is always something to bluff about */
   const met=W.map(()=>true);[0,1,2,3].sort(()=>Math.random()-.5).slice(0,Math.random()<.5?1:2).forEach(i=>met[i]=false);
-  const base=r10(rnd(300,380));let lim=base,round=1,pat=3,over=false,chain=0,boost=false,swapped=false;const log=[];
+  const base=r10(rnd(300,380));let lim=base,round=1,pat=3,over=false,chain=0,boost=false,swapped=false,busy=false;const log=[];
   let id=0;const deck=[],add=o=>deck.push({id:id++,...o});
   W.forEach(([tag,v,d,tr,li,re],i)=>add(met[i]?{kind:'wish',tag,t:tr,d}:{kind:'lie',tag,t:li,d,r:re}));
   add({kind:'honor',tag:'Ehre',t:'„Pops hat sie persönlich poliert.“',d:.04,r:'„Respekt an Pops.“'});
@@ -524,63 +540,112 @@ HAGGLE.D={name:'D · Sprüche-Battle 2 ✨',
   add({kind:'push',tag:'Druck',t:'„Nur heute! Morgen doppelt so teuer.“'});
   add({kind:'calm',tag:'Kaffee',t:'„Setz dich erstmal. Kaffee?“'});
   add({kind:'hype',tag:'Pops ruft',t:'Pops ruft aus der Werkstatt: „Der Junge hat Gold in den Händen!“'});
-  const NOTE={push:'+6 % · kostet 1 ❤️',risk:'50/50: +12 % oder −8 %',hype:'Nächster Spruch zählt ×2',calm:'+1 ❤️ zurück'};
-  const pc=x=>`${x>0?'+':'−'}${Math.round(Math.abs(x)*100)} %`;
+  const KM={wish:['✓','Wahrheit'],lie:['✗','Bluff'],honor:['🙏','Ehre'],charm:['💋','Charme'],shine:['✨','Qualität'],risk:['🎲','Risiko'],push:['⏰','Druck'],calm:['☕','Kaffee'],hype:['📣','Pops ruft']};
+  const RULE={wish:c=>`Stimmt: ${c.tag} ist ✓. Wahrheiten hintereinander = Kette.`,lie:c=>`Gelogen: ${c.tag} ist ✗. Klappt nur über der Bluff-Linie.`,honor:()=>'Kleiner Bonus.',charm:()=>'Kleiner Bonus.',shine:()=>'Kleiner Bonus.',
+   risk:()=>'50/50: Glück oder Pech.',push:()=>'Bonus, kostet aber 1 ❤️ Geduld.',calm:()=>'Kein Geld, aber 1 ❤️ zurück.',hype:()=>'Nächster Spruch zählt doppelt. Auch Pech!'};
+  const pc=x=>`${x>0?'+':x<0?'−':'±'}${Math.round(Math.abs(x)*100)} %`;
   let pile=deck.slice().sort(()=>Math.random()-.5);const draw=()=>pile.shift();
   let hand=[draw(),draw(),draw()];
-  box.innerHTML=`<div class="hud"><span>Runde <b id="hd-r">1</b>/3 <span id="hd-cl"></span></span><span id="hd-ch"></span><span class="hearts" id="hd-p"></span></div>
-   <div class="row" style="padding:12px;align-items:flex-end;gap:16px"><img class="fig" id="hd-fig" src="${F('talk')}"><div style="flex:1;min-width:230px">
-    <div class="muted" style="font-size:13px;margin-bottom:4px"><b>${P.n}</b> · Satz montiert:</div>
+  const moodPct=(L=lim)=>clamp(50+(L/base-1)*160,5,100);
+  const moodFace=()=>{const m=moodPct();return m<25?'angry':m<42?'shock':m<65?'talk':m<85?'happy':'laugh';};let settleT=0;
+  const settle=()=>{clearTimeout(settleT);settleT=setTimeout(()=>{if(!over&&alive('haggle',t))$('#hd-fig').src=F(moodFace());},1100);};
+  /* the one place that knows what a line does: used for the badge (preview) and for playing it */
+  const calc=(c,luck)=>{let d=0,how='';
+   switch(c.kind){
+    case 'wish':d=c.d;how='✓ wahr';break;
+    case 'lie':if(moodPct()>=75){d=c.d;how='Bluff klappt';}else{d=-.15;how='Bluff fliegt auf';}break;
+    case 'risk':d=luck?.12:-.08;how=luck?'Glück':'Pech';break;
+    case 'push':d=.06;how='Druck';break;
+    case 'calm':case 'hype':break;
+    default:d=c.d;how=c.tag;}
+   const mods=[];
+   if(c.tag===P.like&&d){d*=2;mods.push('♥ ×2 Geschmack');}
+   if(c.kind!=='hype'&&boost&&d){d*=2;mods.push('📣 ×2 Pops');}
+   if(round===3&&d){d*=1.5;mods.push('🎯 ×1,5 Closer');}
+   if(c.kind==='wish'&&chain>=1){const cb=chain>=2?.06:.03;d+=cb;mods.push(`🔗 Kette ${pc(cb)}`);}
+   return {d,how,mods};};
+  const badge=c=>{if(c.kind==='calm')return ['+1 ❤️','neu'];if(c.kind==='hype')return ['×2 ➜','neu'];
+   if(c.kind==='risk'){const a=calc(c,true).d,b=calc(c,false).d;return [`${pc(a)} / ${pc(b)}`,'mix'];}
+   const d=calc(c).d;return [pc(d)+(c.kind==='push'?' −❤️':''),d>0?'pos':'neg'];};
+  box.innerHTML=`<div class="hud"><span id="hd-r"></span><span class="hearts" id="hd-p"></span></div>
+   <div id="hd-board" style="position:relative">
+   <div class="pills" id="hd-st"></div>
+   <div class="row" id="hd-stage" style="padding:8px 12px;align-items:flex-end;gap:16px"><img class="fig" id="hd-fig" src="${F('talk')}"><div style="flex:1;min-width:230px">
+    <div style="font-size:13px;margin-bottom:4px"><b>${P.n}</b> <span class="chip" style="background:#ffe0f0">♥ mag: ${P.like}</span> <span class="muted">· Satz montiert</span></div>
     <div class="say" id="hd-say">${P.hi}</div>
     <div style="margin-top:8px">${W.map(([tag,v],i)=>`<span class="chip ${met[i]?'ok':'no'}" style="margin:2px">${met[i]?'✓':'✗'} ${tag}: ${v}</span>`).join('')}</div>
     <p style="margin:10px 0 4px">Laune <span class="muted" style="font-size:12px">(wie spendabel ${er} gerade ist)</span></p>
-    <div class="meter"><b id="hd-m" style="width:50%"></b><i style="left:75%;width:3px;background:#b3261e"></i></div>
+    <div class="meter" id="hd-meter"><b id="hd-m" style="width:50%"></b><i style="left:75%;width:3px;background:#b3261e"></i></div>
     <div class="muted" style="font-size:11px;text-align:right;margin-right:22%;color:#b3261e">▲ Bluff-Linie</div></div></div>
    <div style="padding:0 12px 12px"><div class="cards" id="hd-hand"></div>
     <div class="row" style="margin-top:8px"><button class="ghost" id="hd-swap">🔄 Hand tauschen (−1 ❤️, einmal)</button><button class="ghost" id="hd-stop">Genug geredet: Preis nennen</button></div>
-    <ol id="hd-log" class="muted" style="font-size:13px;margin:8px 0 0;padding-left:20px"></ol><div id="hd-end"></div></div>`;
-  const moodPct=()=>clamp(50+(lim/base-1)*160,5,100);
+    <details style="margin-top:8px"><summary class="muted" style="font-size:13px;cursor:pointer">Verlauf</summary><ol id="hd-log" class="muted" style="font-size:13px;margin:6px 0 0;padding-left:20px"></ol></details><div id="hd-end"></div></div></div>`;
   const ui=()=>{$('#hd-m').style.width=moodPct()+'%';$('#hd-p').textContent='❤️'.repeat(Math.max(0,pat))+'🖤'.repeat(Math.max(0,3-pat));
-   $('#hd-r').textContent=Math.min(round,3);$('#hd-cl').innerHTML=round===3?'<span class="tag" style="background:#ffd23f">Closer ×1,5</span>':'';
-   $('#hd-ch').innerHTML=`${chain?`🔗 Kette ${chain}×`:''}${boost?' <b>×2 aktiv</b>':''}`;
-   const sw=$('#hd-swap');sw.disabled=swapped||over||round>3;};
-  const renderHand=()=>{$('#hd-hand').innerHTML=hand.map((c,i)=>`<button class="lcard" data-i="${i}">${c.t}<br><span class="tag">${c.tag}</span>${NOTE[c.kind]?`<div style="margin-top:6px;font-size:12px;font-weight:bold;color:#b3261e">${NOTE[c.kind]}</div>`:''}</button>`).join('');
-   [...$('#hd-hand').children].forEach(el=>el.onclick=()=>playCard(+el.dataset.i));};
+   $('#hd-r').innerHTML=`Runde <b>${Math.min(round,3)}</b>/3`;
+   const st=[];if(round===3)st.push('🎯 Letzte Runde: alles ×1,5');if(chain>=1)st.push(`🔗 Kette ${chain}: nächste Wahrheit ${chain>=2?'+6':'+3'} % extra`);
+   if(boost)st.push('📣 Nächster Spruch zählt ×2');st.push(moodPct()>=75?'😎 Über der Bluff-Linie: Lügen klappen':'🤨 Unter der Bluff-Linie: Lügen fliegen auf');
+   $('#hd-st').innerHTML=over||round>3?'':st.map(x=>`<span>${x}</span>`).join('');
+   $('#hd-swap').disabled=swapped||over||round>3;};
+  const renderHand=fresh=>{$('#hd-hand').innerHTML=hand.map((c,i)=>{const [bv,bc]=badge(c),m=calc(c,true).mods;
+    return `<button class="sc k-${c.kind}" data-i="${i}"><div class="hd"><span>${KM[c.kind][0]} ${KM[c.kind][1]}${c.kind==='wish'||c.kind==='lie'?' · '+c.tag:''}</span><span class="badge ${bc}">${bv}</span></div>
+     <div class="ln">${c.t}</div><div class="rule">${RULE[c.kind](c)}</div>${m.length?`<div class="mods">${m.map(x=>`<span>${x}</span>`).join('')}</div>`:''}</button>`;}).join('');
+   [...$('#hd-hand').children].forEach(el=>el.onclick=()=>playCard(+el.dataset.i));
+   if(fresh!=null){const el=$('#hd-hand').children[fresh];el&&el.animate([{transform:'translate(70px,-30px) rotate(14deg) scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:380,easing:'cubic-bezier(.2,1.4,.5,1)'});}};
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  /* juice: the card flies into the customer, the customer reacts, a big number pops with its maths */
+  const fly=el=>new Promise(r=>{const a=el.getBoundingClientRect(),b=$('#hd-fig').getBoundingClientRect();
+   const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height*.4-(a.top+a.height/2);el.style.position='relative';el.style.zIndex=7;
+   const an=el.animate([{transform:'none'},{transform:'translate(0,-36px) rotate(-6deg) scale(1.1)',offset:.3},{transform:`translate(${dx}px,${dy}px) rotate(16deg) scale(.25)`,opacity:.1}],{duration:520,easing:'cubic-bezier(.5,0,.8,.2)',fill:'forwards'});an.onfinish=r;setTimeout(r,650); /* backstop: a paused animation must not freeze the game */});
+  const react=good=>{const f=$('#hd-fig');f.animate(good?[{transform:'none'},{transform:'translateY(-30px) scale(1.08) rotate(-3deg)'},{transform:'translateY(4px) scale(.96)'},{transform:'none'}]
+   :[{transform:'none'},{transform:'translateX(-14px) rotate(-3deg)'},{transform:'translateX(14px) rotate(3deg)'},{transform:'translateX(-9px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:520,easing:'ease-out'});};
+  const pop=(big,small,col)=>{const bd=$('#hd-board'),fr=$('#hd-fig').getBoundingClientRect(),br=bd.getBoundingClientRect();
+   const e=document.createElement('div');e.className='bigpop';e.style.left=(fr.left-br.left+fr.width/2)+'px';e.style.top=(fr.top-br.top+fr.height*.35)+'px';
+   e.innerHTML=`<b style="color:${col}">${big}</b>${small?`<small>${small}</small>`:''}`;bd.appendChild(e);setTimeout(()=>e.remove(),1700);};
+  const burst=(emo,n)=>{const bd=$('#hd-board'),fr=$('#hd-fig').getBoundingClientRect(),br=bd.getBoundingClientRect(),x0=fr.left-br.left+fr.width/2,y0=fr.top-br.top+fr.height*.4;
+   for(let k=0;k<n;k++){const s=document.createElement('span');s.className='burst';s.textContent=emo[k%emo.length];s.style.left=x0+'px';s.style.top=y0+'px';bd.appendChild(s);
+    const a=Math.random()*Math.PI*2,r=60+Math.random()*80;s.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*r}px),calc(-50% + ${Math.sin(a)*r-30}px)) scale(1.1) rotate(${(Math.random()-.5)*90}deg)`,opacity:0}],{duration:800+Math.random()*300,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>s.remove();}};
   const leave=why=>{over=true;$('#hd-fig').src=F('leave');$('#hd-hand').innerHTML='';play('s_trombone',.5);showRes(res,`<h3>${P.n} ist weg!</h3><p>${why}</p>`);ui();};
-  const playCard=i=>{if(over||!alive('haggle',t)||round>3)return;const c=hand[i];if(!c)return;
-   let d=0,face='happy',say=c.r||'',parts=[];
-   switch(c.kind){
-    case 'wish':d=c.d;parts.push(`✓ wahr ${pc(d)}`);say=['„Genau das wollte ich hören.“','„Du verstehst mich.“','„Jaaa!“'][Math.floor(Math.random()*3)];face='laugh';break;
-    case 'lie':if(moodPct()>=75){d=c.d;parts.push(`Bluff klappt ${pc(d)}`);say='„Wirklich? …na gut, ich glaub dir.“';face='happy';}else{d=-.15;parts.push('Bluff durchschaut −15 %');say=c.r;face='angry';}break;
-    case 'risk':if(Math.random()<.5){d=.12;say='„WELCHER Rapper?! Erzähl!“';face='laugh';}else{d=-.08;say='„Glaub ich dir kein Wort.“';face='angry';}parts.push(d>0?`Glück ${pc(d)}`:`Pech ${pc(d)}`);break;
-    case 'push':d=.06;pat--;say='„Stress mich nicht…“ *schwitzt*';face='shock';parts.push('+6 % · −1 ❤️');break;
-    case 'calm':pat=Math.min(3,pat+1);say='„…okay. Mit zwei Zucker.“';parts.push('+1 ❤️');break;
-    case 'hype':boost=true;say='„Echt jetzt? Erzähl weiter!“';face='shock';parts.push('nächster Spruch ×2');break;
-    default:d=c.d;parts.push(pc(d));}
-   if(c.tag===P.like&&d){d*=2;parts.push('×2 Geschmack!');}
-   if(c.kind!=='hype'&&boost&&d){d*=2;boost=false;parts.push('×2 Pops');}
-   if(round===3&&d){d*=1.5;parts.push('×1,5 Closer');}
-   /* chain: only true ✓ lines in a row count; anything else breaks it */
-   if(c.kind==='wish'){chain++;if(chain>=2){const cb=chain>=3?.06:.03;d+=cb;parts.push(`🔗 Kette ${chain}× ${pc(cb)}`);}}else chain=0;
-   lim=clamp(lim*(1+d),base*.6,base*1.7);
-   log.push(`<b>${c.tag}</b>: ${parts.join(' · ')}${d?` = <b style="color:${d>0?'#1f9e4f':'#b3261e'}">${pc(d)}</b>`:''}`);$('#hd-log').innerHTML=log.map(x=>`<li>${x}</li>`).join('');
-   $('#hd-fig').src=F(face);$('#hd-say').textContent=say;play(d>=0?'s_wrench2':'s_scratch',.4);
-   flash(box,d?pc(d):c.kind==='hype'?'×2!':'+1 ❤️',d<0?'#ff4d4d':'#2fbf71');
+  const playCard=async i=>{if(busy||over||!alive('haggle',t)||round>3)return;const c=hand[i];if(!c)return;busy=true;
+   const el=$('#hd-hand').children[i];[...$('#hd-hand').children].forEach(x=>{if(x!==el)x.style.opacity=.55;});
+   const luck=Math.random()<.5,r=calc(c,luck),d=r.d;
+   play('s_whoosh1',.5);await fly(el);if(!alive('haggle',t))return;
+   /* state after the line */
+   if(c.kind==='push')pat--;if(c.kind==='calm')pat=Math.min(3,pat+1);
+   if(c.kind==='hype')boost=true;else if(boost&&d)boost=false;
+   chain=c.kind==='wish'?chain+1:0;
+   const before=moodPct();lim=clamp(lim*(1+d),base*.6,base*1.7);const after=moodPct();
+   let face='happy',say=c.r||'';
+   if(c.kind==='wish'){face='laugh';say=['„Genau das wollte ich hören.“','„Du verstehst mich.“','„Jaaa!“'][Math.floor(Math.random()*3)];}
+   else if(c.kind==='lie'){if(d>0){say='„Wirklich? …na gut, ich glaub dir.“';}else{face='angry';say=c.r;}}
+   else if(c.kind==='risk'){face=luck?'laugh':'angry';say=luck?'„WELCHER Rapper?! Erzähl!“':'„Glaub ich dir kein Wort.“';}
+   else if(c.kind==='push'){face='shock';say='„Stress mich nicht…“ *schwitzt*';}
+   else if(c.kind==='calm'){say='„…okay. Mit zwei Zucker.“';}
+   else if(c.kind==='hype'){face='shock';say='„Echt jetzt? Erzähl weiter!“';}
+   $('#hd-fig').src=F(face);const sb=$('#hd-say');sb.textContent=say;sb.animate([{transform:'scale(.7)'},{transform:'scale(1.06)'},{transform:'none'}],{duration:300});
+   const good=d>0||c.kind==='calm'||c.kind==='hype';react(good);settle();
+   if(c.kind==='calm'){pop('+1 ❤️','Geduld zurück','#e0218a');burst(['❤️'],6);play('s_wrench2',.4);}
+   else if(c.kind==='hype'){pop('×2!','nächster Spruch zählt doppelt','#ff9f1c');burst(['📣','⚡'],8);play('s_cheer',.3);}
+   else{pop(pc(d),[r.how,...r.mods].join(' · '),d>0?'#2fbf71':'#ff4d4d');burst(d>0?['💵','💸','✨']:['💢','😤'],d>0?Math.min(14,4+Math.round(d*80)):6);play(d>0?'s_register':'s_scratch',d>0?.35:.45);
+    if(d<=-.1)$('#hd-board').animate([{transform:'none'},{transform:'translate(-6px,2px)'},{transform:'translate(6px,-2px)'},{transform:'none'}],{duration:260});}
+   if(before<75&&after>=75){setTimeout(()=>{flash($('#hd-meter').parentElement,'BLUFF-LINIE GEKNACKT!','#b3261e');},350);}
+   log.push(`<b>${c.tag}</b>: ${[r.how,...r.mods].filter(Boolean).join(' · ')}${d?` = <b style="color:${d>0?'#1f9e4f':'#b3261e'}">${pc(d)}</b>`:c.kind==='calm'?' +1 ❤️':' ×2 aktiv'}`);$('#hd-log').innerHTML=log.map(x=>`<li>${x}</li>`).join('');
    /* keep the two other cards; only the played slot gets a new one */
    pile=pile.filter(x=>x.id!==c.id);hand.splice(i,1);const nx=draw();if(nx)hand.splice(i,0,nx);
-   round++;ui();
+   round++;ui();await wait(750);if(!alive('haggle',t))return;busy=false;
    if(pat<=0){leave('Zu viel Druck: Geduld leer.');return;}
-   if(round>3){deal();return;}renderHand();};
-  $('#hd-swap').onclick=()=>{if(swapped||over||round>3)return;swapped=true;pat--;play('s_whoosh1',.5);flash(box,'NEUE HAND','#ffd23f');
-   hand=[draw(),draw(),draw()].filter(Boolean);log.push('🔄 Hand getauscht: −1 ❤️');$('#hd-log').innerHTML=log.map(x=>`<li>${x}</li>`).join('');ui();if(pat<=0){leave('Zu viel Druck: Geduld leer.');return;}renderHand();};
-  $('#hd-stop').onclick=()=>{if(!over&&round<=3){round=4;ui();deal();}};
-  const deal=()=>{$('#hd-hand').innerHTML='';$('#hd-swap').disabled=true;$('#hd-stop').disabled=true;
+   if(round>3){deal();return;}renderHand(nx?i:null);};
+  $('#hd-swap').onclick=()=>{if(busy||swapped||over||round>3)return;swapped=true;pat--;play('s_whoosh1',.5);
+   [...$('#hd-hand').children].forEach(x=>x.animate([{transform:'none'},{transform:'translateY(60px) rotate(20deg)',opacity:0}],{duration:260,fill:'forwards'}));
+   setTimeout(()=>{hand=[draw(),draw(),draw()].filter(Boolean);log.push('🔄 Hand getauscht: −1 ❤️');$('#hd-log').innerHTML=log.map(x=>`<li>${x}</li>`).join('');ui();if(pat<=0){leave('Zu viel Druck: Geduld leer.');return;}
+    renderHand();[...$('#hd-hand').children].forEach((x,k)=>x.animate([{transform:'translate(70px,-30px) rotate(14deg) scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:380,delay:k*90,fill:'backwards',easing:'cubic-bezier(.2,1.4,.5,1)'}));},270);};
+  $('#hd-stop').onclick=()=>{if(!busy&&!over&&round<=3){round=4;ui();deal();}};
+  const deal=()=>{$('#hd-hand').innerHTML='';$('#hd-swap').disabled=true;$('#hd-stop').disabled=true;ui();
    $('#hd-end').innerHTML=`<p><b>Jetzt den Preis nennen:</b></p><div class="price" id="hd-pv">${money(base)}</div><input type="range" id="hd-rg" min="100" max="900" step="10" value="${base}"><div class="row" style="margin-top:6px"><button class="pk" id="hd-go">Preis ansagen!</button></div>`;
    const rg=$('#hd-rg');rg.oninput=()=>$('#hd-pv').textContent=money(+rg.value);
    $('#hd-go').onclick=()=>{if(over)return;over=true;const v=+rg.value,L=r10(lim);
-    if(v<=L){play('s_register',.6);$('#hd-fig').src=F('laugh');showRes(res,`<h3>Deal für ${money(v)}!</h3><p>Ohne Sprüche hätte ${er} höchstens <b>${money(base)}</b> gezahlt. Mit deinen Sprüchen lag das Limit bei <b>${money(L)}</b> (${pc(L/base-1)}). Du hast ${Math.round(v/L*100)} % davon geholt.</p><p class="muted">${P.n} mag <b>${P.like}</b>.</p>`);}
-    else{play('s_trombone',.5);$('#hd-fig').src=F('leave');showRes(res,`<h3>Zu viel!</h3><p>Das Limit lag bei <b>${money(L)}</b> (ohne Sprüche ${money(base)}). Du wolltest ${money(v)}.</p><p class="muted">${P.n} mag <b>${P.like}</b>.</p>`);}};};
-  ui();renderHand();}};
+    if(v<=L){play('s_register',.6);$('#hd-fig').src=F(v/L<.85?'laugh':'happy');react(true);burst(['💵','💸','✨'],14);showRes(res,`<h3>Deal für ${money(v)}!</h3><p>Ohne Sprüche hätte ${er} höchstens <b>${money(base)}</b> gezahlt. Mit deinen Sprüchen lag das Limit bei <b>${money(L)}</b> (${pc(L/base-1)}). Du hast ${Math.round(v/L*100)} % davon geholt.</p>`);}
+    else{play('s_trombone',.5);$('#hd-fig').src=F(v/L>1.3?'angry':'shock');react(false);$('#hd-say').textContent=v/L>1.3?'„Bist du verrückt?! Ich geh.“':'„Uff… das ist mir zu viel.“';showRes(res,`<h3>Zu viel!</h3><p>Das Limit lag bei <b>${money(L)}</b> (ohne Sprüche ${money(base)}). Du wolltest ${money(v)}.</p>`);}};};
+  ui();renderHand();[...$('#hd-hand').children].forEach((x,k)=>x.animate([{transform:'translate(70px,-30px) rotate(14deg) scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:380,delay:k*110,fill:'backwards',easing:'cubic-bezier(.2,1.4,.5,1)'}));}};
 const KEYS={},KEYUPS={};let ACTIVE='spin';
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;KEYS[ACTIVE]&&KEYS[ACTIVE](e);});addEventListener('keyup',e=>KEYUPS[ACTIVE]&&KEYUPS[ACTIVE](e));
 const GAMES={spin:SPIN,haggle:HAGGLE,sat:SAT},CUR={spin:'D',haggle:'D',sat:'C'};
