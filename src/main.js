@@ -991,8 +991,9 @@ const ACT={
     else{c.willBack=true;(S.back=S.back||[]).push(backCopy(c));c.msg=pick(LATER);say('pops','Morgen kommt er wieder. Bau ihm was Richtiges.');}
     pow('.custfig',c.gone?'PFFF!':'BIS MORGEN!',{color:'#d0d0d0'});play('bad');renderAll();scrollTo({top:0,behavior:'smooth'});},
   toHaggle(){const c=S.customer;if(!c||c.step!=='spin')return;c.step='haggle';c.like=c.like||LIKES[[...c.name].reduce((a,ch)=>a+ch.charCodeAt(0),0)%LIKES.length];
-    c.talk={round:1,base:c.max,deck:talkDeck(c),hand:null,done:false,boost:false,chain:0,trust:0,swapped:false,log:[],fresh:'all'};
-    say('pops','Erst reden, dann Preis. Grüne Zahl = sicher. Balken = Zocken: die Nadel entscheidet.');c.msg=`Erzähl mir was über die Felgen. ${LIKEHINT[c.like]}`;renderStage();},
+    c.talk={round:1,base:c.max,deck:talkDeck(c),hand:null,done:false,boost:false,chain:0,trust:0,swapped:false,log:[],chat:[],fresh:'all'};
+    c.talk.ask=talkAsk(c);
+    say('pops','Hör zu, was '+(c.fem?'sie':'er')+' fragt, und antworte passend. Passt die Antwort: ×1,5.');c.msg=c.talk.ask.t;renderStage();},
   line(i){const c=S.customer;if(TALKBUSY||!c||c.step!=='haggle'||!c.talk||c.talk.done)return;const T=c.talk,card=T.hand&&T.hand[+i];if(!card)return;
     if(c.patience<=0){walkOff(c);return;}
     const el=document.querySelectorAll('#stage .tk')[+i];
@@ -1015,12 +1016,14 @@ const ACT={
       beat:won?'„JA! Die Straße hat getanzt!“':'„Getanzt? Das war ein Unfall.“',rap:won?'„YOOO! Nochmal!“':'„Junge. Das ist kein Rap. Das ist Lärm.“'})[card.kind]||card.r||'„Hm.“';
     const how=pr.p<1?(won?`🍀 geklappt (${Math.round(pr.p*100)} %)`:`💥 daneben (${Math.round(pr.p*100)} %)`):'';
     T.log.push(`<b>${card.tag}</b>: ${[how,...mods].filter(Boolean).join(' · ')}${atFloor?' = Laune am Boden':d?` = <b style="color:${d>0?'#1f9e4f':'#b3261e'}">${usd(dd)}</b>`:card.kind==='calm'?' +1 ❤️':' ×2 aktiv'}${pr.p<1&&!won?' · −1 ❤️':''}`);
+    (T.chat=T.chat||[]).push({q:T.ask?T.ask.t:'',a:card.t,r:c.msg,fit:askFits(c,card)});
     T.deck=T.deck.filter(x=>x.id!==card.id);T.round++;
     /* the two unplayed lines stay; only the played slot gets a fresh card from the deck */
     {const rest=T.deck.filter(x=>!T.hand.some(h=>h.id===x.id));T.hand.splice(+i,1);if(rest.length){T.hand.splice(+i,0,pick(rest));T.fresh=+i;}else T.fresh=null;}
+    if(T.round<=3)T.ask=talkAsk(c); /* the next question is asked after the reaction has played */
     saveGame();TALKBUSY=true;
     talkShow(c,el,{p:pr.p,u,won,d,dd,atFloor,kind:card.kind,how,mods,cb}).then(()=>{TALKBUSY=false;if(S.customer!==c||c.step!=='haggle'||c.talk.done)return;
-      if(c.patience<=0){walkOff(c);return;}if(T.round>3)talkDone(c);else renderStage();},()=>{TALKBUSY=false;renderStage();});},
+      if(c.patience<=0){walkOff(c);return;}if(T.round>3)talkDone(c);else{c.msg=T.ask.t;renderStage();}},()=>{TALKBUSY=false;renderStage();});},
   tswap(){const c=S.customer;if(TALKBUSY||!c||c.step!=='haggle'||!c.talk||c.talk.done||c.talk.swapped)return;const T=c.talk;
     T.swapped=true;c.patience--;T.log.push('🔄 Hand getauscht: −1 ❤️');play('whoosh');
     const rest=T.deck.filter(x=>!T.hand.some(h=>h.id===x.id)).sort(()=>Math.random()-.5);T.hand=rest.slice(0,3).concat(T.hand).slice(0,3);T.fresh='all';
@@ -1111,6 +1114,26 @@ function talkDeck(c){const w=c.wish,m=matchInfo(c.set,w),D=[];let id=0;const add
   add({kind:'charm',tag:'Charme',t:'„Für dich mach ich’s mit Liebe.“',r:'„Hör auf, ich werd rot.“'});
   add(c.q>=3?{kind:'shine',tag:'Qualität',t:'„So sauber, du siehst dein Gehalt drin.“',r:'„Ich seh mich da drin!“'}:{kind:'fake',tag:'Qualität',t:'„Neuwertig! Fast.“',r:'„Neuwertig? Da ist Rost dran.“'});
   return D;}
+/* P4: the talk is a conversation. Each round the customer asks one thing; a card that answers it counts ×1,5, a dodge ×0,7.
+   fits(card) says which answers match. A new question is only picked among those the current hand can answer. */
+function talkAsks(c){const w=c.wish,A=[],slot=(k,t)=>A.push({k:'w'+k,t,fits:x=>((x.kind==='wish'||x.kind==='lie')&&x.tag===k)||x.kind==='honest'});
+  slot('Stern',`„Sind das echte ${w.stern}-Speichen?“`);
+  slot('Größe',`„Wie groß sind die? Ich hab ${w.size} gesagt.“`);
+  slot('Finish',`„Ist das wirklich ${w.finish}? Sieht anders aus.“`);
+  if(w.lippe)slot('Lippe',`„Und die Lippe? ${w.lippe}, hab ich gesagt.“`);
+  if(w.spinner)slot('Spinner','„Dreht sich da was? Ich wollte einen Spinner.“');
+  const add=(k,t,ks)=>A.push({k,t,fits:x=>ks.includes(x.kind)});
+  add('price',pick(['„Warum soll ich bei dir kaufen und nicht bei Chrome-Chain?“','„Was ist an denen so besonders, dass ich hier kaufe?“']),['rival','jack','push','sob']);
+  add('trust',pick(['„Woher hast du die überhaupt? Die sind doch geklaut.“','„Kann ich dir trauen? Ich kenn dich nicht.“']),['honor','risk','honest','shine','fake']);
+  add('car',pick(['„Passen die überhaupt zu meinem Schlitten?“','„Was sagst du zu meinem Auto? Ehrlich.“']),['car','shine','fake','charm']);
+  add('vibe',pick(['„Ich hab Zeit. Unterhalt mich mal.“','„Mach mal Stimmung hier, Mann.“']),['rap','beat','charm','hype']);
+  add('tired',pick(['„Ich hatte einen langen Tag, echt.“','„Puh. Ich bin fertig mit der Welt.“']),['calm','charm','sob']);
+  return A;}
+function talkAsk(c){const T=c.talk,hand=talkHand(c),all=talkAsks(c).filter(a=>!(T.asked||[]).includes(a.k));
+  const ok=all.filter(a=>hand.some(x=>a.fits(x)));const a=pick(ok.length?ok:all.length?all:talkAsks(c));
+  (T.asked=T.asked||[]).push(a.k);return {k:a.k,t:a.t};}
+/* the question is stored as its key; fits() is looked up again, so a save keeps working */
+const askFits=(c,card)=>{const a=c.talk&&c.talk.ask;if(!a)return null;const q=talkAsks(c).find(x=>x.k===a.k);return q?q.fits(card):null;};
 const talkMood=c=>clamp(50+(c.max/c.talk.base-1)*160,5,100);
 const isBluff=k=>k==='lie'||k==='fake';
 /* Every card is a profile: chance p to win, a win range and a loss range, rolled when played.
@@ -1132,6 +1155,7 @@ function talkProf(c,card){const T=c.talk;
     case 'rap':return {p:({tuner:.65,donk:.5,og:.3,cabrio:.4})[c.type]||.5,win:[.1,.16],lose:[-.1,-.05]};
     default:return {p:1,win:[0,0]};}}
 function talkMult(c,card){const T=c.talk;let m=1;const mods=[];
+  {const f=askFits(c,card);if(f===true){m*=1.5;mods.push('↩ Antwort passt: ×1,5');}else if(f===false){m*=.7;mods.push('↪ weicht aus: ×0,7');}}
   if(card.tag===c.like){m*=2;mods.push(`♥ ${c.fem?'Sie':'Er'} mag ${card.tag}: ×2`);}
   if(T.boost&&card.kind!=='hype'){m*=2;mods.push('📣 Pops-Bonus: ×2');}
   if(T.round===3){m*=1.5;mods.push('🎯 Letzte Runde: ×1,5');}
@@ -1299,7 +1323,7 @@ const TS={
  bpad:['#bpad','Pfeil und Farbe sagen dir den Knopf: ▲ Vorne hoch, ▼ Hinten hoch, 💥 Hüpfen. Wildes Drücken kostet Punkte.'],
  bgo:['#bgo','Gut im Takt: der Kunde zahlt mehr und hat mehr Geduld. Daneben: weniger. Los geht’s!'],
  thead:['.thead','Das Sprüche-Battle. Oben: was er mag (♥), seine Geduld (❤️) und seine Laune. Gute Laune macht ihn spendabler und Bluffs klappen öfter.'],
- tcards:['.talkcards','3 Runden, jede Runde eine Karte. Geht ein Zocker daneben, kostet das immer 1 ❤️ Geduld. „Sicher“ bringt immer was. Karten mit Chance-Balken sind Zocken: klappt es, gibt’s viel, sonst kostet es Laune oder Geduld.'],
+ tcards:['.talkcards','Oben steht die Frage des Kunden. Karten mit „↩ passt“ beantworten sie (×1,5). 3 Runden, jede Runde eine Karte. Geht ein Zocker daneben, kostet das immer 1 ❤️ Geduld. „Sicher“ bringt immer was. Karten mit Chance-Balken sind Zocken: klappt es, gibt’s viel, sonst kostet es Laune oder Geduld.'],
  tswap:['[data-act=tswap]','Schlechte Hand? Einmal tauschen, kostet 1 ❤️.'],
  tdone:['[data-act=talkdone]','Genug geredet? Dann direkt zum Preis.'],
  price:['#hg','Schieb den Preis. Pops’ Schätzung steht oben. Bis zu seinem Limit sagt er ja. Zu hoch kostet 1 ❤️, manchmal macht er dir ein Gegenangebot.'],
@@ -1432,11 +1456,14 @@ function renderStage0(){
   if(c.step==='haggle'&&c.talk&&!c.talk.done){const T=c.talk,mp=talkMood(c);
     const pills=[];if(T.round===3)pills.push('🎯 Letzte Runde: alles ×1,5');if(T.chain>=1&&T.hand&&T.hand.some(x=>x.kind==='wish'))pills.push(`🔗 Kette ${T.chain}: nächste Wahrheit bringt extra`);
     if(T.boost)pills.push('📣 Nächster Spruch zählt ×2');if(T.trust)pills.push('🤝 Nächster Bluff +20 % Chance');
+    if(!T.ask)T.ask=talkAsk(c); /* older saves */
+    const cn=c.name.split(' ')[0],chat=(T.chat||[]).slice(-2).map(x=>`<div class="cl c"><b>${cn}:</b> ${x.q}</div><div class="cl y${x.fit===true?' fit':x.fit===false?' off':''}"><b>Du:</b> ${x.a}</div><div class="cl c r">${x.r}</div>`).join('');
     h+=`<h3>Sprüche-Battle · Runde ${Math.min(T.round,3)}/3 ${qh('talk')}</h3>
+    <div class="tchat">${chat}<div class="cl c ask"><b>${cn} fragt:</b> ${T.ask.t}<span class="muted"> Antworte mit einer Karte. Passt sie zur Frage: ×1,5, sonst ×0,7.</span></div></div>
     <div class="thead"><span class="chip" style="background:#ffe0f0">♥ mag: ${c.like}</span><span>Geduld <span class="hearts">${'❤️'.repeat(Math.max(0,c.patience))}${'🖤'.repeat(Math.max(0,3-c.patience))}</span></span>
     <span class="tlaune" title="Wie spendabel ${c.fem?'sie':'er'} gerade ist. Bessere Laune = Bluff klappt öfter.">Laune <span class="track"><span style="position:absolute;top:0;bottom:0;left:0;width:${mp.toFixed(0)}%;background:var(--yel);transition:width .7s"></span></span></span>${pills.map(x=>`<span class="pill">${x}</span>`).join('')}</div>
     <div class="talkcards">${talkHand(c).map((x,i)=>{const mods=talkMult(c,x).mods.concat(talkChain(c,x)?['🔗 Kette: extra']:[]);
-      return `<button class="tk k-${x.kind}${talkProf(c,x).p<1?' gamble':''}" data-act="line" data-id="${i}"><div class="hd">${TALKKM[x.kind][0]} ${TALKKM[x.kind][1]}${x.kind==='wish'||x.kind==='lie'?' · '+x.tag:''}</div><div class="ln">${x.t}</div><div class="tk-fx">${talkFace(c,x)}</div><div class="rule">${TALKRULE[x.kind](x)}</div>${mods.length&&x.kind!=='calm'&&x.kind!=='hype'?`<div class="mods">${mods.map(y=>`<span>${y}</span>`).join('')}</div>`:''}</button>`;}).join('')}</div>
+      return `<button class="tk k-${x.kind}${talkProf(c,x).p<1?' gamble':''}" data-act="line" data-id="${i}"><div class="hd">${TALKKM[x.kind][0]} ${TALKKM[x.kind][1]}${x.kind==='wish'||x.kind==='lie'?' · '+x.tag:''}${askFits(c,x)?'<span class="fitb">↩ passt</span>':''}</div><div class="ln">${x.t}</div><div class="tk-fx">${talkFace(c,x)}</div><div class="rule">${TALKRULE[x.kind](x)}</div>${mods.length&&x.kind!=='calm'&&x.kind!=='hype'?`<div class="mods">${mods.map(y=>`<span>${y}</span>`).join('')}</div>`:''}</button>`;}).join('')}</div>
     ${T.log.length?`<details class="tlog"><summary>Verlauf</summary><ol>${T.log.map(x=>`<li>${x}</li>`).join('')}</ol></details>`:''}
     <div class="row"><button class="ghost" data-act="tswap" ${T.swapped?'disabled':''}>🔄 Hand tauschen (−1 ❤️, einmal)</button><button class="ghost" data-act="talkdone">Genug geredet: Preis nennen</button></div>`;st.innerHTML=h;
     /* deal-in for new cards only (fresh is cleared, so a re-render doesn't replay it) */
