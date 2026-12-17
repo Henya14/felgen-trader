@@ -1291,7 +1291,11 @@ function renderStage0(){
     h+=`<h3>Hydraulik-Beat ${qh('beat')}</h3><p class="muted" style="margin-top:0">Zeig ${c.fem?'ihr, wie ihre':'ihm, wie seine'} Felgen tanzen. Drück, wenn ein Kreis die <b>gelbe Linie</b> trifft. Der Pfeil sagt dir den Knopf: <b>▲ vorne hoch</b>, <b>▼ hinten hoch</b>, <b>💥 hüpfen</b>${KBD()?' (Pfeiltasten und Leertaste)':''}. Wildes Drücken kostet Punkte.</p>
     <div class="beatlane" id="blane"><i class="bline"></i><div id="bnotes"></div></div>
     <div class="row" id="bpad">${BPADS()}<span id="bjudge" class="big" style="font-size:20px;min-width:120px"></span></div>
-    <div class="row"><button class="big-next" id="bgo">▶ Beat starten</button></div>`;st.innerHTML=h;beatTest(c);return;}
+    <div class="row"><button class="big-next" id="bgo">▶ Beat starten</button></div>`;st.innerHTML=h;
+    /* the lane lives in the street scene, right where the car dances, so eyes stay on one spot; the bubble waits until the beat is over.
+       Inserted after the car, before the bubble's box, which layout rules address as the scene's last child. */
+    {const sc=st.querySelector('.scene'),ln=$('#blane'),cb=sc&&sc.querySelector('.carbox');if(sc&&ln&&cb){sc.classList.add('beat');sc.insertBefore(ln,cb.nextSibling);}}
+    beatTest(c);return;}
   if(c.step==='haggle'&&c.talk&&!c.talk.done){const T=c.talk,mp=talkMood(c),bl=Math.round(talkProf(c,{kind:'lie'}).p*100);
     const pills=[];if(T.round===3)pills.push('🎯 Letzte Runde: alles ×1,5');if(T.chain>=1)pills.push(`🔗 Kette ${T.chain}: nächste Wahrheit bringt extra`);
     if(T.boost)pills.push('📣 Nächster Spruch zählt ×2');if(T.trust)pills.push('🤝 Nächster Bluff +20 % Chance');pills.push(`🎲 Bluff-Chance gerade: ${bl} %`);
@@ -1299,7 +1303,7 @@ function renderStage0(){
     <div class="thead"><span class="chip" style="background:#ffe0f0">♥ mag: ${c.like}</span><span>Geduld <span class="hearts">${'❤️'.repeat(Math.max(0,c.patience))}${'🖤'.repeat(Math.max(0,3-c.patience))}</span></span>
     <span class="tlaune" title="Wie spendabel ${c.fem?'sie':'er'} gerade ist. Bessere Laune = Bluff klappt öfter.">Laune <span class="track"><span style="position:absolute;top:0;bottom:0;left:0;width:${mp.toFixed(0)}%;background:var(--yel);transition:width .7s"></span></span></span>${pills.map(x=>`<span class="pill">${x}</span>`).join('')}</div>
     <div class="talkcards">${talkHand(c).map((x,i)=>{const mods=talkMult(c,x).mods.concat(talkChain(c,x)?['🔗 Kette: extra']:[]);
-      return `<button class="tk k-${x.kind}${talkProf(c,x).p<1?' gamble':''}" data-act="line" data-id="${i}"><div class="hd">${TALKKM[x.kind][0]} ${TALKKM[x.kind][1]}${x.kind==='wish'||x.kind==='lie'?' · '+x.tag:''}</div><div class="tk-fx">${talkFace(c,x)}</div><div class="ln">${x.t}</div><div class="rule">${TALKRULE[x.kind](x)}</div>${mods.length&&x.kind!=='calm'&&x.kind!=='hype'?`<div class="mods">${mods.map(y=>`<span>${y}</span>`).join('')}</div>`:''}</button>`;}).join('')}</div>
+      return `<button class="tk k-${x.kind}${talkProf(c,x).p<1?' gamble':''}" data-act="line" data-id="${i}"><div class="hd">${TALKKM[x.kind][0]} ${TALKKM[x.kind][1]}${x.kind==='wish'||x.kind==='lie'?' · '+x.tag:''}</div><div class="ln">${x.t}</div><div class="tk-fx">${talkFace(c,x)}</div><div class="rule">${TALKRULE[x.kind](x)}</div>${mods.length&&x.kind!=='calm'&&x.kind!=='hype'?`<div class="mods">${mods.map(y=>`<span>${y}</span>`).join('')}</div>`:''}</button>`;}).join('')}</div>
     ${T.log.length?`<details class="tlog"><summary>Verlauf</summary><ol>${T.log.map(x=>`<li>${x}</li>`).join('')}</ol></details>`:''}
     <div class="row"><button class="ghost" data-act="tswap" ${T.swapped?'disabled':''}>🔄 Hand tauschen (−1 ❤️, einmal)</button><button class="ghost" data-act="talkdone">Genug geredet: Preis nennen</button></div>`;st.innerHTML=h;
     /* deal-in for new cards only (fresh is cleared, so a re-render doesn't replay it) */
@@ -1332,6 +1336,8 @@ function beatTest(c){
   const clock=()=>performance.now()/1000;
   let t0=0,started=false,perf=0,good=0,miss=0,junk=0;
   const lane=$('#blane'),notesEl=$('#bnotes'),judgeEl=$('#bjudge'),car=$('#ccar'),kb=KBD();
+  const fig=document.querySelector('.scene.beat>.custfig'),placeLane=()=>{if(my!==token){removeEventListener('resize',placeLane);return;}if(fig&&lane)lane.style.setProperty('--bl',(fig.offsetLeft+fig.offsetWidth+8)+'px');};
+  placeLane();addEventListener('resize',placeLane);if(fig&&!fig.complete)fig.addEventListener('load',placeLane,{once:true});
   /* hop: the pistons shove the body up first (rods slide out), then the whole car leaves the ground for a blink */
   const hop=()=>{if(!car)return;const bd=car.querySelector('.body');bd&&bd.animate([{translate:'0 0'},{translate:'0 -30px',offset:.35},{translate:'0 -30px',offset:.6},{translate:'0 0'}],{duration:260,easing:'ease-out'});
     car.animate([{transform:'translateY(0)'},{transform:'translateY(0)',offset:.3},{transform:'translateY(-12px)',offset:.55},{transform:'translateY(0)'}],{duration:260,easing:'ease-out'});};
