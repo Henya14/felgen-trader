@@ -666,7 +666,7 @@ const ACT={
   dism(id){const i=S.sets.findIndex(x=>x.id==id);if(i<0)return;SK.forEach(k=>S.parts.push(S.sets[i].parts[k]));S.sets.splice(i,1);renderAll();},
   box(id){const i=S.boxes.findIndex(x=>x.id==id);if(i<0)return;const b=S.boxes[i];S.boxes.splice(i,1);
     const ps=SK.map(k=>{let v=null;if(k==='stern'&&Math.random()<.6)v=TYPES[b.type].stern;if(k==='size'&&Math.random()<.6)v=TYPES[b.type].size;return mkPart(k,v,rollTier(-.05),false);});if(S.pack){S.boxes.splice(i,0,b);openPack();return;}S.pack={title:'Altsatz von '+b.from,kind:'schrott',take:2,open:[],pick:[],parts:ps};play('clonk');renderAll();openPack();},
-  build(){if(!S.customer||S.customer.step!=='arrive')return;VIEW='build';play('whoosh');render();scrollTo({top:0,behavior:'smooth'});},
+  fetch(){if(!S.customer||S.customer.step!=='arrive')return;VIEW='build';play('whoosh');render();scrollTo({top:0,behavior:'smooth'});},
   back(){VIEW='scene';render();scrollTo({top:0,behavior:'smooth'});},
   mount(id){const c=S.customer;if(!c||c.step!=='arrive')return;VIEW='scene';scrollTo({top:0,behavior:'smooth'});const i=S.sets.findIndex(x=>x.id==id);if(i<0)return;
     const set=S.sets.splice(i,1)[0];allParts(set).forEach(p=>p.hidden=false);c.set=set;c.m=matchInfo(set,c.wish);c.q=setQ(set);
@@ -830,7 +830,7 @@ const TOURS={
   ['.lager-row','Fertige Sätze landen im Lager. Einen hab ich dir schon hingestellt.'],
   ['[data-act=open]','Wenn du fertig bist: LADEN AUF! Dann kommen die Kunden.']],
  tour2:[['.bubble','Der Kunde sagt, was er will. Je mehr davon passt, desto mehr zahlt er.'],
-  ['[data-act=build]','Hier geht’s in die Werkstatt: Lager und Werkbank.']],
+  ['[data-act=fetch]','Hier geht’s in die Werkstatt: Lager und Werkbank.']],
  tour3:[['.lager-row','Im Lager steht bei jedem Satz, wie viel davon passt. Mit „Montieren“ zeigst du ihm den Satz.'],
   ['.bk-order','Passt nichts? Bau schnell einen. Sein Auftrag steht hier, passende Teile haben ein ♥.']]};
 /* One step at a time: outline the element, scroll it into view, Pops explains. Skipping or finishing marks it done. */
@@ -903,7 +903,7 @@ function renderStage0(){
   const chips=c.m?c.m.c.map(x=>`<span class="chip ${x.ok?'ok':'no'}">${x.ok?'✓':'✗'} ${x.k}</span>`).join(' '):[`Stern: ${c.wish.stern}`,`Größe: ${c.wish.size}`,`Finish: ${c.wish.finish}`].concat(c.wish.lippe?[`Lippe: ${c.wish.lippe}`]:[],c.wish.spinner?['Spinner!']:[]).map(x=>`<span class="chip">${x}</span>`).join(' ');
   let h=`<div class="row" style="justify-content:space-between"><h2>Kunde ${S.served}/${custPerDay()}: ${c.name}${c.vip?' <span class="chip" style="background:var(--yel);font-size:16px">VIP</span>':''}</h2><span class="muted">${T.name} · ${T.car}</span></div>
   <div class="scene${ART==='gemini'?' g':''}">${(()=>{const d=driveIn(c);c._drv=d?1:0;c._out=c.step==='left'?(LEFTC===c?2:(LEFTC=c,1)):0;return '';})()}${ART==='gemini'?`<img class="custfig ${c._drv?'walkin':c._out===1?'walkout':c._out===2?'gone':custReactOnce(c)}${mir(custSrc(c),c.step==='left'?'L':'R')}" src="${custSrc(c)}" alt="">`:''}<div class="carbox${c._drv?' drivein':c._out===1?' driveout':c._out===2?' gone':''}">${carArt(c.type,lv,rim,'ccar')}</div><div style="flex:1;min-width:220px"><div class="bubble">${c.msg}<div style="margin-top:6px">${chips}</div><div class="muted" style="margin-top:4px">${budgetTxt(c)}</div></div></div></div>`;
-  if(c.step==='arrive'){const ok=S.sets.some(x=>matchInfo(x,c.wish).all);h+=`<p class="muted" style="margin:10px 0 0">${S.sets.length?`Im Lager: ${S.sets.length} ${S.sets.length===1?'Satz':'Sätze'}${ok?', einer passt genau!':'.'}`:'Das Lager ist leer: du musst einen Satz bauen.'}</p><div class="row"><button class="go big-next" data-act="build">🔧 Felge holen</button><button class="ghost" data-act="away">Kunde wegschicken</button></div>`;st.innerHTML=h;return;}
+  if(c.step==='arrive'){const ok=S.sets.some(x=>matchInfo(x,c.wish).all);h+=`<p class="muted" style="margin:10px 0 0">${S.sets.length?`Im Lager: ${S.sets.length} ${S.sets.length===1?'Satz':'Sätze'}${ok?', einer passt genau!':'.'}`:'Das Lager ist leer: du musst einen Satz bauen.'}</p><div class="row"><button class="go big-next" data-act="fetch">🔧 Felge holen</button><button class="ghost" data-act="away">Kunde wegschicken</button></div>`;st.innerHTML=h;return;}
   if(c.step==='spin'){
     if(c.spinRes){h+=`<h3>Hydraulik-Beat</h3><p class="big" style="font-size:19px">${c.spinRes}</p><div class="row"><button class="pk big-next" data-act="toHaggle">Weiter: Feilschen!</button></div>`;st.innerHTML=h;return;}
     h+=`<h3>Hydraulik-Beat</h3><p class="muted" style="margin-top:0">Zeig ihm, wie seine Felgen tanzen. Drück, wenn ein Pfeil die <b>gelbe Linie</b> trifft: ▲ Vorne (Pfeil hoch), ▼ Hinten (Pfeil runter), 💥 Hüpf (Leertaste).</p>
