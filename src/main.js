@@ -466,6 +466,58 @@ function fx(t,c){const d=document.createElement('div');d.className='fx';d.textCo
 function modal(html,btns){play('whoosh');sctok++;$('#modal').classList.remove('story');$('#mbox').classList.remove('rollbox');$('#mbox').onclick=null;$('#mbox').innerHTML=`<div class="mscroll">${html}</div>`+(btns.length?`<div class="row" style="margin-top:14px">${btns.map((b,i)=>`<button class="${b.cls||''}" data-mb="${i}">${b.label}</button>`).join('')}</div>`:'');$('#modal').hidden=false;
   $('#mbox').querySelectorAll('[data-mb]').forEach(el=>el.onclick=()=>{$('#modal').hidden=true;btns[+el.dataset.mb].fn&&btns[+el.dataset.mb].fn();if($('#modal').hidden&&QUEUE.length)QUEUE.shift()();});}
 const QUEUE=[];
+/* ---- Feedback: same Cloudflare server and database as Energiewende, marked source "felgen-trader".
+   One id per message: a retry after a failure sends the same id and the server stores it only once;
+   a second click while sending joins the running request. The text stays until the server said ok. */
+const FB_URL='https://energiewende-feedback.henrikeloe.workers.dev';
+const FB_CATS=[{k:'idea',l:'💡 Idee',h:'Was würde das Spiel besser machen?'},{k:'bug',l:'🐛 Fehler',h:'Etwas geht nicht oder sieht falsch aus'},{k:'balance',l:'⚖️ Zu leicht / zu schwer',h:'Geld, Preise, Kunden, Tempo'}];
+const FB={cat:'',text:'',id:'',idFor:'',busy:null,state:'idle',msg:''};
+/* The claude.ai preview may not talk to other servers; only the website (GitHub Pages) and the local dev server can. */
+const fbOnline=()=>/^(127\.0\.0\.1|localhost)$/.test(location.hostname)||location.hostname.endsWith('github.io');
+const fbChars=t=>[...t].length;
+const fbBlock=()=>!FB.cat?'Wähl oben, worum es geht.':fbChars(FB.text.trim())<3?'Schreib ein paar Worte.':fbChars(FB.text)>2000?`Zu lang: höchstens 2000 Zeichen (jetzt ${fbChars(FB.text)}).`:'';
+function fbSend(){
+  if(FB.busy)return FB.busy;
+  if(fbBlock())return Promise.resolve();
+  const m=JSON.stringify([FB.cat,FB.text]);
+  if(!FB.id||FB.idFor!==m){FB.id=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');FB.idFor=m;}
+  const body=JSON.stringify({id:FB.id,category:FB.cat,text:FB.text.trim(),source:'felgen-trader',day:Math.min(99,(S.week-1)*5+Math.min(S.day,4)+1),mode:'',version:`W${S.week} ${(DAYS[S.day]||'Sa').slice(0,2)} ${S.phase}`.slice(0,20)});
+  FB.state='sending';
+  const ctrl=new AbortController(),tm=setTimeout(()=>ctrl.abort(),15000);
+  FB.busy=fetch(FB_URL,{method:'POST',headers:{'Content-Type':'application/json'},body,signal:ctrl.signal}).then(async r=>{
+    if(r.status===200){FB.id='';FB.idFor='';FB.text='';FB.cat='';FB.state='sent';play('cash');return;} /* stored: only now forget text and id */
+    let why='Fehler '+r.status;try{why=(await r.json()).error||why;}catch(e){}
+    FB.state='err';FB.msg=r.status===429?'Gerade zu viele Nachrichten. Warte kurz, dein Text bleibt hier.':'Der Server hat abgelehnt: '+why;
+  }).catch(()=>{FB.state='err';FB.msg='Keine Verbindung. Dein Text bleibt hier, versuch es gleich nochmal.';})
+   .finally(()=>{clearTimeout(tm);FB.busy=null;fbPaint();});
+  fbPaint();
+  return FB.busy;
+}
+function fbPaint(){
+  const box=$('#mbox .fbox');if(!box)return;
+  box.querySelectorAll('.fbcat').forEach(b=>b.classList.toggle('on',b.dataset.k===FB.cat));
+  const ta=box.querySelector('textarea');if(ta&&ta.value!==FB.text)ta.value=FB.text;
+  const why=fbBlock(),line=box.querySelector('.fbline'),go=box.querySelector('.fbgo');
+  const [t,col]=FB.busy?['Wird gesendet …','#555']:FB.state==='sent'&&!FB.text?['✅ Danke! Dein Feedback ist angekommen.','#1f7a3f']:FB.state==='err'?[FB.msg,'#b3261e']:why?[why,'#777']:[`${fbChars(FB.text)} / 2000 Zeichen`,'#777'];
+  line.textContent=t;line.style.color=col;go.disabled=!!why||!!FB.busy;go.textContent=FB.busy?'Sendet …':'Abschicken!';
+}
+function feedback(){
+  if(FB.state!=='err'&&!FB.busy)FB.state='idle';
+  modal(`<h2 style="margin-top:0">💬 Feedback an die Crew</h2>${fbOnline()?`<div class="fbox">
+    <p style="margin:0 0 8px">Was ist dir aufgefallen? Wir lesen jede Nachricht. Mitgeschickt wird nur, wo du im Spiel bist (Woche, Tag), nichts Persönliches.</p>
+    <div class="fbcats">${FB_CATS.map(c=>`<button class="fbcat" data-k="${c.k}" title="${c.h}">${c.l}</button>`).join('')}</div>
+    <textarea maxlength="2400" rows="5" placeholder="Zum Beispiel: Am Mittwoch wollte der Donk-Fahrer 26 Zoll, aber der Händler hatte nie welche."></textarea>
+    <div class="fbline"></div>
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:8px"><button class="ghost fbclose">Schließen</button><button class="go fbgo">Abschicken!</button></div></div>`
+   :`<p>Hier in der Claude-Vorschau darf das Spiel leider nichts verschicken. Feedback geht in der <b>Website-Version</b> des Spiels.</p><div class="row" style="justify-content:flex-end"><button class="go fbclose">Okay</button></div>`}`,[]);
+  const box=$('#mbox');
+  box.querySelector('.fbclose').onclick=()=>{$('#modal').hidden=true;if(QUEUE.length)QUEUE.shift()();};
+  if(!fbOnline())return;
+  box.querySelectorAll('.fbcat').forEach(b=>b.onclick=()=>{FB.cat=b.dataset.k;if(FB.state!=='err')FB.state='idle';play('clonk');fbPaint();});
+  const ta=box.querySelector('textarea');ta.oninput=()=>{FB.text=ta.value;if(FB.state==='sent')FB.state='idle';fbPaint();};
+  box.querySelector('.fbgo').onclick=()=>fbSend();
+  fbPaint();setTimeout(()=>ta.focus(),50);
+}
 const RSHOP=[{k:'cust',n:'Ein Kumpel mehr',t:'Morgen kommt ein Kunde extra.',cost:4,once:true},{k:'disc',n:'Händler-Rabatt',t:'Morgen ist beim Händler alles 30 % billiger.',cost:3,once:true},{k:'kiste',n:'Pops’ Geheimkiste',t:'Eine Jumbo-Kiste, sofort und gratis.',cost:6}]; // scenes waiting until the open window is closed
 
 /* ---------- story scenes: comic panels with figures, caption boxes and speech bubbles ---------- */
@@ -857,6 +909,7 @@ const ACT={
   restart(){if(S.phase==='ending'){newGame();return;}modal('<h2>Neues Spiel?</h2><p>Dein Spielstand wird überschrieben.</p>',[{label:'Ja, neu anfangen',cls:'bad',fn:newGame},{label:'Abbrechen',cls:'ghost'}]);},
   help(){help(()=>{});},
   credits(){credits();},
+  fb(){feedback();},
   sc(i){const r=SC[+i];if(!SND.on){SND.on=true;store.set('felgen-sound','on');renderHUD();}play(r[1],r[2]);},
   hp(n){if(!SND.on){SND.on=true;store.set('felgen-sound','on');renderHUD();}ac();samp(n,{vol:.8});},
   hsel(n){const el=document.querySelector(`[data-act=hsel][data-id="${n}"]`);if(el.checked)HORNSEL.add(n);else HORNSEL.delete(n);store.set('felgen-horns',JSON.stringify([...HORNSEL]));},
@@ -1012,8 +1065,8 @@ function meter(host,{zone,shots=1,label,onTick,onRelease}){
     if(holding){needle+=dir*dt*.75*(1+needle);if(needle>=1){needle=1;dir=-1;}if(needle<=0){needle=0;dir=1;}}
     nd.style.left=needle*100+'%';onTick&&onTick(dt,holding,needle);requestAnimationFrame(loop);})(last);
 }
-document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&keyHold&&e.target.tagName!=='INPUT'){e.preventDefault();keyHold.down();}});
-document.addEventListener('keydown',e=>{if(keyAct&&e.target.tagName!=='INPUT'&&keyAct(e))e.preventDefault();});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&keyHold&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();keyHold.down();}});
+document.addEventListener('keydown',e=>{if(keyAct&&!/INPUT|TEXTAREA/.test(e.target.tagName)&&keyAct(e))e.preventDefault();});
 document.addEventListener('keyup',e=>{if(e.code==='Space'&&keyHold){e.preventDefault();keyHold.up();}});
 
 /* ---------- render ---------- */
@@ -1022,7 +1075,7 @@ function render(){document.body.dataset.view=curView();document.body.dataset.ste
 function renderAll(){render();}
 function renderHUD(){
   const pc=Math.max(0,Math.min(100,Math.round(S.cash/BUILDING*100)));
-  $('#hud').innerHTML=`<span data-act="hud" data-id="cash">💰 ${money(S.cash)}</span><span data-act="hud" data-id="resp">✊ Respekt ${S.respekt}</span><span data-act="hud" data-id="day">📅 Woche ${S.week} · ${S.phase==='bounce'?'Samstag':DAYS[S.day]}</span><span data-act="hud" data-id="rent">🏠 Miete Fr: ${money(rent())}</span>${S.acts.cup||S.cup==='you'?`<span data-act="hud" data-id="cup">🏆 Cup: ${S.cup==='you'?'bei dir':'bei Sterling'}</span>`:''}${S.haiMet?`<span data-act="hud" data-id="house">🏢 Haus<i class="bar"><b style="width:${pc}%"></b></i>${money(BUILDING)}</span>`:''}${S.haiNo?'<span style="color:#ff8a8a">🦈 Chrome-Chain gegenüber</span>':''}<span class="sp"></span><span class="hbtn"><button data-act="snd" class="${SND.on?'':'off'}" title="Ton ${SND.on?'aus':'an'}">🔊</button><button data-act="mus" class="${MUS.on&&SND.on?'':'off'}" title="Musik ${MUS.on&&SND.on?'aus':'an'}">🎵</button><button data-act="credits" title="Wer hat was gemacht">Credits</button><button data-act="help" title="Regeln">Regeln</button><button data-act="restart">Neu</button></span>`;
+  $('#hud').innerHTML=`<span data-act="hud" data-id="cash">💰 ${money(S.cash)}</span><span data-act="hud" data-id="resp">✊ Respekt ${S.respekt}</span><span data-act="hud" data-id="day">📅 Woche ${S.week} · ${S.phase==='bounce'?'Samstag':DAYS[S.day]}</span><span data-act="hud" data-id="rent">🏠 Miete Fr: ${money(rent())}</span>${S.acts.cup||S.cup==='you'?`<span data-act="hud" data-id="cup">🏆 Cup: ${S.cup==='you'?'bei dir':'bei Sterling'}</span>`:''}${S.haiMet?`<span data-act="hud" data-id="house">🏢 Haus<i class="bar"><b style="width:${pc}%"></b></i>${money(BUILDING)}</span>`:''}${S.haiNo?'<span style="color:#ff8a8a">🦈 Chrome-Chain gegenüber</span>':''}<span class="sp"></span><span class="hbtn"><button data-act="snd" class="${SND.on?'':'off'}" title="Ton ${SND.on?'aus':'an'}">🔊</button><button data-act="mus" class="${MUS.on&&SND.on?'':'off'}" title="Musik ${MUS.on&&SND.on?'aus':'an'}">🎵</button><button data-act="credits" title="Wer hat was gemacht">Credits</button><button data-act="help" title="Regeln">Regeln</button><button data-act="fb" title="Ideen, Fehler, Lob ans Team"><span class="fbi">💬 </span>Feedback</button><button data-act="restart">Neu</button></span>`;
   document.documentElement.style.setProperty('--hudh',$('#hud').offsetHeight+'px');}
 const HUDTXT={
  cash:()=>'<b>Dein Geld.</b> Davon kaufst du Teile und Kisten, polierst und zahlst die Miete.',
