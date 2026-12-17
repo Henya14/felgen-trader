@@ -1368,14 +1368,15 @@ function tour(key,list){const replay=!!list,T=TOURS[key],steps=(list||(T&&T.s)||
   if(!replay){S.tips[key]=true;(T.also||[]).forEach(k=>S.tips[k]=true);$('#tip')?.remove();saveGame();}
   const mk=id=>{const d=document.createElement('div');d.id=id;document.body.appendChild(d);return d;};
   const block=mk('tourblock'),spot=mk('tourspot'),box=mk('tour');
-  const dims=[0,1,2,3].map(()=>{const d=document.createElement('div');d.className='tourdim';document.body.appendChild(d);return d;});
+  const dim=document.createElement('div');dim.className='tourdim';document.body.appendChild(dim);const dims=[dim];
   const clear=()=>document.querySelectorAll('.tour-hi').forEach(e=>{e.classList.remove('tour-hi');e.style.removeProperty('--tg');});
   const end=()=>{cancelAnimationFrame(raf);clear();[block,spot,box,...dims].forEach(d=>d.remove());removeEventListener('resize',place);};
   /* the spotlight follows the element every frame (it scrolls and pulses); Pops' box sits below it, or above if there is no room */
   const follow=()=>{if(!el||!el.isConnected){el=steps[i]&&vis(steps[i][0])?document.querySelector(steps[i][0]):null;if(el)el.classList.add('tour-hi');}
-    if(el){const r=el.getBoundingClientRect(),pad=8,L=r.left-pad,T=r.top-pad,W=r.width+2*pad,H=r.height+2*pad;Object.assign(spot.style,{left:L+'px',top:T+'px',width:W+'px',height:H+'px'});
-      /* four dark panels around the hole */
-      [[0,0,'100vw',Math.max(0,T)+'px'],[0,T+H,'100vw',`calc(100vh - ${T+H}px)`],[0,T,Math.max(0,L)+'px',H+'px'],[L+W,T,`calc(100vw - ${L+W}px)`,H+'px']].forEach(([x,y,w,h],k)=>Object.assign(dims[k].style,{left:x+'px',top:y+'px',width:w,height:h}));}
+    if(el){const r=el.getBoundingClientRect(),pad=8,L=Math.round(r.left-pad),T=Math.round(r.top-pad),W=Math.round(r.width+2*pad),H=Math.round(r.height+2*pad);Object.assign(spot.style,{left:L+'px',top:T+'px',width:W+'px',height:H+'px'});
+      /* one dark layer with the hole cut out (evenodd), on whole pixels: four panels side by side left
+         flickering seams across the screen while the spotlight pulsed (P5 feedback, "horizontal line glitches") */
+      dim.style.clipPath=`polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${L}px ${T}px,${L+W}px ${T}px,${L+W}px ${T+H}px,${L}px ${T+H}px,${L}px ${T}px)`;}
     place();raf=requestAnimationFrame(follow);};
   const place=()=>{if(!el)return;const r=el.getBoundingClientRect(),h=box.offsetHeight,below=innerHeight-r.bottom-24,above=r.top-24;
     box.style.top=(below>=h?r.bottom+22:above>=h?r.top-22-h:innerHeight-h-12)+'px';};
