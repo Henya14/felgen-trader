@@ -230,21 +230,24 @@ const MLIST={
   credits:{t:['m_shop_gfunk'],vol:.5,code:'bounce'},
   over:{t:['m_funeral'],once:true,delay:5300,vol:.55}};
 let mtok=0;
-function fadeEl(a,to,ms,done){const from=a.volume,t0=performance.now();(function f(){const k=Math.min(1,(performance.now()-t0)/ms);a.volume=Math.max(0,Math.min(1,from+(to-from)*k));if(k<1)requestAnimationFrame(f);else done&&done();})();}
-function musicStop(ms=500){codeStop();mtok++;const a=MUS.el;MUS.el=null;MUS.list=null;if(a){if(document.hidden)a.pause();else fadeEl(a,0,ms,()=>a.pause());}}
+/* one fade per element at a time: a newer fade cancels the older one, so a fade-out and a fade-in never fight over the volume */
+function fadeEl(a,to,ms,done){const id=a._fade=(a._fade||0)+1,from=a.volume,t0=performance.now();(function f(){if(a._fade!==id)return;const k=Math.min(1,(performance.now()-t0)/ms);a.volume=Math.max(0,Math.min(1,from+(to-from)*k));if(k<1)requestAnimationFrame(f);else done&&done();})();}
+function musicStop(ms=1500){codeStop();mtok++;const a=MUS.el;MUS.el=null;MUS.list=null;if(a){if(document.hidden)a.pause();else fadeEl(a,0,ms,()=>a.pause());}}
 const XFADE=2500;
 function listOf(name){return name&&name.startsWith('pv:')?{t:[name.slice(3)],once:true,vol:.5}:MLIST[name];}
 function musicStart(name){
   if(!name||!MUS.on||!SND.on){musicStop();return;}
   if(document.hidden){if(MUS.el)MUS.el.pause();codeStop();return;}
   if(MUS.list===name){if(MUS.el&&MUS.el.paused&&!MUS.done)MUS.el.play().catch(()=>{});if(MUS.code&&SND.ctx)codeStart(MUS.code);return;}
-  const swap=!!(MUS.el&&!MUS.el.paused);musicStop(swap?XFADE:500);const L=listOf(name);if(!L)return;MUS.list=name;MUS.done=false;MUS.code=null;MUS.i=0;
+  const swap=!!(MUS.el&&!MUS.el.paused);musicStop(swap?XFADE:1500);const L=listOf(name);if(!L)return;MUS.list=name;MUS.done=false;MUS.code=null;MUS.i=0;
   MUS.order=L.shuffle?L.t.slice().sort(()=>Math.random()-.5):L.t.slice();const my=++mtok;
-  const next=()=>{if(my!==mtok)return;if(L.once&&MUS.i>=MUS.order.length){MUS.done=true;MUS.el=null;return;}
+  const next=cross=>{if(my!==mtok)return;if(L.once&&MUS.i>=MUS.order.length){MUS.done=true;MUS.el=null;return;}
     const a=new Audio('audio/'+MUS.order[MUS.i%MUS.order.length]+'.mp4');MUS.i++;a.volume=0;MUS.el=a;
     a.onended=()=>{if(MUS.el===a)next();};
+    /* the next track overlaps the end of this one instead of starting after a gap */
+    if(!L.once)a.ontimeupdate=()=>{if(MUS.el!==a||a._x||!a.duration||a.duration-a.currentTime>XFADE/1000)return;a._x=1;fadeEl(a,0,XFADE,()=>a.pause());next(true);};
     a.onerror=()=>{if(my!==mtok||MUS.el!==a)return;MUS.el=null;if(L.code){MUS.code=L.code;codeStart(L.code);}};
-    a.play().then(()=>fadeEl(a,L.vol,swap&&MUS.i===1?XFADE:700)).catch(()=>{});};
+    a.play().then(()=>fadeEl(a,L.vol,cross||(swap&&MUS.i===1)?XFADE:1500)).catch(()=>{});};
   if(L.delay)setTimeout(next,L.delay);else next();}
 function musicFor(){if(!S)return null;if(S.phase==='intro')return null;if(S.phase==='bounce')return S.bounce&&S.bounce.state==='switch'?null:'bounce';if(S.phase==='customer'&&S.customer&&S.customer.step==='spin'&&!S.customer.spinRes)return null;
   if(S.phase==='ending')return S.ending&&/Akt [45]: Das Haus/.test(S.ending.title)?'party':'over';return S.phase==='morning'?'shop':'street';}
@@ -331,9 +334,12 @@ const budgetTxt=c=>{const ref=TYPES[c.type].budget*(1+.15*(S.week-1)),r=c.budget
 const setTxt=c=>{const ok=c.m.c.filter(x=>x.ok).length;return `Dieser Satz (passt ${ok}/${c.m.c.length}, ${TIERS[c.q]}) bringt so um die <b>${money(c.baseHint||r10(c.base))}</b>. Beat und Sprüche ändern das.`;};
 /* The day's vibe: what today's customers want, pooled and shuffled, without names or counts per person.
    Hot = wanted by two or more, so it's worth building for; a lone wish shows as a quiet chip. */
-function vibes(L){const n={};L.forEach(o=>wishBits(o.wish).forEach(b=>n[b]=(n[b]||0)+1));
+/* How many of a part you own: known loose parts plus the ones already in ready sets (unrevealed ??? parts don't count). */
+const ownCount=(slot,v)=>S.parts.filter(p=>p.slot===slot&&p.v===v&&!p.hidden).length+S.sets.filter(st=>st.parts[slot]&&st.parts[slot].v===v).length;
+function vibes(L){const n={},at={};L.forEach(o=>Object.entries(wishSlots(o.wish)).forEach(([k,v])=>{const b=k==='lippe'?'Lippe '+v:v;n[b]=(n[b]||0)+1;at[b]=[k,v];}));
   const keys=Object.keys(n).sort((a,b)=>n[b]-n[a]||(a<b?-1:1)).slice(0,7);
-  return keys.map(k=>`<span class="vibe ${n[k]>=2?'hot':''}">${n[k]>=2?'🔥 ':''}${k}</span>`).join('');}
+  /* each chip says how many you already have, so you see what to buy without clicking through the Werkbank */
+  return keys.map(k=>{const h=ownCount(...at[k]);return `<span class="vibe ${n[k]>=2?'hot':''}">${n[k]>=2?'🔥 ':''}${k} <b class="own ${h?'':'none'}">${h?`hast ${h}`:'fehlt'}</b></span>`;}).join('');}
 const wishBits=w=>[w.stern,w.size,w.finish,w.lippe?'Lippe '+w.lippe:null,w.spinner?'Spinner':null].filter(Boolean);
 
 /* ---------- drawing ---------- */
@@ -944,7 +950,7 @@ function renderStage0(){
   if(S.phase==='morning'){
     st.innerHTML=`<h2>${DAYS[S.day]}, Woche ${S.week}: Morgens</h2><p class="muted">Erst einkaufen und schrauben, dann Laden auf. Heute kommen ${custPerDay()} Kunden.</p>
     ${(()=>{const L=todaysOrders();return `<h3>🔮 Heute angesagt im Viertel</h3><p class="muted" style="margin:0 0 4px">Das Gerede auf der Straße. Wer genau was will, weiß keiner. Aber das hier ist gerade gefragt:</p><div class="orders vibes">${vibes(L)}</div>${S.perkToday?`<p class="muted">✊ Heute eingelöst: ${S.perkToday.cust?'ein Kunde extra':''}${S.perkToday.cust&&S.perkToday.disc?' · ':''}${S.perkToday.disc?'Händler 30 % billiger':''}</p>`:''}`;})()}
-    <h3>Händler</h3><div class="cards" id="market">${S.market.map((m,i)=>`<div class="card"><div class="mk-pic">${rimSVG(withPH({[m.p.slot]:m.p}),58)}</div><div class="muted">${SLOTS[m.p.slot][0]}</div><div>${partLabel(m.p)}</div><div class="bigprice" style="font-size:22px">${money(m.price)}</div><button class="sm" data-act="buy" data-id="${i}" ${S.cash<m.price?'disabled':''}>Kaufen</button></div>`).join('')||'<span class="muted">Ausverkauft.</span>'}
+    <h3>Händler</h3><div class="cards" id="market">${S.market.map((m,i)=>`<div class="card"><div class="mk-pic">${rimSVG(withPH({[m.p.slot]:m.p}),58)}</div><div class="muted">${SLOTS[m.p.slot][0]}</div><div>${partLabel(m.p)}</div><div class="own-m">Du hast: <b>${ownCount(m.p.slot,m.p.v)}</b></div><div class="bigprice" style="font-size:22px">${money(m.price)}</div><button class="sm" data-act="buy" data-id="${i}" ${S.cash<m.price?'disabled':''}>Kaufen</button></div>`).join('')||'<span class="muted">Ausverkauft.</span>'}
     ${Object.entries(PACKS).map(([k,K])=>`<div class="card hl"><div class="mk-pic">${crateSVG(k,58)}</div><div class="muted">Schrottplatz</div><div><b>${K.name}</b></div><div style="font-size:12px">${K.txt}</div><div class="bigprice" style="font-size:22px">${crateCost(K)} $</div>${S.pack?`<button class="sm" data-act="crate">Offene Kiste</button>`:`<button class="sm" data-act="crate" data-id="${k}" ${S.cash<crateCost(K)?'disabled':''}>Kaufen</button>`}</div>`).join('')}</div>
     <div class="row" style="margin-top:16px"><button class="go" style="font-size:22px" data-act="open">LADEN AUF!</button></div>`;return;}
   if(S.phase==='evening'&&VIEW==='ebuild'){st.innerHTML=`<div class="cstrip"><div class="strip-txt"><h2 style="margin:0">Ein Satz für Samstag</h2><p class="muted" style="margin:2px 0 0">Wähl für jedes Teil eins aus und klick <b>„Satz bauen!“</b>.</p></div></div><div class="row"><button class="ghost" data-act="eback">← Zurück zum Feierabend</button></div>`;return;}
