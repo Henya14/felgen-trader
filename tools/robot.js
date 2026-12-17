@@ -57,11 +57,18 @@ window.ROBOT=(opt={})=>{const SK=['stern','lippe','cap','finish','size'],PC=t=>M
       if(opt.crew!==false){const nB=Object.keys(S.book||{}).length,cm=1+.25*(S.week-1);
         for(const [k,w] of [['promoter',80],['cousine',70]].concat(opt.ivy?[['schrauberin',90]]:[])){ /* only crew it can use: it never polishes above Sauber or repaints */
           if(nB<3&&!S.book[k]&&S.cash>rentAmt*.5+w*cm+150&&has(`[data-act="book"][data-id="${k}"]`))return {act:'book',id:k};}}
-      if(S.day===4){if(!S.sets.length&&has('[data-act="ekeller"]'))return {act:'ekeller'};return {act:'toBounce'};}
+      if(S.day===4){
+        /* no set for Saturday: cellar parts if a slot is empty, then build one at the bench */
+        if(!S.sets.length){if(has('[data-act="ekeller"]'))return {act:'ekeller'};
+          if(has('[data-act="ebuild"]'))return {act:'ebuild'};
+          for(const k of SK){if(S.sel[k])continue;const best=S.parts.filter(p=>p.slot===k).sort((a,b)=>b.tier-a.tier)[0];if(!best)break;
+            if(!has(`[data-act="pick"][data-id="${best.id}"]`))return {act:'tab',id:k};return {act:'pick',id:best.id};}
+          return {act:'build'};}
+        return {act:'toBounce'};}
       return {act:'sleep'};}
     if(S.phase==='bounce'){for(const a of ['bStart','bSwitch','bVerdict','newWeek']){if(has(`[data-act="${a}"]`))return {act:a};}
       return lab(A,/Weiter|Antreten|Urteil|Neue Woche/)||1;}
     return 1;};};
 /* the evening build view has to be left before paying rent */
 window.ROBOT=(r=>opt=>{const f=r(opt),vis=q=>[...document.querySelectorAll(q)].some(e=>!e.disabled&&e.checkVisibility({visibilityProperty:true,opacityProperty:true}));
-  return async ctx=>ctx.S.phase==='evening'&&document.querySelector('#modal').hidden&&vis('[data-act="eback"]')?{act:'eback'}:f(ctx);})(window.ROBOT);
+  return async ctx=>ctx.S.phase==='evening'&&(ctx.S.sets.length||ctx.S.day!==4)&&document.querySelector('#modal').hidden&&vis('[data-act="eback"]')?{act:'eback'}:f(ctx);})(window.ROBOT);

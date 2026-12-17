@@ -83,9 +83,9 @@ button.go{background:var(--grn);color:#fff}button.bad{background:var(--red);colo
 .st-wall{position:absolute;left:0;right:0;top:0;bottom:26cqw;background-color:#7d3b2c;background-image:linear-gradient(#5b2a1f 2px,transparent 2px),linear-gradient(90deg,#5b2a1f 2px,transparent 2px);background-size:40px 20px,40px 40px}
 .st-walk{position:absolute;left:0;right:0;bottom:21cqw;height:5cqw;background:#9a9aa4;border-top:3px solid #000}
 .crowd{position:absolute;left:0;right:0;bottom:23cqw;height:24cqw;display:flex;justify-content:space-around;align-items:flex-end;padding:0 2%;z-index:1}
-.cf{height:100%;width:auto;min-width:0;animation:bob .6s ease-in-out infinite;transform-origin:50% 100%}
+.cf{height:100%;width:auto;min-width:0;animation:crowdbob .6s ease-in-out infinite alternate;transform-origin:50% 100%}@keyframes crowdbob{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-7px) rotate(2deg)}} /* the crowd sways to the music */
 .street.cheer .cf{animation:cheer .28s ease-in-out infinite alternate}@keyframes cheer{to{transform:translateY(-14px) rotate(3deg)}}
-.street.boo .cf{animation:none;transform:translateY(4px) rotate(-5deg);filter:grayscale(.5)}
+.street.boo .cf{animation:boosway 1.4s ease-in-out infinite alternate;filter:grayscale(.35)}@keyframes boosway{from{transform:translateY(3px) rotate(-4deg)}to{transform:translateY(3px) rotate(3deg)}}
 .lights{position:absolute;top:6px;left:0;right:0;display:flex;justify-content:space-around}.lights i{width:10px;height:10px;border-radius:50%;border:1px solid #000;animation:tw2 1.2s ease-in-out infinite}@keyframes tw2{50%{opacity:.35}}
 .graf{position:absolute;left:7%;top:20%;font-family:'Luckiest Guy',Impact;font-size:9cqw;color:#ff3fa4;-webkit-text-stroke:1.5px #000;paint-order:stroke fill;text-shadow:3px 3px 0 #00e5ff;transform:rotate(-6deg);white-space:nowrap}
 .poster{position:absolute;left:28%;top:13%;width:44%;background:#f4f1e6;border:2px solid #000;padding:4px 6px;font-family:'Luckiest Guy',Impact;font-size:4.4cqw;line-height:1.05;text-align:center;color:#d00;transform:rotate(-4deg);box-shadow:3px 3px 0 #000}
@@ -422,3 +422,12 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 @media(max-width:600px){.al-s{width:64px}}
 /* phone: smaller rim on crate cards so the "hast N / 📒 neu" badge sits under the quality line, not on it */
 @media(max-width:600px){.bp-front svg{width:56px;height:56px}}
+
+/* Bounce-Off turns: whose go it is, in big letters */
+.turnbar{font:22px 'Luckiest Guy',Impact,sans-serif;padding:6px 12px;border:3px solid var(--ink);border-radius:10px;margin:6px 0 8px;text-align:center}
+.turnbar.riv{background:#2a2a35;color:#fff}.turnbar.you{background:var(--yel);animation:cardpop .6s cubic-bezier(.2,1.6,.4,1)}
+/* freestyle beat: a ring shrinks onto the dot and meets it on the beat */
+.beatwrap{position:relative;width:64px;height:64px;display:inline-flex;align-items:center;justify-content:center}
+#beat{width:26px;height:26px;border-radius:50%;border:3px solid var(--ink);background:#fff;display:inline-block}
+#bring{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:4px solid var(--pink);opacity:0;pointer-events:none}
+@keyframes bring{from{transform:scale(2.6);opacity:.2}to{transform:scale(1);opacity:1}}
