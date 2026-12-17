@@ -49,4 +49,8 @@ a README in its folder, [CREDITS.md](CREDITS.md) (the full list with links and l
 
 Each track and sound, with its exact credit line and link, is in [`public/audio/README.md`](public/audio/README.md).
 
+## License
+
+The code is under the [MIT License](LICENSE). The media in `public/` are not: each file keeps its own license, listed in the README of its folder and in CREDITS.md.
+
 **Media licenses are separate from the code.** The two Pixabay tracks (`m_shop_lowrider`, `m_shop_gfunk`) are under the [Pixabay Content License](https://pixabay.com/service/license-summary/): they ship here as part of the game and may not be redistributed on their own. Every other asset keeps the license listed for it.
