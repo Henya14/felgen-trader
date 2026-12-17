@@ -283,8 +283,9 @@ function newGame(){SEEN.clear();
      haiMet:false,haiNo:false,cup:'rival',batt:0,today:{sold:0,earned:0},stats:{sold:0,earned:0},bubbles:{},bounce:null,ending:null,acts:{},tips:{}};
   const starter={}; SK.forEach(k=>starter[k]=mkPart(k,{stern:'Wire',lippe:'Flach',cap:'Logo',finish:'Chrom',size:'13"'}[k],k==='lippe'?0:1,false));
   S.sets.push({id:uid++,parts:starter});
-  for(let i=0;i<6;i++){const k=pick(SK);S.parts.push(mkPart(k,null,Math.random()<.5?0:1,false));}
-  S.boxes.push({id:uid++,from:'Pops’ Keller',type:'og'});
+  /* the parts lie on the Werkbank right away (no box to unpack): one per slot, so a full set can be built, plus a few extra */
+  SK.forEach(k=>S.parts.push(mkPart(k,null,Math.random()<.5?0:1,false)));
+  for(let i=0;i<4;i++){const k=pick(SK);S.parts.push(mkPart(k,null,rollTier(.1),false));}
   genMarket();
   say('pops','Kind! Komm her! Ich muss dir was sagen...');
   render();
@@ -662,7 +663,7 @@ const ACT={
     if(S.sel[p.slot]===p.id){S.sel[p.slot]=null;BK.last=`${nm} wieder rausgenommen.`;renderBench();saveGame();return;}
     S.sel[p.slot]=p.id;play('clonk');BK.flash=p.id;
     const nx=SK.find((k,i)=>i>SK.indexOf(p.slot)&&!S.sel[k])||SK.find(k=>!S.sel[k]);
-    BK.last=`✓ <b>${nm}: ${p.v}</b> ist drin.`+(!nx?' Alle 5 Teile drin: jetzt <b>„Satz bauen“</b>!':p.tier<(S.crew.schrauberin?4:2)?' Willst du es polieren? Knopf „Polieren“. Dann: nächstes Teil.':' Unten geht’s zum nächsten Teil.');
+    BK.last=`✓ <b>${nm}: ${p.v}</b> ist drin.`+(!nx?` Alle 5 Teile drin: jetzt <b>${S.phase==='customer'&&S.customer&&S.customer.step==='arrive'?'„Bauen &amp; montieren!“':'„Satz bauen“'}</b>!`:p.tier<(S.crew.schrauberin?4:2)?' Willst du es polieren? Knopf „Polieren“. Dann: nächstes Teil.':' Unten geht’s zum nächsten Teil.');
     renderBench();saveGame();
     /* Auto-jump: wait so the player sees the rim change first; a newer tap or tab click (BK.tok) cancels it. */
     if(BK.auto&&nx){const my=BK.tok;setTimeout(()=>{if(my!==BK.tok||!S.sel[p.slot])return;BK.tab=nx;BK.bounce=nx;BK.last=`✓ <b>${nm}: ${p.v}</b> ist drin. Jetzt: <b>${SLOTS[nx][0]}</b> aussuchen.`;renderBench();},900);}},
@@ -678,7 +679,9 @@ const ACT={
     renderAll();},
   paint(id){const p=S.parts.find(x=>x.id==id);if(!p||S.cash<60)return;S.cash-=60;const o=['Chrom','Gold','Candy'];p.v=o[(o.indexOf(p.v)+1)%3];pow('here','PSCHHHT!',{color:FIN[p.v],size:34});play('spray');say('airbrush',pick(CREW.airbrush.lines),'spray');renderAll();},
   build(){const ps={};for(const k of SK){const p=S.parts.find(x=>x.id===S.sel[k]);if(!p)return;ps[k]=p;}
-    S.parts=S.parts.filter(x=>!SK.some(k=>ps[k]===x));S.sets.push({id:uid++,parts:ps});S.sel={};BK.tab='stern';BK.tok++;BK.last=null;pow('here','ZACK! NEUER SATZ!',{size:28});play('brrt');renderAll();},
+    S.parts=S.parts.filter(x=>!SK.some(k=>ps[k]===x));const set={id:uid++,parts:ps};S.sets.push(set);S.sel={};BK.tab='stern';BK.tok++;BK.last=null;
+    if(S.phase==='customer'&&S.customer&&S.customer.step==='arrive'){ACT.mount(set.id);return;} /* customer waiting: no detour through the Lager */
+    pow('here','ZACK! NEUER SATZ!',{size:28});play('brrt');renderAll();},
   dism(id){const i=S.sets.findIndex(x=>x.id==id);if(i<0)return;SK.forEach(k=>S.parts.push(S.sets[i].parts[k]));S.sets.splice(i,1);renderAll();},
   box(id){const i=S.boxes.findIndex(x=>x.id==id);if(i<0)return;const b=S.boxes[i];S.boxes.splice(i,1);
     const ps=SK.map(k=>{let v=null;if(k==='stern'&&Math.random()<.6)v=TYPES[b.type].stern;if(k==='size'&&Math.random()<.6)v=TYPES[b.type].size;return mkPart(k,v,rollTier(-.05),false);});if(S.pack){S.boxes.splice(i,0,b);openPack();return;}S.pack={title:'Altsatz von '+b.from,kind:'schrott',take:2,open:[],pick:[],parts:ps};play('clonk');renderAll();openPack();},
@@ -872,7 +875,7 @@ const TOURS={
  tour2:[['.bubble','Der Kunde sagt, was er will. Je mehr davon passt, desto mehr zahlt er.'],
   ['[data-act=fetch]','Hier geht’s in die Werkstatt: Lager und Werkbank.']],
  tour3:[['.lager-row','Im Lager steht bei jedem Satz, wie viel davon passt. Mit „Montieren“ zeigst du ihm den Satz.'],
-  ['.bk-order','Passt nichts? Bau schnell einen. Sein Auftrag steht hier, passende Teile haben ein ♥.']]};
+  ['.bk-order','Sein Auftrag steht hier, passende Teile haben ein ♥. Alle 5 Teile drin? „Bauen & montieren!“ und der Satz ist direkt am Auto.']]};
 /* One step at a time: outline the element, scroll it into view, Pops explains. Skipping or finishing marks it done. */
 function tour(key){const steps=TOURS[key];if(!steps||S.tips[key]||$('#tour'))return;let i=0,el=null,raf=0;
   const mk=id=>{const d=document.createElement('div');d.id=id;document.body.appendChild(d);return d;};
@@ -941,7 +944,7 @@ function renderStage0(){
   // customer
   const c=S.customer,T=TYPES[c.type];
   if(c.step==='arrive'&&VIEW==='build'){
-    st.innerHTML=`<div class="cstrip">${ART==='gemini'?`<img class="stripfig${mir(custSrc(c),'R')}" src="${custSrc(c)}" alt="">`:''}<div class="strip-txt"><h2 style="margin:0">Felge für ${c.name}</h2><p class="muted" style="margin:2px 0 0">Nimm einen passenden Satz aus dem Lager und klick <b>„Montieren“</b>. Keiner da? Bau einen an der Werkbank.</p></div></div>
+    st.innerHTML=`<div class="cstrip">${ART==='gemini'?`<img class="stripfig${mir(custSrc(c),'R')}" src="${custSrc(c)}" alt="">`:''}<div class="strip-txt"><h2 style="margin:0">Felge für ${c.name}</h2><p class="muted" style="margin:2px 0 0">Bau einen Satz an der Werkbank: <b>„Bauen &amp; montieren!“</b> setzt ihn direkt aufs Auto. Oder nimm einen fertigen aus dem Lager.</p></div></div>
     <div class="row"><button class="ghost" data-act="back">← Zurück zum Kunden</button></div>`;return;}
   const lv=c.set?Math.max(c.q,c.oldLv):c.oldLv, rim=c.set?c.set.parts:null; // before: tired steel wheels
   const chips=c.m?c.m.c.map(x=>`<span class="chip ${x.ok?'ok':'no'}">${x.ok?'✓':'✗'} ${x.k}</span>`).join(' '):[`Stern: ${c.wish.stern}`,`Größe: ${c.wish.size}`,`Finish: ${c.wish.finish}`].concat(c.wish.lippe?[`Lippe: ${c.wish.lippe}`]:[],c.wish.spinner?['Spinner!']:[]).map(x=>`<span class="chip">${x}</span>`).join(' ');
@@ -986,7 +989,7 @@ function beatTest(c){
   const lane=$('#blane'),notesEl=$('#bnotes'),judgeEl=$('#bjudge'),car=$('#ccar');
   const hop=()=>{car&&car.animate([{transform:'translateY(0)'},{transform:'translateY(-30px)'},{transform:'translateY(0)'}],{duration:320,easing:'ease-out'});};
   const move=k=>{if(!car)return;if(k==='J'){hop();play('pssh');}else carMove(car,k);};
-  const judge=k=>{if(!started||my!==token)return;move(k);const now=(clock()-t0)/SPB;
+  const judge=k=>{if(!started||my!==token)return;move(k);if(k==='V')play('pump');else if(k==='H')play('pssh');else play('bonk',.7);const now=(clock()-t0)/SPB;
     let best=null,bd=9;for(const n of notes)if(!n.j&&n.k===k){const d=Math.abs(n.beat-now)*SPB;if(d<bd){bd=d;best=n;}}
     if(best&&bd<PERF){best.j='p';perf++;judgeEl.textContent='PERFEKT!';pow('#blane','PERFEKT!',{size:26,color:'#ffd23f',fy:.2});}
     else if(best&&bd<GOOD){best.j='g';good++;judgeEl.textContent='gut';}
@@ -1174,12 +1177,14 @@ function renderBench(){
   <div class="bk" style="margin-top:10px"><div class="bk-prev ${full?'':'part-missing'}">${rimSVG(prev(selP),140).replace('<svg ',`<svg class="big${BK.flash?' bump':''}" `)}
     <div class="bk-slots">${SK.map(k=>`<span class="bk-slot ${selP[k]?'ok':''} ${k===T?'on':''}" data-act="tab" data-id="${k}"><span class="ck">✓</span> ${SLOTS[k][0]}</span>`).join('')}</div>
     <div style="font-size:13px;min-height:34px">${full?`Qualität: <b class="tier" style="color:${TCOL[q]}">${TIERS[q]}</b><br><span class="muted" style="font-size:11px">das schlechteste Teil zählt</span>`:`Noch <b>${open.length}</b> ${open.length===1?'Teil':'Teile'} offen`}</div>
-    <button class="go" style="margin-top:8px;width:100%" data-act="build" ${full?'':'disabled'}>${full?'Satz bauen!':`Satz ${5-open.length}/5`}</button>
+    <button class="go" style="margin-top:8px;width:100%" data-act="build" ${full?'':'disabled'}>${full?(canMount?'Bauen & montieren!':'Satz bauen!'):`Satz ${5-open.length}/5`}</button>
     <div class="bk-tools">${tools}</div></div>
   <div><div class="bk-tabs">${SK.map(k=>{const n=S.parts.filter(p=>p.slot===k).length;return `<button class="bk-tab ${k===T?'on':''} ${selP[k]?'done':''} ${BK.bounce===k?'nexttab':''}" data-act="tab" data-id="${k}">${SLOTS[k][0]}<i>${n}</i></button>`;}).join('')}</div>
     <div class="bk-last"><span>${BK.last||'Tipp ein Teil an: es wandert sofort in die große Felge.'}</span></div>
     <div class="bk-chips" data-tab="${T}">${chips}</div>${eil}
-    ${(()=>{const nx=SK.find((k,i)=>i>SK.indexOf(T)&&!selP[k])||SK.find(k=>k!==T&&!selP[k]);return `<button class="bk-next ${selP[T]?'go':''}" data-act="tab" data-id="${nx||''}" ${nx?'':'disabled'}>${nx?`Nächstes Teil: ${SLOTS[nx][0]} →`:full?'Alle Teile drin: jetzt „Satz bauen“!':'Nächstes Teil →'}</button>`;})()}</div></div></div>`;
+    ${(()=>{const nx=SK.find((k,i)=>i>SK.indexOf(T)&&!selP[k])||SK.find(k=>k!==T&&!selP[k]);/* all five in: the bottom button builds too (it used to sit there greyed out) */
+      if(!nx&&full)return `<button class="bk-next go" data-act="build">${canMount?'Alle Teile drin: bauen &amp; montieren!':'Alle Teile drin: Satz bauen!'}</button>`;
+      return `<button class="bk-next ${selP[T]?'go':''}" data-act="tab" data-id="${nx||''}" ${nx?'':'disabled'}>${nx?`Nächstes Teil: ${SLOTS[nx][0]} →`:'Nächstes Teil →'}</button>`;})()}</div></div></div>`;
   const lr=$('.lager-row');if(lr){lr.scrollLeft=keepX;lr.scrollTop=keepY;}const nc=$('.bk-chips');if(nc)nc.scrollTop=keepC;
   BK.flash=null;BK.bounce=null; // animations play once, not on every later re-render
 }
