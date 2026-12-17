@@ -403,3 +403,21 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 #market .card.sold{opacity:.55}
 /* phone: Respekt shop buttons big enough to tap */
 @media(max-width:600px){button[data-act=rshop]{min-height:44px;min-width:96px;font-size:16px}}
+/* Werkbank buttons: action on line 1, "→ Tier · price" on line 2, never broken inside */
+.pc-up .pu2,.pc-sell .pu2{display:block;white-space:nowrap;font:normal 11px/1.25 system-ui,sans-serif;text-transform:none}
+/* Sammelalbum */
+.hud-alb{cursor:pointer}
+.bp-own.new{background:#efe3ff;color:#5b2a9b;border-color:#5b2a9b}
+.alb-new{font-size:11px;color:#5b2a9b;background:#efe3ff;border:1.5px solid #5b2a9b;border-radius:8px;padding:0 4px;white-space:nowrap}
+.mk-hot{font-size:11px;color:#b3261e;font-weight:bold;margin:-2px 0 4px}
+.album{display:flex;flex-direction:column;gap:8px}
+.al-row{border:2px solid var(--ink);border-radius:10px;padding:6px 8px;background:#fffdf5}
+.al-row.full{background:#eafbef}.al-row.glanz{background:linear-gradient(90deg,#fff7d1,#ffe9a8)}
+.al-h{display:flex;justify-content:space-between;font-weight:bold;margin-bottom:4px}.al-h span{font-size:12px}
+.al-st{display:flex;flex-wrap:wrap;gap:6px}
+.al-s{width:78px;display:flex;flex-direction:column;align-items:center;font-size:11px;line-height:1.2;text-align:center}
+.al-s b{font-size:12px}
+.al-s.none{opacity:.55}.al-q{width:44px;height:44px;border:2px dashed #888;border-radius:50%;display:grid;place-items:center;font:bold 20px system-ui;color:#888}
+@media(max-width:600px){.al-s{width:64px}}
+/* phone: smaller rim on crate cards so the "hast N / 📒 neu" badge sits under the quality line, not on it */
+@media(max-width:600px){.bp-front svg{width:56px;height:56px}}
