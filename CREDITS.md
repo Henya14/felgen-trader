@@ -74,6 +74,7 @@ Licenses checked on 2026-12-17 on each page. Files live in `audio/`, cut and con
 | Track | Author | License | In the game |
 |---|---|---|---|
 | [Urban Shop](https://opengameart.org/content/urban-shop) | **MintoDog** | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Shop playlist (`m_shop_urban`) |
+| [Funked Up](https://opengameart.org/content/funked-up) | **Joth** ([opengameart.org/users/joth](https://opengameart.org/users/joth), credit appreciated) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Street playlist, block party, credits roll (`m_shop_funkedup`). Added 2026-12-17, license checked on the page that day. |
 | [Funky Hip Hop Lofi Jam](https://opengameart.org/content/funky-hip-hop-lofi-jam) | **omfgdude** | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Shop playlist (`m_shop_lofi`) |
 
 ### Sound effects: thank-you credits (all [CC0](https://creativecommons.org/publicdomain/zero/1.0/), Freesound)

@@ -42,7 +42,7 @@ a README in its folder, [CREDITS.md](CREDITS.md) (the full list with links and l
 | Folder | What | From | License |
 |---|---|---|---|
 | [`public/art/`](public/art/README.md) | All character pictures (customers, VIPs, crew, Pops, Lil' Spin, Sterling Lux) | Made with **Gemini** (Google) from our prompts | Our own |
-| [`public/audio/`](public/audio/README.md) | Music | Kevin MacLeod (incompetech.com), Of Far Different Nature, jkfite01 (all CC-BY); MintoDog, omfgdude (CC0) | CC-BY 3.0/4.0, CC0 |
+| [`public/audio/`](public/audio/README.md) | Music | Kevin MacLeod (incompetech.com), Of Far Different Nature, jkfite01 (all CC-BY); MintoDog, omfgdude, Joth (CC0) | CC-BY 3.0/4.0, CC0 |
 | [`public/audio/`](public/audio/README.md) | Sound effects and horns | Freesound authors: sevenbsb, nick121087, clubmydia+, Krizin, csnmedia, simkiott, sdroliasnick, magnuswaker, sramse, kirbydx, Breviceps, AmishRob, bone666138 (CC-BY), Mastersoundboy2005, inplay, mcpable, pfranzen, florianreichelt, MoldyMelodies, TheFlakesMaster, exotonestudio, mokasza (CC-BY), zar.265, tonsil5, Snapper4298 | CC0, two CC-BY 4.0 |
 | [`public/fonts/`](public/fonts/README.md) | Font "Luckiest Guy" | Astigmatic | Apache 2.0 |
 | `src/` | Code, cars, rims, comic words, street stage, synthesized sounds | Written with **Claude** (Anthropic) | Our own |
