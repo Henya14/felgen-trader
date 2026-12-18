@@ -572,7 +572,6 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 .rc.up b{color:#1f7a45}.rc.dn b{color:#b3261e}.rc.sum{border-top:2px dashed var(--ink);margin-top:5px;padding-top:7px;font-weight:bold}.rc.you{font-size:19px;font-weight:bold}.rctip{margin:9px 0 0;padding-top:8px;border-top:2px dashed #cbbf93}
 /* talk scene: customer left, you right, the car between, one bubble over each head */
 .duo{--fh:min(58%,250px);position:relative;height:clamp(340px,48vh,430px);border:3px solid var(--ink);border-radius:14px;overflow:hidden;background:linear-gradient(#fdf1d2 0 76%,#1a1a1a 76% 77.5%,#6d6d6d 77.5%)}
-.duo.wait{cursor:pointer}
 .duo>.custfig,.duo>.youfig{position:absolute;bottom:3%;height:var(--fh)!important;width:auto;z-index:2;object-fit:contain;object-position:50% 100%}
 .duo>.custfig{left:3%}.duo>.youfig{right:3%}.duo>.youfig.mir{transform:scaleX(-1)}
 .duo>.carbox{position:absolute;left:50%;bottom:7%;width:min(48%,440px);max-width:none;margin-left:calc(min(48%,440px)/-2);z-index:1}
@@ -617,3 +616,5 @@ body:has(.cta){padding-bottom:84px}
 /* the "passt" tag hangs on the card's top edge: inside the title line it broke in two on long names. Outcomes line up at the bottom of all cards. */
 .talkcards{padding-top:20px}.talkcards .tk{position:relative}.tk .fitb{position:absolute;top:-21px;right:8px;margin:0;font-size:15px;line-height:1.3;padding:1px 9px;white-space:nowrap}.tk .tk-fx{margin-top:auto}
 @media(max-width:600px){.tk .fitb{right:auto;left:8px}} /* cards scroll sideways: the tag must show on a half-visible card */
+.why.last{display:inline-block;font:16px/1.2 "Trebuchet MS",Verdana,sans-serif;letter-spacing:0;padding:3px 10px;border-width:2px;border-left-width:7px;margin-left:8px;vertical-align:middle}
+@media(max-width:600px){.why.last{margin:6px 0 0;font-size:15px}}

@@ -1245,10 +1245,10 @@ const ACT={
   line(i){const c=S.customer;if(TALKBUSY||!c||c.step!=='haggle'||!c.talk||c.talk.done||c.talk.show)return;const T=c.talk;if(!T.hand||!T.hand[+i])return;
     if(c.patience<=0){walkOff(c);return;}
     const el=document.querySelectorAll('#stage .tk')[+i],o=ACT_play(c,+i);saveGame();TALKBUSY=true;
-    const go=()=>{TALKBUSY=false;if(S.customer!==c||c.step!=='haggle'||c.talk.done)return;if(TEXT||BOT)ACT.tnext();else renderStage();};
-    talkShow(c,el,o).then(go,go);},
-  /* "Weiter" after a card: the result stays until the player clicks it away (stored, so a reload shows it again) */
-  tnext(){const c=S.customer;if(TALKBUSY||!c||c.step!=='haggle'||!c.talk||!c.talk.show)return;const T=c.talk;delete T.show;
+    const go=()=>{TALKBUSY=false;if(S.customer!==c||c.step!=='haggle'||c.talk.done)return;ACT.tnext();};
+    talkShow(c,el,o).then(()=>tsleep(TEXT||BOT?0:500)).then(go,go);}, /* half a second to read the answer, then the next question and cards come by themselves */
+  /* After a card: on to the next question, the price or the walk-off. What the last card did stays as one line above the new cards. */
+  tnext(){const c=S.customer;if(TALKBUSY||!c||c.step!=='haggle'||!c.talk||!c.talk.show)return;const T=c.talk;T.last={res:T.show.sh||T.show.res,up:T.show.up};delete T.show;
     if(c.patience<=0){walkOff(c);return;}if(T.round>3){talkDone(c);return;}c.msg=T.ask.t;renderStage();},
   /* Skip: Pops plays the rest for you, always the card with the best odds. Same rules and risks, so a weak set still has no free way out;
      only the last heart is safe, because nobody should lose a customer without having seen why. */
@@ -1511,13 +1511,14 @@ function ACT_play(c,i){const T=c.talk,card=T.hand[i];
     c.msg=fitA===false&&won&&card.kind!=='calm'&&card.kind!=='hype'&&card.kind!=='honest'?fresh('dodge',ANS.dodge):card.kind==='lie'&&!won?card.r:A?fresh(card.kind+(won?'+':'-'),A):'„Hm.“';
     const how=pr.p<1?(won?`🍀 geklappt (${Math.round(pr.p*100)} %)`:`💥 daneben (${Math.round(pr.p*100)} %)`):'';
     T.log.push(`<b>${card.tag}</b>: ${[how,...mods].filter(Boolean).join(' · ')}${atFloor?' = Laune am Boden':d?` = <b style="color:${d>0?'#1f9e4f':'#b3261e'}">${usd(dd)}</b>`:card.kind==='calm'?' +1 ❤️':' ×2 aktiv'}${c.patience<p0?' · −1 ❤️':''}`);
-    (T.chat=T.chat||[]).push({q:T.ask?T.ask.t:'',a:card.t,r:c.msg,fit:fitA,res:talkWhy(c,{kind:card.kind,tag:card.tag,p:pr.p,won,d,dd,atFloor,heart:c.patience<p0,fit:fitA}),up:d>0||card.kind==='calm'||card.kind==='hype',n:TALKKM[card.kind][1]+(card.kind==='wish'||isBluff(card.kind)?' ('+card.tag+')':''),dd:Math.round(dd)});
+    const out={kind:card.kind,tag:card.tag,p:pr.p,won,d,dd,atFloor,heart:c.patience<p0,fit:fitA};
+    (T.chat=T.chat||[]).push({q:T.ask?T.ask.t:'',a:card.t,r:c.msg,fit:fitA,res:talkWhy(c,out),up:d>0||card.kind==='calm'||card.kind==='hype',n:TALKKM[card.kind][1]+(card.kind==='wish'||isBluff(card.kind)?' ('+card.tag+')':''),dd:Math.round(dd)});
     T.deck=T.deck.filter(x=>x.id!==card.id);T.round++;
     /* the two unplayed lines stay; only the played slot gets a fresh card from the deck */
     {const rest=T.deck.filter(x=>!T.hand.some(h=>h.id===x.id));T.hand.splice(+i,1);if(rest.length){T.hand.splice(+i,0,talkDraw(c,T.hand));T.fresh=+i;}else T.fresh=null;}
     if(T.round<=3)T.ask=talkAsk(c); /* the next question is asked after the reaction has played */
     const x=T.chat[T.chat.length-1];
-    T.show={a:x.a,r:x.r,res:x.res,up:x.up,face:`art/cust_${custFig(c)}_${d<0?'angry':d>=.15?'laugh':d>0?'happy':'talk'}.webp`};
+    T.show={a:x.a,r:x.r,res:x.res,sh:talkWhy(c,out,1),up:x.up,face:`art/cust_${custFig(c)}_${d<0?'angry':d>=.15?'laugh':d>0?'happy':'talk'}.webp`};
     return {p:pr.p,u,won,d,dd,atFloor,kind:card.kind,how};}
 let TALKBUSY=false;
 const tsleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -1561,11 +1562,12 @@ async function talkShow(c,el,o){const f=tFig(),yb=$('#stage .dyou'),yf=$('#stage
     if(o.d<=-.1)$('#stage').animate([{transform:'none'},{transform:'translate(-7px,2px)'},{transform:'translate(7px,-2px)'},{transform:'translate(-4px,1px)'},{transform:'none'}],{duration:300});}
   await tsleep(60);}
 /* One plain sentence after every card: what happened to the money, and why. */
-function talkWhy(c,o){const er=c.fem?'Sie':'Er',m=Math.abs(Math.round(o.dd)),h=o.heart?` ${er} verliert Geduld (−1 ❤️).`:'';
+function talkWhy(c,o,short){const er=c.fem?'Sie':'Er',m=Math.abs(Math.round(o.dd)),h=o.heart?` ${er} verliert Geduld (−1 ❤️).`:'';
   if(o.kind==='calm')return '❤️ Kaffee hilft: Geduld +1.';if(o.kind==='hype')return '📣 Pops hilft: Deine nächste Karte zählt doppelt.';
-  if(o.kind==='honest')return `🤲 Ehrlich gewesen: ${er} zahlt ${m} $ weniger, dafür kein Risiko.`;
+  if(o.kind==='honest')return short?`🤲 Ehrlich gewesen: <b>−${m} $</b>`:`🤲 Ehrlich gewesen: ${er} zahlt ${m} $ weniger, dafür kein Risiko.`;
   const why=o.p<1?(o.won?(isBluff(o.kind)?'Bluff geglaubt':'Riskiert und geklappt'):(isBluff(o.kind)?'Beim Bluffen erwischt':'Riskiert und daneben')):o.kind==='wish'?'Stimmt, genau so bestellt':'Kommt gut an',
     f=o.fit===true&&o.won?', und es war die Antwort auf die Frage':o.fit===false&&o.won?', aber an der Frage vorbei':'';
+  if(short)return `${o.dd<0||!o.won?'👎':'👍'} ${why}: <b>${o.dd<0?'−':'+'}${m} $</b>${o.heart?' · −1 ❤️':''}`;
   return m?`${o.dd>0?'👍':'👎'} ${why}${f}: ${er} zahlt <b>${m} $ ${o.dd>0?'mehr':'weniger'}</b>.${h}`:`${o.dd<0||!o.won?'👎':'👍'} ${why}: ${o.won?`mehr als ${money(c.max)} gibt ${er.toLowerCase()} nicht aus.`:'am Preis ändert sich nichts.'}${h}`;}
 /* The receipt after a talk: from the bare set to the most the customer would have paid, step by step, then your price and one tip.
    Every row is the stored difference of two limits, so the rows always add up to the limit. */
@@ -1779,7 +1781,7 @@ function duoYou(c){const T=c.talk,x=T.show;
   if(T.done)return c.lastOffer?{t:`„${money(c.lastOffer)}.“`,m:'talk'}:{t:'Nenn deinen Preis …',m:'smug',hint:1};
   return {t:'Was sagst du? Nimm eine Karte.',m:'think',hint:1};}
 function duoScene(c,lv,rim,chips){const y=duoYou(c);c._out=c.step==='left'?(LEFTC===c?2:(LEFTC=c,1)):0;
-  return `<div class="duo${c.talk.show?' wait':''}"${c.talk.show?' data-act="tnext"':''}><div class="carbox${c._out===1?' driveout':c._out===2?' gone':''}">${carArt(c.type,lv,rim,'ccar',c.paint,{vip:c.vip,acc:accOf(c)})}</div>
+  return `<div class="duo"><div class="carbox${c._out===1?' driveout':c._out===2?' gone':''}">${carArt(c.type,lv,rim,'ccar',c.paint,{vip:c.vip,acc:accOf(c)})}</div>
     ${custImg(c,'custfig '+(c._out===1?'walkout':c._out===2?'gone':''))}${figImg('spin',y.m,'youfig','L')}
     <div class="db dcust"><span class="bmsg">${c.msg}</span></div><div class="db dyou${y.hint?' hint':''}"${y.t?'':' hidden'}>${y.t}</div></div><div class="wishrow notype">${chips}</div>`;}
 function renderStage(){renderStage0();{const c=S.customer,m=$('#stage .bmsg'),f=$('#stage .custfig,#stage .stripfig');if(c&&f)custSwap(f,c,c.talk&&c.talk.show&&c.talk.show.face||custSrc(c));if(c&&m)typeNew(m,'c:'+c.name);}maybeTour();}
@@ -1848,8 +1850,8 @@ function renderStage0(){
     if(T.boost)pills.push('📣 Nächster Spruch zählt doppelt');if(T.trust)pills.push('🤝 Nächster Bluff +20 % Chance');
     if(!T.ask)T.ask=talkAsk(c); /* older saves */
     const skip=`<button class="ghost" data-act="tskip">⏩ Überspringen: Pops redet für dich</button>`;
-    h+=`<h3>Sprüche-Battle · Runde ${Math.min(T.show?T.round-1:T.round,3)}/3 ${qh('talk')}</h3>`;
-    if(T.show){h+=`<div class="tres"><div class="why ${T.show.up?'up':'dn'}">${T.show.res}</div><div class="row still"><button class="pk big-next" id="tnext" data-act="tnext">${c.patience<=0?'Weiter':T.round>3?'Weiter: Preis nennen':'Weiter'} ▸</button>${c.patience>0&&T.round<=3?skip:''}</div></div>`;st.innerHTML=h;$('#tnext').focus({preventScroll:true});return;}
+    h+=`<h3>Sprüche-Battle · Runde ${Math.min(T.show?T.round-1:T.round,3)}/3 ${qh('talk')}${!T.show&&T.last?` <span class="why last ${T.last.up?'up':'dn'}">${T.last.res}</span>`:''}</h3>`;
+    if(T.show){h+=`<div class="tres"><div class="why ${T.show.up?'up':'dn'}">${T.show.res}</div></div>`;st.innerHTML=h;if(!TALKBUSY)setTimeout(()=>ACT.tnext(),900); /* only after a reload in the middle of a card; tnext ignores a second call */return;}
     h+=`
     <div class="thead"><span class="chip" style="background:#ffe0f0">♥ mag: ${c.like}</span><span>Geduld <span class="hearts">${'❤️'.repeat(Math.max(0,c.patience))}${'🖤'.repeat(Math.max(0,3-c.patience))}</span></span>
     <span class="tlaune" title="Wie spendabel ${c.fem?'sie':'er'} gerade ist. Bessere Laune = Bluff klappt öfter.">Laune <span class="track"><span style="position:absolute;top:0;bottom:0;left:0;width:${mp.toFixed(0)}%;background:var(--yel);transition:width .7s"></span></span></span>${pills.map(x=>`<span class="pill">${x}</span>`).join('')}</div>
