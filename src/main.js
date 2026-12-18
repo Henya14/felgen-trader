@@ -48,7 +48,7 @@ const TQ=TEXT?new URLSearchParams(location.search):null;if(TQ&&TQ.get('rent'))RE
 const BUILDING=TQ&&+TQ.get('house')||3000; /* the most the house can cost */
 /* The race (Akt 4): the police leave at most 65 % of the cash and never more than BUILDING-RACEGAP; on Monday the landlord asks
    for what is left plus RACEGAP. So the house always costs about one good Monday more than you have, for rich and poor alike. */
-const RACEGAP=TQ&&+TQ.get('gap')||600;
+const RACEGAP=TQ&&+TQ.get('gap')||480;
 const POLISH=[10,45,160,400];
 /* Wages, polishing and crates grow with the week as fast as the customers' budgets (GROW). It was .25: costs outran income, and
    0 of 10 bot runs bought the house in 6 weeks (Henrik, 2026-12-18: 10 %). */
@@ -1856,7 +1856,9 @@ const trickCard=(B,id='')=>{const c=CHEATS.find(x=>x.k===B.cheat.k);if(!c)return
 /* Deep lips and big wheels hop higher: 26" +6 %, 18" +3 %, Bodenlos +5 %, Tief +2.5 %. */
 const hopBonus=set=>{if(!set)return 1;const z=set.parts.size.v,l=set.parts.lippe.v;return 1+(z==='26"'?.06:z==='18"'?.03:0)+(l==='Bodenlos'?.05:l==='Tief'?.025:0);};
 const bestSet=()=>S.sets.slice().sort((a,b)=>setQ(b)-setQ(a))[0];
-function newBounce(){const ch=pick(CHEATS);return {state:'ready',cheat:ch,countered:!!S.crew[ch.crew],rivalHop:Math.round(52+(mustWin()?1:S.week)*6+rnd(0,8)),
+/* The rematch is a real second chance: Sterling eats popcorn and takes it easy. Shown on the start screen and in the verdict. */
+const POPCORN={hop:8,pts:20},popcorn=()=>!!S.retry&&mustWin();
+function newBounce(){const ch=pick(CHEATS);return {state:'ready',cheat:ch,countered:!!S.crew[ch.crew],rivalHop:Math.round(52+(mustWin()?1:S.week)*6+rnd(0,8))-(popcorn()?POPCORN.hop:0),
   combo:Array.from({length:Math.min(3+S.week,8)},()=>pick(Object.keys(MV))),best:0,burst:false,correct:0,free:0};}
 function carMove(el,m,hold=420,tr=.12){el=el.querySelector('.body')||el;const T={V:['rotate(-16deg)',pivAt(el,'V')],H:['rotate(12deg)',pivAt(el,'H')],L:['translateY(-12px) rotate(-4deg)','170px 102px'],R:['translateY(-12px) rotate(4deg)','170px 102px']}[m];
   el.style.transition=`transform ${tr}s`;el.style.transformOrigin=T[1];el.style.transform=T[0];
@@ -1886,7 +1888,7 @@ function renderBounce(st){
   if(!best){st.innerHTML=`<h2>Samstag: BOUNCE-OFF!</h2><p>Du hast keinen fertigen Satz. Ohne Felgen kein Hüpfen.${holder?' Der Cup geht kampflos an Sterling Lux.':''} Pops schämt sich. Leise.</p><button class="go" data-act="bSkip">Weiter: neue Woche</button>`;return;}
   allParts(best).forEach(p=>p.hidden=false);const q=setQ(best);
   if(B.state==='ready'){st.innerHTML=`<h2>${S.retry&&mustWin()?'Sonntag: REVANCHE':'Samstag: BOUNCE-OFF'} um den Pimp-Cup ${qh('bounce')}</h2>
-    ${mustWin()?`<div class="warnbox" style="background:#ffd9d9;font-size:17px"><b>${S.retry?'Letzte Chance!':'Heute musst du gewinnen!'}</b> Verlierst du, ist dein Respekt weg und das Spiel vorbei.</div>`:''}
+    ${mustWin()?`<div class="warnbox" style="background:#ffd9d9;font-size:17px"><b>${S.retry?'Letzte Chance!':'Heute musst du gewinnen!'}</b> Verlierst du, ist dein Respekt weg und das Spiel vorbei.${popcorn()?`<br>🍿 Sterling nimmt dich nicht ernst: Er hat fettige Popcorn-Finger. <b>Er hüpft tiefer und kriegt ${POPCORN.pts} Punkte weniger.</b>`:''}</div>`:''}
     <p>${holder?'Der Cup steht in <b>deinem</b> Schaufenster. Sterling Lux will ihn zurück.':'Der Cup steht seit drei Jahren in Sterling Lux’ Büro. Seine Chrome-Chain-Crew verteidigt ihn.'} Drei Runden: <b>Hop</b>, <b>Switch-Battle</b>, <b>Urteil der Straße</b>.</p>
     <div class="bfacts"><span>🛞 Dein Satz: ${qLabel(best)}</span><span>🔋 <b>${BATT[S.batt].n} Batterien</b></span>${hopBonus(best)>1?`<span>⬆️ Lippe + Größe: <b>Hop +${Math.round((hopBonus(best)-1)*100)} %</b></span>`:''}<span>🏆 Preis: <b>${money(250*S.week)}</b> + der Cup</span></div>
     <div class="bcheat">${trickCard(B)}</div>
@@ -2001,6 +2003,7 @@ function bVerdict(){
   B.you=[['Hop',B.best],['Kombo',B.correct*8],['Freestyle',B.free*3],['Bling',q*6],['Crew',crew*3]];B.come=comeback(B);if(B.come)B.you.push(['Comeback',B.come]);
   B.riv=[['Hop',B.rivalHop],['Kombo',B.combo.length*8],['Bling',18+(mustWin()?0:S.week*4)],...(mustWin()?[]:[['Show',15+S.week*3]])]; /* The must-win Saturday ends the game, so Sterling is weaker there: a Sauber set, 4 batteries and decent rhythm should do it. */ /* P2: week 1 was 155:91 without trying */
   if(S.cup==='you'&&S.cupStreak)B.riv.push(['Revanche',mustWin()?5:15*Math.min(3,S.cupStreak)]); /* r4: 145:87 and 169:105, Sterling was never close */
+  if(popcorn())B.riv.push(['Popcorn-Finger',-POPCORN.pts]);
   if(!B.countered){if(B.cheat.k==='bribe')B.riv.push(['Umschlag',15]);if(B.cheat.k==='poster')B.you.push(['Fake-Plakat',-10]);}
   B.ys=B.you.reduce((a,x)=>a+x[1],0);B.rs=B.riv.reduce((a,x)=>a+x[1],0);B.win=B.ys>B.rs;B.had=S.cup==='you';B.prize=250*S.week;
   if(B.win){S.cash+=B.prize;S.respekt+=2;S.cupStreak=(S.cup==='you'?(S.cupStreak||0):0)+1;S.cup='you';}else{S.cup='rival';S.cupStreak=0;}
