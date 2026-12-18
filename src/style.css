@@ -516,3 +516,5 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 #swmsg{margin:0;min-width:0;width:100%;text-align:center;min-height:1.3em;flex-basis:auto}
 #beat,#bring{width:32px;height:32px}#bring{margin:-16px 0 0 -16px}
 .own-m{margin-bottom:5px}
+/* five figures in the raid scene: keep them in one row on a phone */
+@media(max-width:600px){.sc-figs:has(img:nth-child(5)){gap:2px}.sc-figs:has(img:nth-child(5)) img{height:21vw}}
