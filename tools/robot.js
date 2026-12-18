@@ -15,7 +15,16 @@ window.ROBOT=(opt={})=>{const SK=['stern','lippe','cap','finish','size'],PC=t=>M
       const g=ok.find(x=>/Gisela/.test(x.a));if(g)return g.i+1;
       if(ok.length)return ok[0].i+1;return lab(A,/Würde/)||1;}
     const rentAmt=TXT.rentNow(),reserve=S.day>=3?rentAmt:rentAmt*.4;
+    const setq=st=>Math.min(...SK.map(k=>st.parts[k].tier)),keep=S.day>=2?S.sets.slice().sort((a,b)=>setq(b)-setq(a)).find(st=>setq(st)>=2):null; /* the cup set: not sold from Wednesday on */
     if(S.phase==='morning'){
+      /* from Wednesday: one Sauber set for Saturday, built before the shop opens */
+      if(opt.cup!==false&&S.day>=2&&!keep&&SK.every(k=>S.sel[k]||S.parts.some(p=>p.slot===k))){
+        const top=k=>S.parts.filter(p=>p.slot===k).sort((a,b)=>b.tier-a.tier)[0],cur=k=>S.sel[k]?S.parts.find(p=>p.id===S.sel[k]):top(k);
+        const cost=SK.reduce((a,k)=>a+[65,45,0,0,0][cur(k).tier]*TXT.costMult(),0);
+        if(S.cash>cost+(S.day>=3?rentAmt*.8:rentAmt*.3))for(const k of SK){const p=S.sel[k]&&S.parts.find(x=>x.id===S.sel[k]);
+            if(!p||p.id!==top(k).id&&p.tier<2)return has(`[data-act="pick"][data-id="${top(k).id}"]`)?{act:'pick',id:top(k).id}:{act:'tab',id:k};
+            if(p.tier<2)return has(`[data-act="polish"][data-id="${p.id}:${p.tier}"]`)?{act:'polish',id:p.id+':'+p.tier}:{act:'tab',id:k};
+            if(k==='size')return {act:'build'};}}
       /* today's crate stock: a Mega when there's money, else Jumbo/Schrott while some slot has fewer than 2 parts */
       const low=SK.some(k=>S.parts.filter(p=>p.slot===k).length<2),cm=TXT.costMult(),buy=(k,min)=>{const i=(S.crates||[]).findIndex(x=>!x.sold&&x.k===k);
         return i>=0&&S.cash>reserve+min*cm&&has(`[data-act="crate"][data-id="${i}"]`)?{act:'crate',id:String(i)}:null;};
@@ -26,7 +35,7 @@ window.ROBOT=(opt={})=>{const SK=['stern','lippe','cap','finish','size'],PC=t=>M
         if(!has('[data-act="tab"]'))return {act:'fetch'};
         const W=TXT.wish();
         const sc=st=>SK.reduce((a,k)=>a+(W[k]&&st.parts[k].v===W[k]?10:0)+st.parts[k].tier,0);
-        const ready=S.sets.slice().sort((a,b)=>sc(b)-sc(a))[0];
+        const ready=S.sets.filter(st=>st!==keep).sort((a,b)=>sc(b)-sc(a))[0];
         /* plan the whole set first: which slots have a part, which would need the courier */
         const bestOf=k=>S.parts.filter(p=>p.slot===k).sort((a,b)=>((W[k]&&b.v===W[k]?10:0)+b.tier)-((W[k]&&a.v===W[k]?10:0)+a.tier))[0];
         const missing=SK.filter(k=>!S.sel[k]&&!bestOf(k));
@@ -52,9 +61,10 @@ window.ROBOT=(opt={})=>{const SK=['stern','lippe','cap','finish','size'],PC=t=>M
       if(has('[data-act="bagopen"]'))return {act:'bagopen'};
       return {act:'next'};}
     if(S.phase==='evening'){
-      /* the goal: buy the house as soon as it can, before rent */
-      if(S.haiMet&&S.cash>=TXT.building&&has('[data-act="house"]:not([disabled])'))return {act:'house'};
+      /* race night: buy the house, or lose it */
+      if(has('[data-act="house"]'))return {act:'house'};if(has('[data-act="giveUp"]'))return {act:'giveUp'};
       if(S.day===4&&S.rentW!==S.week)return {act:'rent'};
+      if(S.week>=2&&S.batt<1&&S.cash>(S.day===4?260:rentAmt*.6+250)&&has('[data-act="batt"]'))return {act:'batt'};
       /* crew for tomorrow (opt.crew=false: none): book in this order while the money stays above next rent's share */
       if(opt.crew!==false){const nB=Object.keys(S.book||{}).length,cm=TXT.costMult();
         for(const [k,w] of [['promoter',80],['cousine',70]].concat(opt.ivy?[['schrauberin',90]]:[])){ /* only crew it can use: it never polishes above Sauber or repaints */

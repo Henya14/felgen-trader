@@ -97,8 +97,8 @@ button.go{background:var(--grn);color:#fff}button.bad{background:var(--red);colo
 .street.strip{padding-top:120px}.street.strip .crowd{bottom:8px;height:88%}.street.strip .st-wall{bottom:12px}.street.strip .st-walk{bottom:0;height:12px}.street.strip .boombox{bottom:8px;height:30px;width:52px}.street.strip .boombox i{width:20px;height:20px}
 .conf{position:fixed;top:-14px;width:9px;height:14px;z-index:58;pointer-events:none;border:1px solid #000;animation:conf 2.5s linear forwards}
 @keyframes conf{to{transform:translate(var(--x),106vh) rotate(720deg)}}
-.nm{font-family:'Luckiest Guy',Impact,"Arial Black";font-size:17px}.rl{font-size:11px;color:#555}
-.bub{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:7px 9px;font-size:13px;margin-top:10px;text-align:left;position:relative}.bub.fresh{animation:fadein .35s}@keyframes fadein{from{opacity:0}}
+.nm{font-family:'Luckiest Guy',Impact,"Arial Black";font-size:17px}.rl{font-size:13px;color:#555}
+.bub{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:7px 9px;font-size:14px;margin-top:10px;text-align:left;position:relative}.bub.fresh{animation:fadein .35s}@keyframes fadein{from{opacity:0}}
 .bub:before{content:"";position:absolute;top:-11px;left:26px;border:9px solid transparent;border-bottom-color:var(--ink);border-top:0}
 @keyframes pop{0%{transform:scale(.6)}80%{transform:scale(1.05)}100%{transform:scale(1)}}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -110,7 +110,7 @@ button.go{background:var(--grn);color:#fff}button.bad{background:var(--red);colo
 .card.lg .lgbox{font-size:30px;width:52px;text-align:center;flex:none}
 .card{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:8px;min-width:150px;text-align:center}
 .card.hl{background:#fff6c9}
-.chip{display:inline-flex;align-items:center;gap:4px;border:2px solid var(--ink);border-radius:8px;padding:2px 6px;background:#fff;font-size:12px;margin:2px 0}
+.chip{display:inline-flex;align-items:center;gap:4px;border:2px solid var(--ink);border-radius:8px;padding:2px 6px;background:#fff;font-size:14px;margin:2px 0}
 .chip.ok{background:#c9f5d6}.chip.no{background:#ffd1d1;text-decoration:line-through}
 .tier{font-weight:bold}
 .bp.picked .bp-front{outline:4px solid #2fbf71;outline-offset:2px}.bp-tick{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);background:#2fbf71;color:#fff;border:2px solid var(--ink);border-radius:9px;padding:0 7px;font:bold 11px system-ui;display:none}.bp.picked .bp-tick{display:block}
@@ -139,10 +139,10 @@ button.go{background:var(--grn);color:#fff}button.bad{background:var(--red);colo
 .bp.open .bp-word{animation:stamp .5s .35s forwards}
 @keyframes stamp{0%{opacity:0;transform:translateX(-50%) rotate(-8deg) scale(2.2)}100%{opacity:1;transform:translateX(-50%) rotate(-8deg) scale(1)}}
 .bk-next{width:100%;margin-top:8px;min-height:44px;font-size:16px}
-.bk-last{margin:10px 0 0;padding:6px 10px;border-radius:9px;background:#eef8f5;border:2px solid #1f9e8f;font-size:13px;line-height:1.3;height:50px;box-sizing:border-box;display:flex;align-items:center;overflow:hidden}
+.bk-last{margin:10px 0 0;padding:6px 10px;border-radius:9px;background:#eef8f5;border:2px solid #1f9e8f;font-size:15px;line-height:1.3;height:50px;box-sizing:border-box;display:flex;align-items:center;overflow:hidden}
 /* Order of the current customer, shown right where you build; sticks to the top while you scroll the Baukasten */
 .bk-order{position:sticky;top:0;z-index:6;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;background:#fff0f8;border:2px solid #ff3fa4;border-radius:10px;padding:5px 8px;margin-top:8px;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.12)}
-.bk-order .chip{cursor:pointer;text-decoration:none}.bo-say{flex-basis:100%;font-size:13px;line-height:1.35}.bk-order .chip.no{text-decoration:none}
+.bk-order .chip{cursor:pointer;text-decoration:none}.bo-say{flex-basis:100%;font-size:15px;line-height:1.35}.bk-order .chip.no{text-decoration:none}
 .pc{position:relative}.pc.w{border-color:#ff3fa4;background:#fff5fb}.pc .wish{position:absolute;top:-8px;right:-4px;background:#ff3fa4;color:#fff;border:2px solid var(--ink);border-radius:8px;font:bold 10px system-ui;padding:0 4px}
 /* Guided tour: the page is dimmed and blocked, a spotlight sits on one element (which gently grows and shrinks), Pops explains next to it. */
 #tourblock{position:fixed;inset:0;z-index:63;cursor:default}
@@ -165,9 +165,9 @@ button.go{background:var(--grn);color:#fff}button.bad{background:var(--red);colo
 .bag{display:flex;gap:12px;align-items:center;background:#fff6d6;border:3px solid var(--ink);border-radius:14px;padding:10px 12px;margin:8px 0 12px;box-shadow:3px 3px 0 var(--ink);animation:bagin .5s cubic-bezier(.2,1.4,.4,1)}
 .bag-ic{flex:none;animation:bagbob 1.6s ease-in-out infinite}@keyframes bagin{from{transform:translateX(-40px);opacity:0}}@keyframes bagbob{50%{transform:translateY(-4px) rotate(-3deg)}}
 @media (prefers-reduced-motion:reduce){.bag,.bag-ic{animation:none}}
-.orders{display:grid;gap:6px;margin:4px 0 8px}.orders.vibes{display:flex;flex-wrap:wrap;gap:6px}.vibe{display:inline-block;padding:4px 10px;border:2px solid var(--ink);border-radius:20px;background:#fff;font-size:13px}.vibe.hot{background:#fff0d6;border-color:#e08a00;font-weight:bold}.order{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:5px 8px;font-size:13px}.order .chip{font-size:12px;margin:1px}
+.orders{display:grid;gap:6px;margin:4px 0 8px}.orders.vibes{display:flex;flex-wrap:wrap;gap:6px}.vibe{display:inline-block;padding:4px 10px;border:2px solid var(--ink);border-radius:20px;background:#fff;font-size:15px}.vibe.hot{background:#fff0d6;border-color:#e08a00;font-weight:bold}.order{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:5px 8px;font-size:13px}.order .chip{font-size:12px;margin:1px}
 .lager-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.lager-row>.card.lg{flex:0 0 235px}
-.bk-auto{font-size:12px;display:flex;gap:5px;align-items:center;cursor:pointer}
+.bk-auto{font-size:14px;display:flex;gap:5px;align-items:center;cursor:pointer}
 .pc.just{animation:jump .5s}.bk-prev svg.big.bump{animation:jump .55s}
 .bk-tab.nexttab{animation:nexttab 1s}
 @keyframes nexttab{0%,100%{transform:none}25%{transform:translateY(-7px) scale(1.12);box-shadow:0 0 0 5px #ffd23f,3px 3px 0 var(--ink)}55%{transform:none}75%{transform:translateY(-3px)}}
@@ -187,10 +187,10 @@ button.go{background:var(--grn);color:#fff}button.bad{background:var(--red);colo
 .pc{border:2px solid #ccc;border-radius:12px;background:#fafafa;padding:5px 4px;text-align:center;cursor:pointer;font-size:12px;line-height:1.25;transition:transform .1s}
 .pc:hover{transform:translateY(-2px);border-color:#888}.pc.sel{border-color:var(--ink);background:var(--yel);box-shadow:3px 3px 0 var(--ink)}
 .pc svg{display:block;margin:0 auto 2px}
-.bk-order .chip{height:24px;box-sizing:border-box}
+.bk-order .chip{height:27px;box-sizing:border-box}
 @media(max-width:600px){.bk-prev{display:grid;grid-template-columns:118px minmax(0,1fr);gap:4px 10px;align-items:center;padding:8px}.bk-prev svg.big{grid-row:1/span 4;width:118px;height:auto}.bk-prev .bk-slots{margin:0;justify-content:flex-start}.bk-prev>.go{margin-top:2px!important}.bk-prev .bk-tools{justify-content:flex-start;min-height:30px}.bk-chips{min-height:0}}
 @media(max-width:600px){.bk{grid-template-columns:1fr}.bk-chips{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.muted{color:#666;font-size:13px}
+.muted{color:#4d4d4d;font-size:15px}
 .bubble{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:10px 14px;display:inline-block;position:relative;max-width:520px}
 .bubble:after{content:"";position:absolute;bottom:-13px;left:40px;border:11px solid transparent;border-top-color:var(--ink);border-bottom:0}
 .scene{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
@@ -269,12 +269,12 @@ button.big-next{font-size:22px;padding:14px 22px}
 .warnbox{margin:8px 0 4px;padding:10px 12px;border:3px solid var(--ink);border-radius:12px;background:#fff3c4}
 /* Hop swing meter */
 .swingm{max-width:440px;margin:10px 0 0}
-.swl{display:flex;justify-content:space-between;font-size:12px;font-weight:bold}
+.swl{display:flex;justify-content:space-between;font-size:14px;font-weight:bold}
 .swtrack{position:relative;height:22px;border:3px solid var(--ink);border-radius:8px;background:#fff;overflow:hidden}
 #hzone{position:absolute;left:0;top:0;bottom:0;width:25%;background:#7ee2a0}
 #hneedle{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;left:50%;background:var(--ink);border-radius:3px}
 #hneedle.in{background:#1f9e4f;box-shadow:0 0 0 3px #bff5cf}
-.eil{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:8px}.eil .muted{font-size:12px}
+.eil{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:8px}.eil .muted{font-size:14px}
 /* upgrade lives on the picked part; rush order is a real button now */
 .pc-up{display:block;width:100%;margin-top:6px;padding:5px 4px;font-family:inherit;font-size:12px;font-weight:bold;line-height:1.2;border:2px solid var(--ink);border-radius:8px;background:#bfefff;cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
 .pc-up:disabled{opacity:.5;cursor:not-allowed}
@@ -283,13 +283,13 @@ button.big-next{font-size:22px;padding:14px 22px}
 /* stock on the vibe chips and dealer cards */
 .vibe .own,.chip .own{font-size:12px;margin-left:4px;padding:0 6px;border-radius:10px;background:#d6f5e1;color:#0d6b33;border:1.5px solid #0d6b33}
 .vibe .own.none,.chip .own.none{background:#ffe0e0;color:#9b1c1c;border-color:#9b1c1c}
-.own-m{font-size:12px;color:#555}
+.own-m{font-size:14px;color:#555}
 /* Sprüche-Battle cards: effect badge or chance bar on top, line, one-line rule, active bonuses */
 .talkcards .tk{text-box:normal;width:205px;min-height:150px;display:flex;flex-direction:column;gap:6px;text-align:left;background:#fff;color:var(--ink);font-family:"Trebuchet MS",Verdana,sans-serif;font-size:14px;line-height:1.3;padding:9px 10px;text-transform:none;letter-spacing:0;border:3px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink);transition:transform .12s}
 .talkcards .tk:hover{transform:translateY(-5px) rotate(-1deg)}
 .tk .hd{font-weight:bold;font-size:12px}
 .tk .tk-fx{display:flex;flex-direction:column;gap:4px}
-.eff{font-size:13px;line-height:1.25;padding:4px 7px;border-radius:9px;border:2px solid var(--ink)}
+.eff{font-size:15px;line-height:1.25;padding:4px 7px;border-radius:9px;border:2px solid var(--ink)}
 .eff b{font-family:'Luckiest Guy',Impact;font-weight:normal;font-size:17px;letter-spacing:.5px;white-space:nowrap}
 .eff.pos{background:#c8f7d9;color:#0d4f27}.eff.neg{background:#ffd6d6;color:#7d1616}.eff.neu{background:#d8ecff;color:#0b3a66}
 .tk .badge{align-self:flex-start;font-family:'Luckiest Guy',Impact;font-size:19px;padding:2px 7px;border-radius:10px;border:2px solid var(--ink);white-space:nowrap;letter-spacing:.5px}
@@ -298,12 +298,12 @@ button.big-next{font-size:22px;padding:14px 22px}
 .cbar i{position:absolute;left:0;top:0;bottom:0;background:#5fd48c}.cbar em{position:absolute;left:7px;top:1px;font-style:normal;font-weight:bold;font-size:13px}
 .odds{display:flex;gap:6px;flex-wrap:wrap}.odds b{font-family:'Luckiest Guy',Impact;font-size:16px;padding:1px 6px;border-radius:8px;border:2px solid var(--ink);font-weight:normal}
 .odds .w{background:#c8f7d9;color:#0d6b33}.odds .l{background:#ffd0d0;color:#9b1c1c}
-.tk .ln{font-size:14px}.tk .rule{font-size:12px;color:#555;line-height:1.25}
-.tk .mods{display:flex;flex-wrap:wrap;gap:4px}.tk .mods span{font-size:11px;font-weight:bold;background:var(--ink);color:var(--yel);border-radius:8px;padding:1px 6px}
+.tk .ln{font-size:14px}.tk .rule{font-size:14px;color:#555;line-height:1.25}
+.tk .mods{display:flex;flex-wrap:wrap;gap:4px}.tk .mods span{font-size:13px;font-weight:bold;background:var(--ink);color:var(--yel);border-radius:8px;padding:1px 6px}
 .tk.k-wish{border-color:#1f9e4f;box-shadow:3px 3px 0 #1f9e4f}.tk.k-lie,.tk.k-fake{border-color:#b3261e;box-shadow:3px 3px 0 #b3261e}
 .tk.gamble:not(.k-lie):not(.k-fake){background:repeating-linear-gradient(135deg,#fff,#fff 10px,#fffbea 10px,#fffbea 20px)}
 .tk.k-lie,.tk.k-fake{background:repeating-linear-gradient(135deg,#fff6f6,#fff6f6 10px,#ffecec 10px,#ffecec 20px)}
-.pills{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.pills span{font-size:12px;font-weight:bold;background:#fff7d6;border:2px solid var(--ink);border-radius:10px;padding:2px 8px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.pills span{font-size:14px;font-weight:bold;background:#fff7d6;border:2px solid var(--ink);border-radius:10px;padding:2px 8px}
 .tlog{margin:4px 0 8px;font-size:13px;color:#555}.tlog summary{cursor:pointer}.tlog ol{margin:6px 0 0;padding-left:20px}
 .roller{position:fixed;z-index:60;transform:translateX(-50%);pointer-events:none;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 10px 10px;box-shadow:4px 4px 0 var(--ink)}
 .roller .rl{font-family:'Luckiest Guy',Impact;font-size:18px;text-align:center;margin-bottom:4px}
@@ -341,7 +341,7 @@ kbd{display:inline-block;font:bold 12px/1 "Trebuchet MS",Verdana,sans-serif;colo
 .boxbadge{display:inline-block;white-space:nowrap;font-family:"Trebuchet MS",Verdana,sans-serif;font-size:13px;background:var(--pink);color:#fff;border:2px solid var(--ink);border-radius:10px;padding:2px 8px;vertical-align:middle;animation:boxglow 1.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.boxwait,.boxwait .lgbox,.boxbadge{animation:none}}
 
-.est{margin:6px 0 2px;font-size:13px}
+.est{margin:6px 0 2px;font-size:15px}
 .est.wallet{font-size:16px;margin:10px 0 4px;padding:6px 10px;border:2px solid var(--ink);border-radius:10px;background:#fff6d6;display:inline-block} /* the customer's money is the first thing to read */
 .thead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 10px;font-size:14px}
 .thead .tlaune{display:inline-flex;align-items:center;gap:6px}.thead .track{position:relative;display:inline-block;width:150px;height:16px;margin:0}
@@ -356,13 +356,13 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 @media(max-width:600px){.talkcards{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-right:-10px}.talkcards .tk{flex:0 0 74%;width:auto;scroll-snap-align:start;min-height:0}}
 @media(max-width:600px){.bk-order{position:static}} /* phone: the order card scrolled over the rim preview */
 /* Ankauf button on the selected part chip (sits under the polish button) */
-.pc-sell{display:block;width:100%;margin-top:4px;font-size:11px;padding:4px 4px;background:#c8f7d9;box-shadow:2px 2px 0 var(--ink);line-height:1.15}
+.pc-sell{display:block;width:100%;margin-top:4px;font-size:13px;padding:4px 4px;background:#c8f7d9;box-shadow:2px 2px 0 var(--ink);line-height:1.15}
 /* what the set in the preview is worth: fixed height, so the Werkbank doesn't move when the last part goes in */
-.worth{font-size:12px;line-height:1.35;min-height:50px;margin-top:6px;padding:4px 6px;border:2px dashed #c9bfa5;border-radius:8px;background:#fffdf5}
+.worth{font-size:14px;line-height:1.35;min-height:50px;margin-top:6px;padding:4px 6px;border:2px dashed #c9bfa5;border-radius:8px;background:#fffdf5}
 .worth b{color:#0d6b33}
 /* Schaufenster with a set in it */
 .winset{display:flex;flex-direction:column;align-items:center;gap:4px;margin:6px 0;padding:6px;border:2px solid var(--ink);border-radius:10px;background:linear-gradient(#fff9e0,#ffe9a8);box-shadow:inset 0 0 0 3px #fff}
-.winset .rl{font-size:12px;text-align:center}
+.winset .rl{font-size:13px;text-align:center}
 /* the phone hides side-panel text, but the window's price must stay visible */
 @media(max-width:600px){#left .char .winset .rl{display:block}.winset{flex-direction:row;text-align:left}.winset .rl{text-align:left}}
 /* Feedback window */
@@ -410,8 +410,8 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 /* Sammelalbum */
 .hud-alb{cursor:pointer}
 .bp-own.new{background:#efe3ff;color:#5b2a9b;border-color:#5b2a9b}
-.alb-new{font-size:11px;color:#5b2a9b;background:#efe3ff;border:1.5px solid #5b2a9b;border-radius:8px;padding:0 4px;white-space:nowrap}
-.mk-hot{font-size:11px;color:#b3261e;font-weight:bold;margin:-2px 0 4px}
+.alb-new{font-size:13px;color:#5b2a9b;background:#efe3ff;border:1.5px solid #5b2a9b;border-radius:8px;padding:0 4px;white-space:nowrap}
+.mk-hot{font-size:13px;color:#b3261e;font-weight:bold;margin:-2px 0 4px}
 .album{display:flex;flex-direction:column;gap:8px}
 .al-row{border:2px solid var(--ink);border-radius:10px;padding:6px 8px;background:#fffdf5}
 .al-row.full{background:#eafbef}.al-row.glanz{background:linear-gradient(90deg,#fff7d1,#ffe9a8)}
@@ -438,8 +438,8 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 .tchat .cl{max-width:86%;padding:6px 10px;border:2px solid var(--ink);border-radius:12px;font-size:14px;background:#fff}
 .tchat .cl.c{align-self:flex-start;border-bottom-left-radius:2px}.tchat .cl.r{background:#f4f4f4;font-style:italic}
 .tchat .cl.y{align-self:flex-end;background:#e8f6ff;border-bottom-right-radius:2px}.tchat .cl.y.fit{background:#dff7e7}.tchat .cl.y.off{background:#fff0e0}
-.tchat .cl.ask{font-size:18px;background:#fff7d6;border-width:3px;box-shadow:3px 3px 0 var(--ink)}.tchat .cl.ask .muted{display:block;font-size:12px;margin-top:3px}
-.fitb{margin-left:6px;font-size:11px;background:#2fbf71;color:#fff;border:2px solid var(--ink);border-radius:8px;padding:0 5px;vertical-align:middle}
+.tchat .cl.ask{font-size:18px;background:#fff7d6;border-width:3px;box-shadow:3px 3px 0 var(--ink)}.tchat .cl.ask .muted{display:block;font-size:14px;margin-top:3px}
+.fitb{margin-left:6px;font-size:13px;background:#2fbf71;color:#fff;border:2px solid var(--ink);border-radius:8px;padding:0 5px;vertical-align:middle}
 
 /* ?lab: the mechanics lab */
 #labbar{position:fixed;left:10px;bottom:10px;z-index:900;background:#1d1d24;color:#fff;border:3px solid #000;border-radius:12px;padding:6px 8px;font-size:14px;display:flex;gap:6px;align-items:center;box-shadow:3px 3px 0 #000}
@@ -449,7 +449,7 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 .lab-opt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.lab-opt span{min-width:80px;font-weight:bold}
 .lab-opt button{font-size:13px;padding:3px 10px}.lab-opt button.on{background:var(--yel);box-shadow:inset 0 0 0 2px #000}
 .lab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:14px 0}
-.lab-card{display:flex;flex-direction:column;gap:4px;text-align:left;padding:10px 12px;min-height:72px}.lab-card b{font-size:16px}.lab-card span{font-size:12px;font-weight:normal;opacity:.8}
+.lab-card{display:flex;flex-direction:column;gap:4px;text-align:left;padding:10px 12px;min-height:72px}.lab-card b{font-size:16px}.lab-card span{font-size:14px;font-weight:normal;opacity:.8}
 .hudlab{text-decoration:none;color:inherit}
 
 /* the house in the top bar right after Sterling's scene: this is what you save for */
@@ -479,3 +479,40 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 @media(max-width:600px){.moneyfly b{font-size:36px}}
 /* Faces have different widths: a fixed box (customers: their widest pose, set inline) keeps the car, bubble and texts where they are */
 .custfig,.stripfig,.char .fig{object-fit:contain;object-position:50% 100%}.char .fig{aspect-ratio:.8}
+
+/* Samstagnacht: blue and red light behind the raid scene (slow on purpose: well under 3 flashes a second) */
+#modal.story.cops{animation:cops 1.6s steps(1) infinite}
+@keyframes cops{0%{background:rgba(16,32,120,.94)}50%{background:rgba(110,14,36,.94)}}
+@media(prefers-reduced-motion:reduce){#modal.story.cops{animation:none;background:rgba(16,32,120,.94)}}
+/* the race: your bar and Sterling's */
+#hud .bar.riv b{background:var(--red)}
+.racebox{border:3px solid var(--ink);border-radius:12px;padding:12px;margin:10px 0}
+.rc-row{display:grid;grid-template-columns:72px 1fr 76px;gap:8px;align-items:center;margin-bottom:8px}.rc-row>span{text-align:right;font-weight:bold}
+/* the cup at the block party */
+.street.party .graf{left:3%}.street.party .sterl .bub{top:14%}
+.street.party .pcup{position:absolute;left:80%;top:2%;transform:translateX(-50%);z-index:2;text-align:center}
+.street.party .pcup svg{position:relative;display:block;width:15cqw;height:auto;margin:0 auto;animation:pcup .5s ease-in-out infinite alternate}
+.street.party .pcup b{position:relative;display:inline-block;background:var(--yel);color:#000;border:2px solid #000;border-radius:6px;padding:1px 8px;font-size:clamp(10px,2.2cqw,15px)}
+.pc-rays{position:absolute;left:50%;top:42%;width:26cqw;height:26cqw;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,210,63,.75),rgba(255,210,63,0) 65%)}
+@keyframes pcup{to{transform:translateY(-1.2cqw) rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){.street.party .pcup svg{animation:none}}
+
+/* Bounce-Off: the texts that matter are big. Trick card = what Sterling did + what it does to you */
+.trick{display:flex;gap:12px;align-items:center;margin:10px 0;padding:10px 14px;border:3px solid var(--ink);border-radius:14px;background:#2b1140;color:#fff;font-size:16px;line-height:1.35;box-shadow:4px 4px 0 var(--pink)}
+.trick .tr-ic{font-size:40px;line-height:1}.trick .tr-n{font-family:'Luckiest Guy',Impact;font-size:22px;line-height:1.1;color:var(--yel);margin-bottom:2px}.trick .tr-e{font-weight:bold;color:#ffb3d9;margin-top:3px}
+.trick.ok{background:#0f3d27;box-shadow:4px 4px 0 var(--grn)}.trick.ok .tr-e{color:#a8f0c8}
+#hoptrick{position:relative}.tr-wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;text-align:center;padding:0 10px}#hoptrick:not(.on){box-shadow:none;background:#4a4652}#hoptrick:not(.on) :not(.tr-wait):not(:has(.tr-wait)){visibility:hidden}#hoptrick.on .tr-wait{display:none}#hoptrick.on{animation:trickin .35s ease-out}@keyframes trickin{from{transform:scale(1.12) rotate(-1deg)}}
+.bfacts{display:flex;flex-wrap:wrap;gap:6px 8px;margin:8px 0;font-size:16px}.bfacts>span{border:2px solid var(--ink);border-radius:10px;background:#fff;padding:4px 10px}.bfacts .good{background:#c9f5da}.bfacts .evil{background:#e6d3ff}
+.hleg{font-size:15px;line-height:1.35}.cbhint{font-size:17px;background:#fff7d6;border:3px solid var(--ink);border-radius:12px;padding:8px 12px;margin:8px 0}
+.rivturn .st-ster,.rivturn .oil{visibility:hidden}
+@media(max-width:600px){#hoptrick .tr-t,.bfacts .wide{display:none}.trick{font-size:15px;padding:8px 10px;gap:8px}.trick .tr-ic{font-size:30px}.trick .tr-n{font-size:18px}.bfacts{font-size:15px;gap:5px}.bfacts>span{padding:3px 8px}}
+@media(prefers-reduced-motion:reduce){#hoptrick.on{animation:none}}
+
+/* something worth knowing, not a footnote */
+.tipbox{margin:6px 0 10px;padding:8px 12px;border:2px solid var(--ink);border-radius:12px;background:#e6f6ff;font-size:16px;line-height:1.35}
+.warnbox{font-size:16px;line-height:1.4}.budg{font-size:14px;font-weight:bold;margin-top:2px}
+/* Switch-Battle: circle, arrows and message stacked, each exactly in the middle under the car. The message keeps its line when empty */
+.swrow{flex-direction:column;flex-wrap:nowrap;gap:4px}.swcombo{justify-content:center;flex-wrap:wrap}
+#swmsg{margin:0;min-width:0;width:100%;text-align:center;min-height:1.3em;flex-basis:auto}
+#beat,#bring{width:32px;height:32px}#bring{margin:-16px 0 0 -16px}
+.own-m{margin-bottom:5px}
