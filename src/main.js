@@ -758,7 +758,7 @@ function scene(title,figs,lines,btns){
   if(SEEN.has(title)||matchMedia('(prefers-reduced-motion: reduce)').matches){lines.forEach(([w,t,moods],k)=>{if(moods)Object.entries(moods).forEach(([q,m])=>setMood(q,m));$('#scl-'+k).classList.add('on');});i=lines.length;done();return;}
   SEEN.add(title);setTimeout(show,450);}
 /* Akt 2: before the first Bounce-Off. Pops explains why the cup matters. */
-function actCup(then){S.acts.cup=true;scene('Akt 2: Der Pimp-Cup',[['pops','idle'],['du','idle']],[
+function actCup(then){scene('Akt 2: Der Pimp-Cup',[['pops','idle'],['du','idle']],[
   ['','Freitagabend. Pops holt eine Schuhschachtel vom Schrank. Darin: ein Foto von 1994. Pops, jung, mit Schnauzer, neben einem Pokal aus purem Gold.',{pops:'smug'}],
   ['pops','Der Pimp-Cup, Kind. Der Wanderpokal der Straße. Ich hab ihn sieben Jahre in Folge gehalten. Die Front so hoch, die Tauben haben Miete gezahlt.',{pops:'hyped',du:'shock'}],
   ['du','Und wo ist er jetzt?',{du:'think'}],
@@ -1232,7 +1232,9 @@ const ACT={
   loan(){if(S.phase!=='evening'||S.day!==4||S.loanUsed||S.rentW===S.week)return;const r=rent();if(S.cash>=r)return;S.loanUsed=true;const gap=r-S.cash;
     S.cash=0;S.loan=Math.ceil(gap*1.3/10)*10;S.loanWeek=S.week+1; /* due next Friday, not counted in this week's (paid) rent */fx('GERETTET!');play('cash');say('pops',`Gisela hat bezahlt. Sie will ${money(S.loan)} zurück. Und dass du dir die Haare schneidest.`);
     S.rentW=S.week;render();},
-  toBounce(){if(S.phase!=='evening'||S.day!==4||S.rentW!==S.week||!bestSet())return; /* no set, no start: build one first */ /* only after the rent; the phase check stops a second click */S.phase='bounce';S.crew=S.book||{};S.book={}; /* Friday's booking works the Bounce-Off and Monday */S.bounce=newBounce();render();if(!S.acts.cup)actCup(()=>render());},
+  toBounce(){if(S.phase!=='evening'||S.day!==4||S.rentW!==S.week||!bestSet())return; /* no set, no start: build one first */ /* only after the rent; the phase check stops a second click */
+    if(!S.acts.cup){if($('#modal').hidden)actCup(()=>{S.acts.cup=true;ACT.toBounce();});return;} /* Akt 2 is still Friday: Saturday starts with its button. Told only once the button is pressed, so a reload tells it again; a second click while it is open does nothing */
+    S.phase='bounce';S.crew=S.book||{};S.book={}; /* Friday's booking works the Bounce-Off and Monday */S.bounce=newBounce();render();},
   /* Friday evening without a set and with missing slots: Pops' cellar fills each empty slot with a rusty part, once a week */
   ekeller(){if(S.phase!=='evening'||S.day!==4||bestSet()||SK.every(k=>S.parts.some(p=>p.slot===k)))return;S.ekW=S.week; /* only while a slot is empty: a full set is always buildable */
     SK.forEach(k=>{if(!S.parts.some(p=>p.slot===k)){const p=mkPart(k,pick(SLOTS[k][1]),0,false);p.keller=true;S.parts.push(p);}});play('bonk1');say('pops','Alles aus meinem Keller. Rostig, aber es rollt. Fast.');ACT.ebuild();},
@@ -2002,7 +2004,7 @@ function labStory(k,P){SEEN.clear();P=P||{};const race=(cash,streak)=>{S.cup='yo
   else if(k==='mahn'){at(1,4,'evening',{cash:130,today:{sold:1,earned:90}});render();ACT.rent();}
   else if(k==='rent1'){at(1,4,'evening',{cash:600,today:{sold:2,earned:310}});render();}
   else if(k==='rent2'||k==='mahn2'){at(2,4,'evening',{cash:3850,cup:won1?'you':'rival',cupStreak:won1?1:0,batt:1,today:{sold:3,earned:640}});if(k==='mahn2'||P.rent==='gis'){S.loanUsed=true;S.loan=160;S.loanWeek=2;}render();}
-  else if(k==='cup'){at(1,5,'bounce',{cash:350,rentW:1,acts:{}});S.bounce=newBounce();render();actCup(()=>{render();if(LABO.flow)flowGo(1);});}
+  else if(k==='cup'){at(1,4,'evening',{cash:350,rentW:1,acts:{}});render();actCup(()=>{if(LABO.flow)flowGo(1);else{S.acts.cup=true;ACT.toBounce();}});}
   else if(k==='v1w'||k==='v1l')verd(1,k==='v1w',{cash:300,cup:'rival'});
   else if(k==='v2w'||k==='v2l')verd(2,k==='v2w',{cash:3100,cup:won1?'you':'rival',cupStreak:won1?1:0});
   else if(k==='v3w'||k==='v3l')verd(2,k==='v3w',{cash:3100,cup:'rival',cupStreak:0,retry:true});
