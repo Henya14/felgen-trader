@@ -458,7 +458,8 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 #labtune{position:fixed;right:10px;bottom:10px;z-index:900;width:250px;background:#fffbe8;border:3px solid #000;border-radius:12px;padding:8px 10px;box-shadow:3px 3px 0 #000;font-size:13px;display:flex;flex-direction:column;gap:4px}
 #labtune label{display:flex;flex-direction:column}#labtune label span{float:right;font-weight:bold}#labtune input{width:100%}
 #swmsg{margin-left:12px}
-.street.party{padding-top:36cqw;margin:6px 0 12px}
+/* percent, not cqw: cqw on the container itself means the window, so the wall grew with the window */
+.street.party{padding-top:53%;margin:6px 0 12px}
 .street.party .crowd{height:34cqw;bottom:17cqw;justify-content:center;padding:0 16% 0 18%}.street.party .crowd .cf{height:100%;width:auto;margin:0 -1.6cqw}
 .street.party .carlayer{width:48%;margin:0 0 0 33%}.street.party .graf{left:30%;top:6%}
 .street.party .fam{position:absolute;left:1%;bottom:1%;height:40cqw;display:flex;align-items:flex-end;z-index:3}.street.party .fam .cf{height:100%;width:auto;margin-right:-3cqw}
@@ -536,3 +537,6 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 .rc-t{font-size:20px}#nclock{margin-left:6px;font-variant-numeric:tabular-nums}
 .racebox.hot{animation:nhot 1s infinite}@keyframes nhot{50%{box-shadow:0 0 0 6px var(--red)}}
 @media(prefers-reduced-motion:reduce){.racebox.hot{animation:none;box-shadow:0 0 0 5px var(--red)}}
+.street.party .graf{top:9%}.street.party .graf.life{top:30%;left:20%;font-size:6.4cqw;color:#ffd23f;text-shadow:3px 3px 0 #2fbf71;transform:rotate(-3deg)}
+/* the crowd keeps its real proportions (flex squeezed everybody thin) and overlaps instead */
+.street.party .crowd{height:31cqw;padding:0}.street.party .crowd .cf{flex:none;margin:0 -4.3cqw}.street.party .pcup svg{width:12cqw}
