@@ -89,7 +89,7 @@ const CREW={
  schrauberin:{name:'Ice Wrench Ivy',role:'Ice & Juwelen',cost:400,wage:65,busy:'hat morgen Zahnarzt',col:'#00a3a3',ini:'I',desc:'<b>Polieren zum halben Preis</b>, und als Einzige bis Bling (Ice) und Legendär (Juwelen). Wischt Sterlings Öl weg.',lines:['Ich hör am Klang, dass das eiert. Ich hör auch, dass du Hunger hast.','Diamanten sind wie Schrauben. Nur teurer.','Gib mir zehn Minuten und das Ding blendet Flugzeuge.']}};
 const POPS={
  morning:['Früher haben wir Felgen mit der Zahnbürste poliert. Mit MEINER Zahnbürste.','Kauf billig, verkauf teuer. Und sag deiner Mutter nicht, was die Miete kostet.','Ich spür’s in der Hüfte: Heute kommen Kunden.','Ein Satz ist nur so gut wie sein schlechtestes Teil. Wie diese Familie.'],
- mountAll:['VOLLTREFFER! Ich hab Tränen in den Augen. Oder Bremsenreiniger.','Genau das wollte er. Du hast zugehört. Von wem hast du das? Nicht von mir.'],
+ mountAll:['VOLLTREFFER! Ich hab Tränen in den Augen. Oder Bremsenreiniger.','Genau so war’s bestellt. Du hast zugehört. Von wem hast du das? Nicht von mir.'],
  mountHalf:['Passt so halb. Wie meine Hose seit Weihnachten.','Geht so. Der Kunde sagt nix, aber sein Auto ist enttäuscht.'],
  mountBad:['Kind. Das passt wie Socken in Sandalen.','Hast du überhaupt auf die Sprechblase geguckt? Die ist RIESIG.'],
  spinPerfect:['Läuft wie ein Plattenspieler! Wie 1994!','Butterweich. Ich hab Gänsehaut auf der Glatze.'],
@@ -1571,14 +1571,14 @@ function receipt(c){const T=c.talk;if(!T||!c.base||!c.max)return '';const er=c.f
     pm=(t,d)=>Math.round(d)?row(t,usd(d),d>0?'up':'dn'):'',ok=c.m.c.filter(x=>x.ok).length,n=c.m.c.length,miss=c.m.c.filter(x=>!x.ok).map(x=>x.k.replace('!','')),weak=T.base*WEAKDROP*(T.weak||0);
   const cards=(T.chat||[]).filter(x=>x.dd).map(x=>pm(`Deine Karte: ${x.n||'Spruch'}`,x.dd)).join(''),sum=c.base+(T.base-c.base)-weak+(T.chat||[]).reduce((a,x)=>a+(x.dd||0),0),rest=c.max-sum; /* rounding, or an old save without the steps */
   const gap=sold&&c.price!=null?c.max-c.price:0;
-  const tip=miss.length?`Es fehlte: <b>${miss.join(', ')}</b>. Passt alles, zahlen Kunden viel mehr.`:gap>c.max*.2?`${er} hätte noch <b>${money(gap)}</b> mehr gezahlt. Trau dich beim Preis!`:T.base<c.base*1.02?'Der Satz war perfekt. Mehr Geld gibt’s jetzt mit einem besseren Beat.':c.q<3?'Alles richtig gemacht. Noch mehr zahlen Kunden nur für besser polierte Teile.':'Besser geht’s kaum!';
-  return `<div class="receipt"><h4>🧾 So kam der Preis zustande</h4>${row(`Dein Satz: ${ok} von ${n} Wünschen, ${TIERS[c.q]}`,money(c.base))}${pm('Dein Beat',T.base-c.base)}${pm(weakWhy(c),-weak)}${cards}${Math.abs(rest)>=2?pm('Sonstiges',rest):''}
+  const tip=miss.length?`Es fehlte: <b>${miss.join(', ')}</b>. Passt alles, zahlen Kunden viel mehr.`:gap>=30&&gap>c.max*.1?`${er} hätte noch <b>${money(gap)}</b> mehr gezahlt. Trau dich beim Preis!`:T.base<c.base*1.02?'Der Satz war perfekt. Mehr Geld gibt’s jetzt mit einem besseren Beat.':c.q<3?'Alles richtig gemacht. Noch mehr zahlen Kunden nur für besser polierte Teile.':'Besser geht’s kaum!';
+  return `<div class="receipt"><h4>🧾 So kam der Preis zustande</h4>${row(`Dein Satz: ${ok} von ${n} Wünschen, ${TIERS[c.q]}`,money(c.base))}${pm(T.base<c.base?'Dein Beat: nicht im Takt':'Dein Beat',T.base-c.base)}${pm(weakWhy(c),-weak)}${cards}${Math.abs(rest)>=2?pm('Sonstiges',rest):''}
     ${row(`So viel hätte ${er.toLowerCase()} höchstens gezahlt`,money(c.max),'sum')}${sold&&c.price!=null?row('Dein Preis',money(c.price),'you'):c.lastOffer?row('Dein Preis war zu hoch',money(c.lastOffer),'you dn'):''}<p class="rctip">💡 ${tip}</p></div>`;}
 /* The bill after a sale: what came in, what every part and its polishing cost (stored on the part when it was paid), what is left. */
 const setCost=st=>st?SK.reduce((a,k)=>{const p=st.parts[k]||{};return a+(p.cost||0)+(p.pol||0);},0):0;
 function bill(c){if(c.price==null||!c.set)return '';const inc=c.price+(c.plus||[]).reduce((a,x)=>a+x[1],0),out=setCost(c.set),win=inc-out,share=win/inc,
-    v=win<0?['dn','Draufgezahlt!',c.max>out*1.1?`Zu billig verkauft: ${c.fem?'Sie':'Er'} hätte bis ${money(Math.floor(c.max/10)*10)} gezahlt.`:'Nimm billigere Teile oder polier weniger.']:share<.35?['mid','Knapp!','Fast alles ging für die Teile drauf.']:share<.7?['up','Guter Deal!','']:['up','Super Deal!',''];
-  return `<div class="receipt bill"><h4>💰 Deine Abrechnung</h4><div class="billwin ${v[0]}"><span>${win<0?'Verlust':'Gewinn'}</span><b>${win<0?'−':'+'}${money(Math.abs(win))}</b></div><p class="billsay"><b>${v[1]}</b> ${v[2]}</p><div class="billt"><span></span><i>Teil</i><i>Poliert</i>${SK.map(k=>{const p=c.set.parts[k];return `<span>${SLOTS[k][0]}: ${p.v}</span><b>${p.cost?'−'+money(p.cost):'gratis'}</b><b>${p.pol?'−'+money(p.pol):'–'}</b>`;}).join('')}</div>
+    v=win<0?['dn','Draufgezahlt!',c.max>out*1.1?`Zu billig verkauft: ${c.fem?'Sie':'Er'} hätte bis ${money(Math.floor(c.max/10)*10)} gezahlt.`:'Nimm billigere Teile oder polier weniger.']:share<.35?['mid','Knapp!','Fast alles ging für die Teile drauf.']:share<.7?['up','Guter Deal!','']:c.price<c.max*.85?['up','Guter Deal!','Beim Preis war noch mehr drin.']:['up','Super Deal!',''];
+  return `<div class="receipt bill"><h4>💰 Deine Abrechnung</h4><div class="billwin ${v[0]}"><span>${win<0?'Verlust':'Gewinn'}</span><b>${win<0?'−':'+'}${money(Math.abs(win))}</b></div><p class="billsay"><b>${v[1]}</b> ${v[2]}</p><div class="billt"><span></span><i>Einkauf</i><i>Politur</i>${SK.map(k=>{const p=c.set.parts[k];return `<span>${SLOTS[k][0]}: ${p.v}</span><b>${p.cost?'−'+money(p.cost):'gratis'}</b><b>${p.pol?'−'+money(p.pol):'–'}</b>`;}).join('')}</div>
     <div class="rc sum"><span>Eingenommen</span><b>${money(inc)}</b></div><div class="rc ${out?'dn':''}"><span>Ausgegeben</span><b>${out?'−'+money(out):money(0)}</b></div></div>`;}
 function talkDone(c){c.talk.done=true;{const lo=c.max*rnd(.72,.95);c.kLo=r10(lo);c.kHi=r10(lo+c.max*rnd(.25,.35));} /* Keke's range holds the real limit, but not in the middle */
   c.pLo=Math.max(10,r10(c.max*rnd(.55,.8)));c.pHi=Math.max(c.pLo+10,r10(c.max*rnd(1.05,1.3)));c.est=r10((c.pLo+c.pHi)/2); /* Pops: wide range around the limit; Keke: narrow */
@@ -1664,7 +1664,7 @@ function renderSides(){
   const b=k=>S.bubbles[k]?`<div class="bub" data-bw="${k}">${S.bubbles[k]}</div>`:'';
   const G=ART==='gemini',mo=k=>(S.moods||{})[k]||'idle';
   morph($('#left'),`<div class="char">${G?figImg('pops',mo('pops'),'fig','R'):'<div class="face" style="background:#6d4c41">P</div>'}<div class="nm">POPS „Big Chrome“</div><div class="rl">Gründer · 30 Jahre im Geschäft</div>${b('pops')}</div>
-  ${S.acts.cup||S.cup==='you'?`<div class="char shop"><div class="nm">Schaufenster ${qh('shop')}</div>${S.cup==='you'?`<div class="cupw">${cupSVG(56)}</div><div class="rl"><b>Der Pimp-Cup!</b> VIP-Kunden kommen. Sterling will ihn zurück.</div>`:`<div class="rl">Hier gehört der Pimp-Cup hin. Noch hat ihn Sterling Lux.</div>`}</div>`:''}`);
+  ${S.acts.cup||S.cup==='you'?`<div class="char shop"><div class="nm">Schaufenster ${qh('shop')}</div>${S.cup==='you'?`<div class="cupw">${cupSVG(56)}</div><div class="rl"><b>Der Pimp-Cup!</b>${S.phase==='ending'?'':' VIP-Kunden kommen. Sterling will ihn zurück.'}</div>`:`<div class="rl">Hier gehört der Pimp-Cup hin. Noch hat ihn Sterling Lux.</div>`}</div>`:''}`);
   {const today=Object.keys(CREW).filter(k=>S.crew[k]); /* only who works today, then the free places */
   morph($('#right'),today.map(k=>{const C=CREW[k];return `<div class="char">${G?figImg(k,mo(k),'fig','L'):`<div class="face" style="background:${C.col}">${C.ini}</div>`}<div class="nm">${C.name}</div><div class="rl">${C.role}</div>${b(k)}</div>`;}).concat(Array.from({length:Math.max(0,CREWMAX-today.length)},()=>`<div class="char empty"><div class="face" style="background:#bbb">?</div><div class="nm">Freier Platz</div><div class="rl">Crew abends buchen</div></div>`)).join(''));}
   document.querySelectorAll('[data-bw]').forEach(el=>typeNew(el,'s:'+el.dataset.bw));
@@ -1867,11 +1867,12 @@ function renderStage0(){
   if(c.step==='haggle'){
     const hint=S.crew.cousine?`Keke flüstert: <b>${money(c.kLo)} bis ${money(c.kHi)}</b>`:(c.pLo?`Pops schätzt: <b>${money(c.pLo)} bis ${money(c.pHi)}</b>`:`Pops schätzt: <b>~${money(c.est)}</b>`);
     const top=r10(Math.max(c.pHi||c.est,c.est,c.max)*1.5),def=c.lastOffer||r10(S.crew.cousine?(c.kLo+c.kHi)/2:c.est*.8);
-    h+=`<h3>Feilschen ${qh('price')}</h3><div id="hg"><p>${hint} · Geduld: <span class="hearts">${'❤️'.repeat(c.patience)}${'🖤'.repeat(Math.max(0,3-c.patience))}</span></p>
-    <div class="djrow"><div class="dj" style="touch-action:none"><svg viewBox="0 0 220 220" aria-hidden="true"></svg>
-      <label class="djmid"><span><input type="number" inputmode="numeric" id="price" min="10" max="${top}" step="10" value="${def}" aria-label="Dein Preis in Dollar"><b>$</b></span><i>dein Preis</i></label>
-      <div class="djpm"><button class="djb" data-dj="-10" aria-label="10 Dollar weniger"><i></i></button><button class="djb plus" data-dj="10" aria-label="10 Dollar mehr"><i></i></button></div></div>
-    <div class="djgo"><button class="pk" data-act="offer">Preis ansagen!</button>${c.counter?`<button class="go" data-act="counter">Deal für ${money(c.counter)}</button>`:''}</div></div></div>`;st.innerHTML=h;djDraw();return;}
+    h+=`<h3>Feilschen ${qh('price')}</h3><div id="hg" class="pult" data-lo="${S.crew.cousine?c.kLo:c.pLo||0}" data-hi="${S.crew.cousine?c.kHi:c.pHi||0}"><i class="scr a"></i><i class="scr b"></i><i class="scr c"></i><i class="scr d"></i>
+      <div class="pinfo"><p class="pest">${hint}</p><p class="ppat">Geduld<span class="hearts">${'❤️'.repeat(c.patience)}${'🖤'.repeat(Math.max(0,3-c.patience))}</span></p></div>
+      <div class="pknob"><button class="djb" data-dj="-10" aria-label="10 Dollar weniger"><i></i></button>
+        <div class="dj"><svg viewBox="0 0 240 240" aria-hidden="true"></svg><label class="djmid"><i>dein Preis</i><span><input type="number" inputmode="numeric" id="price" min="10" max="${top}" step="10" value="${def}" aria-label="Dein Preis in Dollar"><b>$</b></span></label></div>
+        <button class="djb plus" data-dj="10" aria-label="10 Dollar mehr"><i></i></button></div>
+      <div class="ppads"><button class="pad" data-act="offer">Preis ansagen!</button>${c.counter?`<button class="pad deal" data-act="counter">Deal für ${money(c.counter)}</button>`:''}</div></div>`;st.innerHTML=h;djDraw();return;}
   // done or left
   const bag=c.trade&&!c.bagSeen&&S.boxes.some(b=>b.id===c.trade)?`<div class="bag"><div class="bag-ic">${crateSVG('schrott',84)}</div><div><b>„${c.step==='left'?'Und den alten Schrott kannst du behalten!':'Die alten Dinger brauch ich nicht mehr. Für dich!'}“</b><div class="muted" style="font-size:15px">Ein Altsatz: 5 Teile, du suchst dir 2 aus.</div>
     <div class="row" style="gap:6px;margin-top:6px"><button class="pk" data-act="bagopen">Gleich aufmachen!</button><button class="ghost" data-act="bagkeep">Ins Lager</button></div></div></div>`:c.trade&&S.boxes.some(b=>b.id===c.trade)?`<p class="muted">📦 Der Altsatz von ${c.name} liegt im Lager.</p>`:'';
@@ -2139,8 +2140,8 @@ function verdict(st,B){
   const bar=(id,col)=>`<div class="track" style="height:30px"><div id="${id}" style="position:absolute;top:0;bottom:0;left:0;width:0;background:${col};transition:width 1.4s"></div></div>`;
   st.innerHTML=`<h2>Runde 3: URTEIL DER STRASSE</h2><div class="street strip ${B.win?'cheer':'boo'}" style="max-width:560px;margin:0 auto 10px">${streetDeco(B,'verdict')}</div>
   <div class="big" style="font-size:20px">Du: ${B.ys}</div>${bar('vy','var(--grn)')}
-  <div class="big" style="font-size:20px;margin-top:10px">Sterling Lux’ Crew: ${B.rs}</div>${bar('vr','var(--red)')}${vTable(B)}${CHEATS.find(x=>x.k===B.cheat.k)?.r==='verdict'?trickCard(B):''}
-  ${ART==='gemini'?figImg('sterling',B.win?'angry':'smug','mfig'):''}<h2 style="margin-top:14px;color:${B.win?'var(--grn)':'var(--red)'}">${B.win?(B.had?'TITEL VERTEIDIGT!':'DER PIMP-CUP GEHÖRT DIR!'):(B.had?'Der Cup ist weg.':'Sterling behält den Cup.')}</h2>
+  <div class="big" style="font-size:20px;margin-top:10px">Sterling Lux’ Crew: ${B.rs}</div>${bar('vr','var(--red)')}<h2 class="vres" style="margin-top:14px;color:${B.win?'var(--grn)':'var(--red)'}">${B.win?(B.had?'TITEL VERTEIDIGT!':'DER PIMP-CUP GEHÖRT DIR!'):(B.had?'Der Cup ist weg.':'Sterling behält den Cup.')}</h2>${vTable(B)}${CHEATS.find(x=>x.k===B.cheat.k)?.r==='verdict'?trickCard(B):''}
+  ${ART==='gemini'?figImg('sterling',B.win?'angry':'smug','mfig'):''}
   <div class="cupcar">${B.win?famCar(4,(bestSet()||{}).parts):carArt('sterling',3,LUXRIM)}</div>${B.win?`<p style="text-align:center"><b>+${money(B.prize)}, Respekt +2.</b> Der Cup steht in deinem Schaufenster: VIP-Kunden kommen. ${mustWin()?'Die ganze Straße feiert. Und irgendwo in der Ferne: eine Sirene.':'Nächsten Samstag will Sterling ihn zurück.'}</p>`
     :mustWin()&&!S.retry?`<p>Die Straße lacht. Nicht mit dir. Sterling Lux kriegt keine Luft mehr vor Lachen. Jetzt kommt er <b>rüber zu dir</b>.</p>`:mustWin()?`<p>Die Straße lacht. Nicht mit dir. <b>Dein Respekt ist weg.</b> Pops schaut auf den Boden. Der Boden schaut weg.</p>`:`<p>${B.had?'Sterlings Crew trägt den Cup an deinem Schaufenster vorbei. Langsam. Mit Musik.':'Ohne Cup bleiben die VIP-Kunden weg.'} Mehr Bling, mehr Batterien, besserer Rhythmus.</p>`}
   <button class="go" data-act="newWeek">${mustWin()?'Weiter':'Neue Woche'}</button>`;
@@ -2229,11 +2230,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 /* The price ring: turn it like a knob on a DJ desk, use − and +, or type the number in the middle. #price holds the price, the ring only draws it. */
 const DJ0=-135,DJW=270;
 function djDraw(){const p=$('#price'),g=$('.dj svg');if(!p||!g)return;{const x=document.createElement('canvas').getContext('2d'),q=getComputedStyle(p);x.font=`${q.fontSize} ${q.fontFamily}`;p.style.width=Math.ceil(x.measureText(p.value||'0').width+3)+'px';} /* as wide as its digits, so number and $ sit in the middle together */
-  const lo=+p.min,hi=+p.max,f=clamp(((+p.value||lo)-lo)/(hi-lo),0,1),at=(r,a)=>{const t=a*Math.PI/180;return (110+r*Math.sin(t)).toFixed(1)+' '+(110-r*Math.cos(t)).toFixed(1);},
-    arc=(a,b,col,w,cap)=>`<path d="M${at(88,a)}A88 88 0 ${b-a>180?1:0} 1 ${at(88,b)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="${cap}"/>`,end=DJ0+DJW*f,N=45;
-  let h=arc(DJ0,DJ0+DJW,'#141414',32,'round')+arc(DJ0,DJ0+DJW,'#e6dcc0',24,'round');if(f>0)h+=arc(DJ0,DJ0+.5,'rgb(255,222,70)',24,'round');
-  for(let i=0;i/N<f;i++){const q=i/N;h+=arc(DJ0+DJW*q,Math.min(end,DJ0+DJW*(q+1/N)+.6),`rgb(255,${Math.round(222-110*q)},${Math.round(70-50*q)})`,24,'butt');}
-  const k=at(88,end).split(' ');g.innerHTML=h+`<circle cx="${k[0]}" cy="${k[1]}" r="18" fill="#fff" stroke="#141414" stroke-width="4"/><circle cx="${k[0]}" cy="${k[1]}" r="6" fill="#ff9f1c"/>`;}
+  const lo=+p.min,hi=+p.max,fr=v=>clamp((v-lo)/(hi-lo),0,1),f=fr(+p.value||lo),at=(r,a)=>{const t=a*Math.PI/180;return [(120+r*Math.sin(t)).toFixed(1),(120-r*Math.cos(t)).toFixed(1)];},
+    ring=(r,fill,st,w,x='')=>`<circle cx="120" cy="120" r="${r}" fill="${fill}" stroke="${st}" stroke-width="${w}" ${x}/>`,arc=(r,a,b,col,w)=>`<path d="M${at(r,a).join(' ')}A${r} ${r} 0 ${b-a>180?1:0} 1 ${at(r,b).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`,N=30,A=DJ0+DJW*f;
+  let h='';const P=$('#hg').dataset;if(+P.hi)h+=arc(115,DJ0+DJW*fr(+P.lo),DJ0+DJW*fr(+P.hi),'#3ddc84',5); /* green: the range Pops or Keke names */
+  for(let i=0;i<=N;i++){const q=i/N,[x,y]=at(101,DJ0+DJW*q),on=q<=f+.001,col=`rgb(255,${Math.round(215-115*q)},${Math.round(60-35*q)})`;h+=(on?`<circle cx="${x}" cy="${y}" r="9" fill="${col}" opacity=".28"/>`:'')+`<circle cx="${x}" cy="${y}" r="5" fill="${on?col:'#4a3f2a'}"/>`;}
+  /* the wheel: grooves and the orange mark turn with the price, the light from above stays */
+  h+=`<g transform="rotate(${A.toFixed(1)} 120 120)">${ring(85,'#0c0c0e','none',0)}${ring(80,'#3b3b43','#55555f',10,'stroke-dasharray="5 4.05"')}${ring(74,'#33333a','#17171a',2)}<rect x="115" y="41" width="10" height="24" rx="5" fill="#ff9f1c" stroke="#000" stroke-width="2"/></g>`
+    +arc(72,-50,50,'rgba(255,255,255,.16)',3)+ring(52,'#0b0905','#000',4)+ring(49,'none','#3a2a0c',2);g.innerHTML=h;}
 /* put a price in (or tidy up the typed one): steps of 10, inside the ring's range. Returns it, or 0 for an empty field. */
 function djSet(v){const p=$('#price');if(!p)return 0;v=v==null?+p.value:v;if(!v)return 0;p.value=clamp(Math.round(v/10)*10,+p.min,+p.max);djDraw();return +p.value;}
 let DJD=false;
@@ -2241,7 +2244,7 @@ let DJD=false;
     if(jump&&Math.abs(v-p.value)>(hi-lo)*.4)return; /* crossing the gap at the bottom must not jump from the lowest to the highest price */
     const old=p.value;djSet(v);if(old!==p.value&&Math.round(v/10)%5===0)play('pop');};
   document.addEventListener('pointerdown',e=>{const d=e.target.closest&&e.target.closest('.dj');if(!d||e.target.closest('.djmid input,.djb'))return;const r=d.getBoundingClientRect(),q=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)/r.width;
-    if(q<.27||q>.52)return; /* only the ring itself turns */e.preventDefault();DJD=true;d.setPointerCapture(e.pointerId);val(e);});
+    if(q<.22||q>.52)return; /* the wheel and the lamps turn; the middle is for typing */e.preventDefault();DJD=true;d.setPointerCapture(e.pointerId);val(e);});
   document.addEventListener('pointermove',e=>{if(DJD&&$('#price'))val(e,true);});
   ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{DJD=false;}));}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.djb');if(b){djSet((+$('#price').value||0)+ +b.dataset.dj);play('pop');}});
