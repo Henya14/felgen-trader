@@ -467,8 +467,7 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 @keyframes sterlrage{from{transform:translateX(-2px) rotate(-2deg)}to{transform:translateX(2px) rotate(2deg)}}
 .street.party .sterl .bub{position:absolute;right:75%;top:-2%;width:max-content;max-width:30cqw;background:#fff;border:2px solid #000;border-radius:10px;padding:3px 7px;font-weight:bold;font-size:clamp(11px,2.4cqw,15px);color:#c0122c}
 /* Switch-Battle: the beat ring, Sterling's combo and the call-out sit in one row under the car */
-#swinfo{margin:6px 0 10px;padding:8px 12px;min-height:3.2em;font-size:15px;background:#fff;border:2px solid var(--ink);border-radius:12px}
-#swinfo.hot{background:#fff7d6;border-width:3px;box-shadow:3px 3px 0 var(--ink);font-size:17px}
+#swinfo.hot{background:#fff7d6;color:var(--ink)}
 .swrow{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px;flex-wrap:wrap}
 .swcombo{display:flex;gap:6px}.swcombo .chip{font-size:20px;padding:6px 12px;min-width:44px;justify-content:center}
 #swmsg{font-size:24px;min-width:170px}
@@ -600,3 +599,18 @@ body:has(.cta){padding-bottom:84px}
 .ktxt{font-size:14px;line-height:1.25}.card .bigprice{line-height:1.1;margin:5px 0}
 .rentgo{font-size:18px;background:#ffe3df;border:3px solid var(--ink);border-radius:12px;padding:8px 12px;display:inline-block;margin:4px 0}.rentgo.ok{background:#dff7e7}
 .ktxt{max-width:150px;margin:0 auto}#bpad{margin-bottom:10px}
+/* beat level + bounce-off score */
+.blv{font-size:15px;letter-spacing:0;vertical-align:middle}.blv i{font-style:normal;opacity:.2;filter:grayscale(1)}
+.how.three{grid-template-columns:repeat(3,1fr)}.bgoal{font-size:19px;margin:6px 0}
+.bscore{border:3px solid var(--ink);border-radius:12px;background:#fff;padding:7px 10px;margin:6px 0 8px}
+.bsteps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.bsteps span{font-size:15px;padding:2px 10px;border-radius:9px;background:#eee;color:#666}.bsteps .on{background:var(--yel);color:var(--ink);font-weight:bold;outline:2px solid var(--ink)}.bsteps .ok{background:#c9f5da;color:#1f5a36}
+.bpts{display:flex;justify-content:center;gap:14px;font:26px 'Luckiest Guy',Impact,sans-serif;margin-top:6px}.bpts i{font-style:normal}.bpts .up{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:4px}.bpts .me{color:#1f8a4c}.bpts .ri{color:var(--red)}
+.vtab{width:100%;max-width:560px;margin:12px auto 6px;border-collapse:collapse;font-size:17px}.vtab td,.vtab th{padding:4px 10px;border-bottom:2px solid #ddd;text-align:center}.vtab td:first-child{text-align:left}.vtab .w{background:#c9f5da;font-weight:bold}.vtab .l{background:#ffd6d1;font-weight:bold}.vtab .sum td{border-top:3px solid var(--ink);border-bottom:0;font-weight:bold;font-size:20px}
+.vwhy{text-align:center;font-size:18px}
+@media(max-width:600px){.how.three{grid-template-columns:repeat(3,1fr);gap:6px}.how.three i{font-size:32px}.how.three b{font-size:15px}.how.three span{font-size:13px}.how.three>div{padding:8px 4px}.bsteps span{font-size:13px;padding:2px 6px}.bpts{font-size:22px}}
+.bpct{font:30px 'Luckiest Guy',Impact,sans-serif;margin-right:6px}
+/* phone: in a Bounce-Off round the button you play with is always under the thumb */
+@media(max-width:950px){body:has(.bscore) #left,body:has(.bgoal) #left{display:none}}
+@media(max-width:600px){#stage:has(.bscore)>h2{display:none}.bscore{padding:4px 8px;margin:0 0 6px}.bpts{font-size:20px;margin-top:2px}.turnbar{font-size:18px;padding:5px 8px}
+  #hst{padding-top:110px!important}#swst{padding-top:40px!important}
+  #hopctl,#swpad{position:sticky;bottom:8px;z-index:5;background:var(--paper);padding:6px 0}#pumpb{width:100%;min-height:64px}}
