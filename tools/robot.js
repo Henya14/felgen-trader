@@ -28,8 +28,6 @@ window.ROBOT=(opt={})=>{opt={...(TACTICS[opt.tactic]||{}),...opt};let haggled=''
       if(ok.length)return ok[0].i+1;return lab(A,/Würde/)||1;}
     const rentAmt=TXT.rentNow(),hold=[0,.1,.25,.7,1][S.day]??1,reserve=rentAmt*hold; /* invest first, save towards Friday: a fixed share of a high rent made the bot hoard its start money and buy nothing */
     const setq=st=>Math.min(...SK.map(k=>st.parts[k].tier)),keep=S.day>=2?S.sets.slice().sort((a,b)=>setq(b)-setq(a)).find(st=>setq(st)>=2):null; /* the cup set: not sold from Wednesday on */
-    /* select part p for slot k; null when it is already selected */
-    const take=(k,p)=>S.sel[k]===p.id?null:has(`[data-act="pick"][data-id="${p.id}"]`)?{act:'pick',id:p.id}:{act:'tab',id:k};
     const slot=k=>S.parts.filter(p=>p.slot===k&&!p.keller).sort((a,b)=>b.tier-a.tier);
     if(S.phase==='morning'){
       if(opt.market&&!S.pack){ /* dealer: what a customer wants today or a slot needs, Gebraucht and Sauber only */
@@ -46,7 +44,7 @@ window.ROBOT=(opt={})=>{opt={...(TACTICS[opt.tactic]||{}),...opt};let haggled=''
       return {act:'open'};}
     if(S.phase==='customer'){const c=S.customer;if(!c)return 1;
       if(c.step==='arrive'){
-        if(!has('[data-act="tab"]'))return {act:'fetch'};
+        if(!has('[data-act="back"]'))return {act:'fetch'};
         const W=TXT.wish(),vmin=TXT.minQ(),vask=TXT.minQ(),goal=opt.top?Math.max(2,vmin):vmin||2;
         const sc=st=>SK.reduce((a,k)=>a+(W[k]&&st.parts[k].v===W[k]?10:0)+st.parts[k].tier,0);
         const ready=S.sets.filter(st=>st!==keep&&setq(st)>=vmin).sort((a,b)=>sc(b)-sc(a))[0];
@@ -65,10 +63,9 @@ window.ROBOT=(opt={})=>{opt={...(TACTICS[opt.tactic]||{}),...opt};let haggled=''
           if(cost>c.budget*.8||S.cash<cost+reserve*.5)return {act:'away'};}
         if(ready&&sc(ready)>=SK.reduce((a,k)=>a+(W[k]&&bestOf(k)&&bestOf(k).v===W[k]?10:0),0)+5)return {act:'mount',id:ready.id};
         for(const k of SK){
-          if(S.sel[k]){const p=S.parts.find(x=>x.id===S.sel[k]);if(p&&k==='finish'&&S.crew.airbrush&&W.finish&&p.v!==W.finish)return has(`[data-act="paint"][data-id="${p.id}"]`)?{act:'paint',id:p.id}:{act:'tab',id:k};
+          if(S.sel[k]){const p=S.parts.find(x=>x.id===S.sel[k]);if(p&&k==='finish'&&S.crew.airbrush&&W.finish&&p.v!==W.finish)return {act:'paint',id:p.id};
             if(p&&p.tier<goal&&(vmin||opt.polish||opt.top)&&!p.keller&&has(`[data-act="polish"][data-id="${p.id}:${p.tier}"]`)&&S.cash>(p.tier<vask?0:reserve*(opt.top?.6:1))+(p.tier<2?PC(p.tier):90))return {act:'polish',id:p.id+':'+p.tier};continue;}
           const best=bestOf(k);
-          if(!has(`[data-act="pick"][data-id="${best.id}"]`))return {act:'tab',id:k};
           return {act:'pick',id:best.id};}
         return has('[data-act="build"]')?{act:'build'}:{act:'away'};} /* not good enough for this customer and no money to polish */
       if(c.step==='spin'){if(has('#bgo'))return 'Beat starten';return {act:'toHaggle'};}
@@ -104,8 +101,8 @@ window.ROBOT=(opt={})=>{opt={...(TACTICS[opt.tactic]||{}),...opt};let haggled=''
         if(all){const low=Math.min(...SK.map(k=>top(k).tier)),cost=SK.reduce((a,k)=>a+[55,45,0,0,0][top(k).tier]*TXT.costMult(),0),pol=low<2&&S.cash>cost+80,pot=pol?2:low;
           if(pot>have){if(has('[data-act="ebuild"]'))return {act:'ebuild'};
             for(const k of SK){const b=top(k),p=S.sel[k]&&S.parts.find(x=>x.id===S.sel[k]);
-              if(!p||p.tier<b.tier)return has(`[data-act="pick"][data-id="${b.id}"]`)?{act:'pick',id:b.id}:{act:'tab',id:k};
-              if(pol&&p.tier<2)return has(`[data-act="polish"][data-id="${p.id}:${p.tier}"]`)?{act:'polish',id:p.id+':'+p.tier}:{act:'tab',id:k};}
+              if(!p||p.tier<b.tier)return {act:'pick',id:b.id};
+              if(pol&&p.tier<2)return {act:'polish',id:p.id+':'+p.tier};}
             return {act:'build'};}}
         if(has('[data-act="eback"]'))return {act:'eback'};
         return {act:'toBounce'};}
