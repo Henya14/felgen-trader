@@ -14,7 +14,7 @@ const TACTICS={haendler:{stock:3,market:1,sell:1,window:1,perk:['disc'],book:['o
   perfekt:{stock:3,top:1,paint:1,eil:1,perk:['kiste'],book:['schrauberin','airbrush','cousine','sigi']},
   normal:{stock:3},
   sparer:{crew:false,mega:false,sell:1,perk:['kiste']}};
-window.ROBOT=(opt={})=>{opt={...(TACTICS[opt.tactic]||{}),...opt};let haggled='';const SK=['stern','lippe','cap','finish','size'],PC=t=>Math.round([10,45][t]*TXT.costMult()/10)*10;let priced=null,lastKey='',same=0;
+window.ROBOT=(opt={})=>{opt={...(TACTICS[opt.tactic]||{}),...opt};let haggled='';const SK=['stern','lippe','cap','finish','size'],PC=t=>Math.round([10,45][t]*TXT.costMult()*TXT.bal.polish/10)*10;let priced=null,lastKey='',same=0;
   const lab=(A,re)=>A.findIndex(a=>re.test(a))+1,has=q=>[...document.querySelectorAll(q)].some(e=>!e.disabled&&e.checkVisibility({visibilityProperty:true,opacityProperty:true}));
   return async({view,actions:A,hasPrice,S})=>{
     const key=S.phase+'|'+(S.customer&&S.customer.step)+'|'+view.length+'|'+S.cash;if(key===lastKey){if(++same>25){window.__stuck=view.slice(-1500);return 'stop';}}else{same=0;lastKey=key;}

@@ -565,3 +565,4 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 /* block party: hop the car with keys, buttons or a tap on the picture */
 .street.party{cursor:pointer}.partypad{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.partypad button{touch-action:manipulation}.partypad small{font-size:15px;opacity:.75}.partypad #pcount{font-size:18px;min-width:9em}
 @media(max-width:600px){.partypad .pk{flex:1 1 100%;font-size:22px;padding:14px}.partypad .ghost{flex:1 1 40%}.partypad small{display:none}}
+.kekeodds{font-size:15px;font-weight:bold;color:#c0187a;margin:2px 0}
