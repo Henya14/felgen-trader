@@ -483,8 +483,8 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 
 /* Samstagnacht: blue and red light behind the raid scene (slow on purpose: well under 3 flashes a second) */
 #modal.story.cops{animation:cops 1.6s steps(1) infinite}
-@keyframes cops{0%{background:rgba(16,32,120,.94)}50%{background:rgba(110,14,36,.94)}}
-@media(prefers-reduced-motion:reduce){#modal.story.cops{animation:none;background:rgba(16,32,120,.94)}}
+@keyframes cops{0%{background:rgb(16,28,104)}50%{background:rgb(96,12,32)}}
+@media(prefers-reduced-motion:reduce){#modal.story.cops{animation:none;background:rgb(16,28,104)}}
 /* the race: your bar and Sterling's */
 #hud .bar.riv b{background:var(--red)}
 .racebox{border:3px solid var(--ink);border-radius:12px;padding:12px;margin:10px 0}
@@ -550,3 +550,8 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 /* the Pimp-Cup with its holder in story pictures: Sterling has it under his arm, with Pops it stands on the floor */
 .hascup{position:relative;display:inline-block;line-height:0}.hascup .hc{position:absolute;z-index:2;height:44%;filter:drop-shadow(0 0 5px #ffd23f)}.hascup .hc svg{height:100%;width:auto}
 .hascup.sterling .hc{left:-14%;bottom:24%;rotate:-12deg}.hascup.pops .hc{right:-16%;bottom:0}
+/* night between two days */
+#dark{position:fixed;inset:0;z-index:890;background:#05030a;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;opacity:0;transition:opacity .55s ease}
+#dark.in{opacity:1}#dark.out{opacity:0}#dark>div{opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s}#dark.name>div{opacity:1;transform:none}
+#dark i{display:block;font-style:normal;font-size:52px;line-height:1.2}#dark b{display:block;font:normal clamp(38px,9vw,68px) 'Luckiest Guy',Impact;color:var(--yel);letter-spacing:1px}#dark span{display:block;font-size:20px;margin-top:4px}
+@media(prefers-reduced-motion:reduce){#dark,#dark>div{transition:none}}

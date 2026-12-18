@@ -332,21 +332,22 @@ let mtok=0;
 /* one fade per element at a time: a newer fade cancels the older one, so a fade-out and a fade-in never fight over the volume */
 function fadeEl(a,to,ms,done){const id=a._fade=(a._fade||0)+1,from=a.volume,t0=performance.now();(function f(){if(a._fade!==id)return;const k=Math.min(1,(performance.now()-t0)/ms);a.volume=Math.max(0,Math.min(1,from+(to-from)*k));if(k<1)requestAnimationFrame(f);else done&&done();})();}
 function musicStop(ms=1500){codeStop();mtok++;const a=MUS.el;MUS.el=null;MUS.list=null;if(a){if(document.hidden)a.pause();else fadeEl(a,0,ms,()=>a.pause());}}
-const XFADE=2500;
+const XFADE=2500,LIVE=new Set(); /* every song that may be sounding, the current one and those fading out */
 function listOf(name){return name&&name.startsWith('pv:')?{t:[name.slice(3)],once:true,vol:.5}:MLIST[name];}
 function musicStart(name){
   if(!name||!MUS.on||!SND.on){musicStop();return;}
-  if(document.hidden){if(MUS.el)MUS.el.pause();codeStop();return;}
+  if(document.hidden){LIVE.forEach(a=>{a.pause();if(a!==MUS.el)LIVE.delete(a);});codeStop();return;} /* also songs that were just fading out: fades stand still in a hidden tab */
   if(MUS.list===name){if(MUS.el&&MUS.el.paused&&!MUS.done)MUS.el.play().catch(()=>{});if(MUS.code&&SND.ctx)codeStart(MUS.code);return;}
   const swap=!!(MUS.el&&!MUS.el.paused);musicStop(swap?XFADE:1500);const L=listOf(name);if(!L)return;MUS.list=name;MUS.done=false;MUS.code=null;MUS.i=0;
   MUS.order=L.shuffle?L.t.slice().sort(()=>Math.random()-.5):L.t.slice();const my=++mtok;
   const next=cross=>{if(my!==mtok)return;if(L.once&&MUS.i>=MUS.order.length){MUS.done=true;MUS.el=null;return;}
-    const a=new Audio('audio/'+MUS.order[MUS.i%MUS.order.length]+'.mp4');MUS.i++;a.volume=0;MUS.el=a;
+    const a=new Audio('audio/'+MUS.order[MUS.i%MUS.order.length]+'.mp4');MUS.i++;a.volume=0;MUS.el=a;LIVE.add(a);a.onpause=()=>{if(MUS.el!==a)LIVE.delete(a);};
     a.onended=()=>{if(MUS.el===a)next();};
     /* the next track overlaps the end of this one instead of starting after a gap */
     if(!L.once)a.ontimeupdate=()=>{if(MUS.el!==a||a._x||!a.duration||a.duration-a.currentTime>XFADE/1000)return;a._x=1;fadeEl(a,0,XFADE,()=>a.pause());next(true);};
     a.onerror=()=>{if(my!==mtok||MUS.el!==a)return;MUS.el=null;if(L.code){MUS.code=L.code;codeStart(L.code);}};
-    a.play().then(()=>fadeEl(a,L.vol,cross||(swap&&MUS.i===1)?XFADE:1500)).catch(()=>{});};
+    /* play() answers only when the file has loaded: a song that was replaced meanwhile stays silent, or two would play at once */
+    a.play().then(()=>MUS.el!==a?a.pause():fadeEl(a,L.vol,cross||(swap&&MUS.i===1)?XFADE:1500)).catch(()=>{});};
   if(L.delay)setTimeout(next,L.delay);else next();}
 function musicFor(){if(!S)return null;if(S.phase==='intro')return null;if(S.phase==='bounce')return S.bounce&&S.bounce.state==='switch'?null:'bounce';if(S.phase==='customer'&&S.customer&&S.customer.step==='spin'&&!S.customer.spinRes)return null;
   if(S.phase==='ending')return S.ending&&/Akt [45]: Das Haus/.test(S.ending.title)?'party':'over';return S.phase==='morning'?'shop':'street';}
@@ -768,7 +769,7 @@ function scene(title,figs,lines,btns){
   box.onclick=e=>{if(e.target.closest('button'))return;show();};
   /* Coming back to a scene (e.g. from "Wie spielt man?") or reduced motion: everything at once, no replay. */
   if(SEEN.has(title)||matchMedia('(prefers-reduced-motion: reduce)').matches){lines.forEach(([w,t,moods],k)=>{if(moods)Object.entries(moods).forEach(([q,m])=>setMood(q,m));$('#scl-'+k).classList.add('on');});i=lines.length;done();return;}
-  SEEN.add(title);setTimeout(show,450);}
+  SEEN.add(title);setTimeout(show,450+Math.max(0,darkTill-performance.now()));} /* after a night the first line waits until the screen is open again */
 /* Akt 2: before the first Bounce-Off. Pops explains why the cup matters. */
 function actCup(then){scene('Akt 2: Der Pimp-Cup',[['pops','idle'],['du','idle']],[
   ['','Freitagabend. Pops holt eine Schuhschachtel vom Schrank. Darin: ein Foto von 1994. Pops, jung, mit Schnauzer, neben einem Pokal aus purem Gold.',{pops:'smug'}],
@@ -778,7 +779,7 @@ function actCup(then){scene('Akt 2: Der Pimp-Cup',[['pops','idle'],['du','idle']
   ['pops','Wer den Cup im Schaufenster hat, zu dem kommen die VIPs. Hol ihn heim. Morgen. Samstag. BOUNCE-OFF.',{pops:'talk'}],
   ['du',`Morgen?! Ich hab ${({2:'zwei',4:'vier',6:'sechs',8:'acht'})[BATT[S.batt].n]} Batterien und ${(()=>{const b=bestSet();return !b?'nicht mal einen fertigen Satz':setQ(b)<=0?'einen Satz aus Schrott':'genau einen Satz'})()}!`,{du:'shock'}],
   ['pops','Ich hatte damals eine Batterie und Mut. Okay, und drei Batterien. Aber vor allem Mut.',{pops:'smug',du:'smug'}]],
-  [{label:'Auf zum Bounce-Off!',cls:'go',fn:then}]);}
+  [{label:'Auf zum Bounce-Off!',cls:'go',fn:fromScene(then)}]);}
 /* Samstagnacht, week 2: the corrupt police take a share and let Sterling go. The money is already gone (raid()), the scene only tells it. */
 function actRaid(){const r=S.raid||{take:0,left:S.cash},n=S.retry?'Sonntagnacht':'Samstagnacht';scene(n+': Die Razzia',[['pops','hyped'],['du','hyped'],['bulle','idle'],['azubi','idle'],['sterling','smug']],[
   ['',n+'. Der Cup glänzt, die Straße feiert. Dann: Blaulicht. Wachtmeister Klüngel steigt aus. Seine Armbanduhr kostet mehr als sein Streifenwagen.',{pops:'shock',du:'shock'}],
@@ -792,7 +793,7 @@ function actRaid(){const r=S.raid||{take:0,left:S.cash},n=S.retry?'Sonntagnacht'
   ['azubi','Ist das ... Beweismaterial, Chef?'],
   ['bulle','Das ist mein neuer Pool, Knöllchen.',{bulle:'laugh',sterling:'cash',du:'angry'}],
   ['pops','Den Cup haben sie uns gelassen, Kind. Den Cup. Und den Respekt. Den Rest holen wir uns zurück.',{pops:'talk',du:'think'}]],
-  [{label:'Weiter',cls:'go',fn:()=>told('raid')}]);$('#modal').classList.add('cops');}
+  [{label:'Weiter',cls:'go',fn:fromScene(()=>dark('🌅','Montag','Woche '+S.week,()=>told('raid')))}]);$('#modal').classList.add('cops');}
 /* Akt 4, Monday after the raid: the landlord sells, tonight, to whoever has the money. The cup was won (else the game is over), so Sterling is hurt either way. */
 function actRace(){const pr=S.house.price,twice=(S.cupStreak||0)>1,gap=pr-S.cash;scene('Akt 4: Wettlauf ums Haus',[['pops','idle'],['du','idle'],['sterling','angry']],[
   ['',twice?'Montag. Sterling Lux steht in der Tür. Er hat Augenringe. Teure Augenringe.':'Montag. Sterling Lux steht in der Tür. In seinem Büro ist jetzt ein Regal leer. Man sieht es ihm an.',{pops:'smug',du:'smug'}],
@@ -1999,7 +2000,30 @@ function renderBench(){
   BK.flash=null;BK.bounce=null; // animations play once, not on every later re-render
 }
 /* click + input delegation */
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;ACTN++;if(e.target.closest('button')&&b.classList.contains('part'))return;LASTR=b.getBoundingClientRect();const f=ACT[b.dataset.act];if(f)f(b.dataset.id);});
+/* Night between two days: the screen goes black, the day changes unseen, the new day's name shows, then it opens again.
+   go() does the whole change (and its save) once, at full black: a reload before that is still the old day, after it the new one.
+   The cover takes every click and key, so a double click cannot start it twice. Bots and text mode skip it. */
+let DARK=null,darkTill=0;
+function dark(ic,title,sub,go){
+  if(DARK)return;
+  if(BOT||TEXT){go();return;}
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,m=$('#modal'),keep=document.activeElement;
+  const el=DARK=document.createElement('div');el.id='dark';el.innerHTML=`<div><i>${ic}</i><b>${title}</b><span>${sub}</span></div>`;document.body.append(el);keep&&keep.blur&&keep.blur();
+  const turn=()=>{m.hidden=true;try{go();if(m.hidden&&QUEUE.length)QUEUE.shift()();}finally{el.classList.add('name');scrollTo({top:0});
+    setTimeout(()=>{el.classList.add('out');DARK=null;setTimeout(()=>el.remove(),calm?0:600);},calm?700:1300);}};
+  darkTill=performance.now()+(calm?700:1300);
+  if(calm){el.classList.add('in');turn();return;}
+  if(DARKMODAL)m.hidden=false; /* the scene stays until it is dark: no flash of the workshop */
+  darkTill+=600;void el.offsetWidth;el.classList.add('in');setTimeout(turn,600);}
+let DARKMODAL=false; /* true while a story button calls dark() */
+const fromScene=f=>()=>{DARKMODAL=true;try{f();}finally{DARKMODAL=false;}};
+document.addEventListener('keydown',e=>{if(DARK){e.preventDefault();e.stopImmediatePropagation();}},true);
+{const day=d=>DAYS[d]||'Samstag',A=ACT,sleep=A.sleep.bind(A),toB=A.toBounce.bind(A),nw=A.newWeek.bind(A);
+ A.sleep=()=>{if(S.phase!=='evening'||raceDay())return;dark('🌙',day(S.day+1),'Woche '+S.week,sleep);};
+ A.toBounce=()=>{if(S.phase!=='evening'||S.day!==4||S.rentW!==S.week||!bestSet()||!S.acts.cup){toB();return;}dark('🏆',cupDay(),S.retry?'Revanche':'Bounce-Off',toB);};
+ A.newWeek=()=>{if(S.phase!=='bounce')return;const must=mustWin();
+  if(!must)dark('🌙','Montag','Woche '+(S.week+1),nw);else if(S.cup==='you')dark('🚨',S.retry?'Sonntagnacht':'Samstagnacht','Die Straße feiert noch',nw);else if(!S.retry)dark('🌙','Samstagnacht','Die Straße lacht noch',nw);else dark('🌧️','Am nächsten Morgen','Alle wissen es',nw);};}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled||DARK)return;ACTN++;if(e.target.closest('button')&&b.classList.contains('part'))return;LASTR=b.getBoundingClientRect();const f=ACT[b.dataset.act];if(f)f(b.dataset.id);});
 document.addEventListener('input',e=>{if(e.target.id==='price'){BK.slideT=Date.now();$('#priceLbl').textContent=money(+e.target.value);}});
 /* keep the run when a new version of the page loads */
 const hot=window.claude?.hot;
