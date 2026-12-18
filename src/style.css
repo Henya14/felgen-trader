@@ -618,3 +618,9 @@ body:has(.cta){padding-bottom:84px}
 @media(max-width:600px){.tk .fitb{right:auto;left:8px}} /* cards scroll sideways: the tag must show on a half-visible card */
 .why.last{display:inline-block;font:16px/1.2 "Trebuchet MS",Verdana,sans-serif;letter-spacing:0;padding:3px 10px;border-width:2px;border-left-width:7px;margin-left:8px;vertical-align:middle}
 @media(max-width:600px){.why.last{margin:6px 0 0;font-size:15px}}
+/* morning: what you own, one row per part */
+#bench>.panel:only-child{grid-column:1/-1}
+.mprow{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:2px dashed #ddd}.mprow>b{width:104px;flex:none;padding-top:8px}.mprow>div{display:flex;flex-wrap:wrap;gap:8px}
+.mp{position:relative;display:flex;align-items:center;gap:7px;border:2px solid #ccc;border-radius:10px;background:#fff;padding:4px 8px;font-size:14px;line-height:1.25}.mp i{font-style:normal;font-weight:bold}.mp button{font-size:13px;margin-left:2px}.mpno{color:#b3261e;font-weight:bold;padding-top:8px}
+@media(max-width:600px){.mprow{flex-direction:column;gap:4px}.mprow>b{padding:0}}
+.mp>:not(button):not(svg):not(img):nth-child(3){position:static;flex:none}

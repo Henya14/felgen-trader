@@ -36,21 +36,13 @@ window.ROBOT=(opt={})=>{opt={...(TACTICS[opt.tactic]||{}),...opt};let haggled=''
         const wish=new Set(((S.orders&&S.orders.list)||[]).flatMap(c=>[c.wish.stern,c.wish.size,c.wish.finish,c.wish.lippe,c.wish.spinner?'Spinner':null].filter(Boolean)));
         const i=(S.market||[]).findIndex((m,i)=>!m.sold&&m.p.tier<=2&&S.cash>reserve+m.price+60&&m.price<=80*TXT.costMult()&&wish.has(m.p.v)&&!S.parts.some(p=>p.slot===m.p.slot&&p.v===m.p.v)&&has(`[data-act="buy"][data-id="${i}"]`));
         if(i>=0)return {act:'buy',id:i};}
-      /* from Wednesday: one Sauber set for Saturday, built before the shop opens */
-      if(opt.cup!==false&&S.day>=2&&!keep&&SK.every(k=>S.sel[k]||S.parts.some(p=>p.slot===k))){
-        const top=k=>S.parts.filter(p=>p.slot===k).sort((a,b)=>b.tier-a.tier)[0],cur=k=>S.sel[k]?S.parts.find(p=>p.id===S.sel[k]):top(k);
-        const cost=SK.reduce((a,k)=>a+[55,45,0,0,0][cur(k).tier]*TXT.costMult(),0);
-        if(S.cash>cost+rentAmt*hold*.8+30)for(const k of SK){const p=S.sel[k]&&S.parts.find(x=>x.id===S.sel[k]);
-            if(!p||p.id!==top(k).id&&p.tier<2)return has(`[data-act="pick"][data-id="${top(k).id}"]`)?{act:'pick',id:top(k).id}:{act:'tab',id:k};
-            if(p.tier<2)return has(`[data-act="polish"][data-id="${p.id}:${p.tier}"]`)?{act:'polish',id:p.id+':'+p.tier}:{act:'tab',id:k};
-            if(k==='size')return {act:'build'};}}
       /* today's crate stock: a Mega when there's money, else Jumbo/Schrott while some slot has fewer than 2 parts */
       const low=SK.some(k=>S.parts.filter(p=>p.slot===k).length<(opt.stock||2)),cm=TXT.costMult(),buy=(k,min)=>{const i=(S.crates||[]).findIndex(x=>!x.sold&&x.k===k);
         return i>=0&&S.cash>reserve+min*cm&&has(`[data-act="crate"][data-id="${i}"]`)?{act:'crate',id:String(i)}:null;};
       const free=(S.crates||[]).findIndex(x=>!x.sold&&x.free);if(!S.pack&&free>=0&&has(`[data-act="crate"][data-id="${free}"]`))return {act:'crate',id:String(free)};
       const pickC=!S.pack&&((opt.mega!==false&&buy('mega',150*(opt.megaCash||1)))||(low&&((opt.jumbo!==false&&buy('jumbo',60))||buy('schrott',40))));if(pickC)return pickC;
       if(opt.sell&&!S.pack&&(S.day===4||S.cash<reserve))for(const k of SK){const L=slot(k);if(L.length<(S.cash<reserve?3:4))continue;const p=L[L.length-1]; /* worst spare first */
-        const a=take(k,p);if(a)return a;if(has(`[data-act="sellpart"][data-id="${p.id}"]`))return {act:'sellpart',id:p.id};if(has(`[data-act="tab"][data-id="${k}"]`)&&!has(`[data-act="pick"][data-id="${p.id}"]`))return {act:'tab',id:k};}
+        if(has(`[data-act="sellpart"][data-id="${p.id}"]`))return {act:'sellpart',id:p.id};}
       return {act:'open'};}
     if(S.phase==='customer'){const c=S.customer;if(!c)return 1;
       if(c.step==='arrive'){
@@ -106,12 +98,16 @@ window.ROBOT=(opt={})=>{opt={...(TACTICS[opt.tactic]||{}),...opt};let haggled=''
         for(const [k,w] of list){
           if(nB<3&&!S.book[k]&&S.cash>rentAmt*(S.day===4?.5:hold)+w*cm+150&&has(`[data-act="book"][data-id="${k}"]`))return {act:'book',id:k};}}
       if(S.day===4){
-        /* no set for Saturday: cellar parts if a slot is empty, then build one at the bench */
-        if(!S.sets.length){if(has('[data-act="ekeller"]'))return {act:'ekeller'};
-          if(has('[data-act="ebuild"]'))return {act:'ebuild'};
-          for(const k of SK){if(S.sel[k])continue;const best=S.parts.filter(p=>p.slot===k).sort((a,b)=>b.tier-a.tier)[0];if(!best)break;
-            if(!has(`[data-act="pick"][data-id="${best.id}"]`))return {act:'tab',id:k};return {act:'pick',id:best.id};}
-          return {act:'build'};}
+        /* the car for Saturday: cellar parts if a slot is empty, then the best parts, polished to Sauber when there is money */
+        const top=k=>S.parts.filter(p=>p.slot===k).sort((a,b)=>b.tier-a.tier)[0],all=SK.every(top),have=S.sets.length?Math.max(...S.sets.map(setq)):-1;
+        if(!S.sets.length&&!all)return {act:'ekeller'};
+        if(all){const low=Math.min(...SK.map(k=>top(k).tier)),cost=SK.reduce((a,k)=>a+[55,45,0,0,0][top(k).tier]*TXT.costMult(),0),pol=low<2&&S.cash>cost+80,pot=pol?2:low;
+          if(pot>have){if(has('[data-act="ebuild"]'))return {act:'ebuild'};
+            for(const k of SK){const b=top(k),p=S.sel[k]&&S.parts.find(x=>x.id===S.sel[k]);
+              if(!p||p.tier<b.tier)return has(`[data-act="pick"][data-id="${b.id}"]`)?{act:'pick',id:b.id}:{act:'tab',id:k};
+              if(pol&&p.tier<2)return has(`[data-act="polish"][data-id="${p.id}:${p.tier}"]`)?{act:'polish',id:p.id+':'+p.tier}:{act:'tab',id:k};}
+            return {act:'build'};}}
+        if(has('[data-act="eback"]'))return {act:'eback'};
         return {act:'toBounce'};}
       return {act:'sleep'};}
     if(S.phase==='bounce'){for(const a of ['bStart','bSwitch','bVerdict','newWeek']){if(has(`[data-act="${a}"]`))return {act:a};}
@@ -119,4 +115,4 @@ window.ROBOT=(opt={})=>{opt={...(TACTICS[opt.tactic]||{}),...opt};let haggled=''
     return 1;};};
 /* the evening build view has to be left before paying rent */
 window.ROBOT=(r=>opt=>{const f=r(opt),vis=q=>[...document.querySelectorAll(q)].some(e=>!e.disabled&&e.checkVisibility({visibilityProperty:true,opacityProperty:true}));
-  return async ctx=>ctx.S.phase==='evening'&&(ctx.S.sets.length||ctx.S.day!==4)&&document.querySelector('#modal').hidden&&vis('[data-act="eback"]')?{act:'eback'}:f(ctx);})(window.ROBOT);
+  return async ctx=>ctx.S.phase==='evening'&&(ctx.S.day!==4||ctx.S.rentW!==ctx.S.week)&&document.querySelector('#modal').hidden&&vis('[data-act="eback"]')?{act:'eback'}:f(ctx);})(window.ROBOT);
