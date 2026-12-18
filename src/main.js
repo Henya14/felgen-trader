@@ -1258,7 +1258,7 @@ const ACT={
     const old=T.hand,fresh=[];while(fresh.length<3&&T.deck.some(x=>!old.concat(fresh).some(h=>h.id===x.id))){const d={...T},x=talkDraw({...c,talk:{...d,deck:T.deck.filter(y=>!old.some(h=>h.id===y.id))}},fresh);fresh.push(x);}
     T.hand=fresh.concat(old).slice(0,3);T.fresh='all';saveGame();renderStage();},
   phop(k){if(S.phase==='ending')partyMove(k);},
-  offer(){const c=S.customer;if(!c||c.step!=='haggle'||Date.now()-(BK.slideT||0)<700)return; /* a click that just let go of the slider is not an offer */const v=+$('#price').value;c.lastOffer=v;c.counter=null;
+  offer(){const c=S.customer;if(!c||c.step!=='haggle')return;const v=djSet();if(!v){$('#price').focus();return;} /* empty field: nothing is offered */c.lastOffer=v;c.counter=null;
     if(v<=Math.round(c.max)){deal(v,false);return;} /* the screen shows money(c.max), rounded: that number is the real limit */
     const r=v/c.max;c.patience--;c.msg=r>1.6?fresh('c-laugh',CUST.laugh):r>1.25?fresh('c-sweat',CUST.sweat):fresh('c-close',CUST.close);
     if(c.patience<=0){walkOff(c);return;}
@@ -1698,7 +1698,7 @@ const TS={
  thead:['.thead','Was er mag, seine Geduld und seine Laune. Gute Laune: Er zahlt mehr.'],
  tcards:['.talkcards','Er fragt, du antwortest mit einer Karte. <b>„↩ passt“ beantwortet die Frage.</b> Grün ist sicher, der Balken ist Zocken.'],
  tswap:['[data-act=tswap]','Schlechte Karten? Einmal tauschen, kostet 1 ❤️.'],
- price:['#hg','Schieb den Preis. Zu hoch kostet 1 ❤️ Geduld.'],
+ price:['#hg','Dreh am Ring oder tipp den Preis ein. Zu hoch kostet 1 ❤️ Geduld.'],
  offer:['[data-act=offer]','Ist die Geduld leer, fährt er weg.'],
  bag:['.bag','Seine alten Felgen, geschenkt! Such dir 2 Teile aus.'],
  evsum:['#ev-sum','Feierabend! Das hast du heute verdient.'],
@@ -1868,8 +1868,10 @@ function renderStage0(){
     const hint=S.crew.cousine?`Keke flüstert: <b>${money(c.kLo)} bis ${money(c.kHi)}</b>`:(c.pLo?`Pops schätzt: <b>${money(c.pLo)} bis ${money(c.pHi)}</b>`:`Pops schätzt: <b>~${money(c.est)}</b>`);
     const top=r10(Math.max(c.pHi||c.est,c.est,c.max)*1.5),def=c.lastOffer||r10(S.crew.cousine?(c.kLo+c.kHi)/2:c.est*.8);
     h+=`<h3>Feilschen ${qh('price')}</h3><div id="hg"><p>${hint} · Geduld: <span class="hearts">${'❤️'.repeat(c.patience)}${'🖤'.repeat(Math.max(0,3-c.patience))}</span></p>
-    <div class="bigprice" id="priceLbl">${money(def)}</div><input type="range" id="price" min="10" max="${top}" step="10" value="${def}"></div>
-    <div class="row" style="margin-top:20px"><button class="pk" data-act="offer">Preis ansagen!</button>${c.counter?`<button class="go" data-act="counter">Deal für ${money(c.counter)}</button>`:''}</div>`;st.innerHTML=h;return;}
+    <div class="djrow"><div class="dj" style="touch-action:none"><svg viewBox="0 0 220 220" aria-hidden="true"></svg>
+      <label class="djmid"><span><input type="number" inputmode="numeric" id="price" min="10" max="${top}" step="10" value="${def}" aria-label="Dein Preis in Dollar"><b>$</b></span><i>dein Preis</i></label>
+      <div class="djpm"><button class="djb" data-dj="-10" aria-label="10 Dollar weniger"><i></i></button><button class="djb plus" data-dj="10" aria-label="10 Dollar mehr"><i></i></button></div></div>
+    <div class="djgo"><button class="pk" data-act="offer">Preis ansagen!</button>${c.counter?`<button class="go" data-act="counter">Deal für ${money(c.counter)}</button>`:''}</div></div></div>`;st.innerHTML=h;djDraw();return;}
   // done or left
   const bag=c.trade&&!c.bagSeen&&S.boxes.some(b=>b.id===c.trade)?`<div class="bag"><div class="bag-ic">${crateSVG('schrott',84)}</div><div><b>„${c.step==='left'?'Und den alten Schrott kannst du behalten!':'Die alten Dinger brauch ich nicht mehr. Für dich!'}“</b><div class="muted" style="font-size:15px">Ein Altsatz: 5 Teile, du suchst dir 2 aus.</div>
     <div class="row" style="gap:6px;margin-top:6px"><button class="pk" data-act="bagopen">Gleich aufmachen!</button><button class="ghost" data-act="bagkeep">Ins Lager</button></div></div></div>`:c.trade&&S.boxes.some(b=>b.id===c.trade)?`<p class="muted">📦 Der Altsatz von ${c.name} liegt im Lager.</p>`:'';
@@ -2224,7 +2226,28 @@ document.addEventListener('keydown',e=>{if(DARK){e.preventDefault();e.stopImmedi
  A.newWeek=()=>{if(S.phase!=='bounce')return;const must=mustWin();
   if(!must)dark('🌙','Montag','Woche '+(S.week+1),nw);else if(S.cup==='you')dark('🚨',S.retry?'Sonntagnacht':'Samstagnacht','Die Straße feiert noch',nw);else if(!S.retry)dark('🌙','Samstagnacht','Die Straße lacht noch',nw);else dark('🌧️','Am nächsten Morgen','Alle wissen es',nw);};}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled||DARK)return;ACTN++;if(e.target.closest('button')&&b.classList.contains('part'))return;LASTR=b.getBoundingClientRect();const f=ACT[b.dataset.act];if(f)f(b.dataset.id);});
-document.addEventListener('input',e=>{if(e.target.id==='price'){BK.slideT=Date.now();$('#priceLbl').textContent=money(+e.target.value);}});
+/* The price ring: turn it like a knob on a DJ desk, use − and +, or type the number in the middle. #price holds the price, the ring only draws it. */
+const DJ0=-135,DJW=270;
+function djDraw(){const p=$('#price'),g=$('.dj svg');if(!p||!g)return;{const x=document.createElement('canvas').getContext('2d'),q=getComputedStyle(p);x.font=`${q.fontSize} ${q.fontFamily}`;p.style.width=Math.ceil(x.measureText(p.value||'0').width+3)+'px';} /* as wide as its digits, so number and $ sit in the middle together */
+  const lo=+p.min,hi=+p.max,f=clamp(((+p.value||lo)-lo)/(hi-lo),0,1),at=(r,a)=>{const t=a*Math.PI/180;return (110+r*Math.sin(t)).toFixed(1)+' '+(110-r*Math.cos(t)).toFixed(1);},
+    arc=(a,b,col,w,cap)=>`<path d="M${at(88,a)}A88 88 0 ${b-a>180?1:0} 1 ${at(88,b)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="${cap}"/>`,end=DJ0+DJW*f,N=45;
+  let h=arc(DJ0,DJ0+DJW,'#141414',32,'round')+arc(DJ0,DJ0+DJW,'#e6dcc0',24,'round');if(f>0)h+=arc(DJ0,DJ0+.5,'rgb(255,222,70)',24,'round');
+  for(let i=0;i/N<f;i++){const q=i/N;h+=arc(DJ0+DJW*q,Math.min(end,DJ0+DJW*(q+1/N)+.6),`rgb(255,${Math.round(222-110*q)},${Math.round(70-50*q)})`,24,'butt');}
+  const k=at(88,end).split(' ');g.innerHTML=h+`<circle cx="${k[0]}" cy="${k[1]}" r="18" fill="#fff" stroke="#141414" stroke-width="4"/><circle cx="${k[0]}" cy="${k[1]}" r="6" fill="#ff9f1c"/>`;}
+/* put a price in (or tidy up the typed one): steps of 10, inside the ring's range. Returns it, or 0 for an empty field. */
+function djSet(v){const p=$('#price');if(!p)return 0;v=v==null?+p.value:v;if(!v)return 0;p.value=clamp(Math.round(v/10)*10,+p.min,+p.max);djDraw();return +p.value;}
+let DJD=false;
+{const val=(e,jump)=>{const r=$('.dj svg').getBoundingClientRect(),p=$('#price'),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,a=clamp(Math.atan2(x,-y)*180/Math.PI,DJ0,DJ0+DJW),lo=+p.min,hi=+p.max,v=lo+(a-DJ0)/DJW*(hi-lo);
+    if(jump&&Math.abs(v-p.value)>(hi-lo)*.4)return; /* crossing the gap at the bottom must not jump from the lowest to the highest price */
+    const old=p.value;djSet(v);if(old!==p.value&&Math.round(v/10)%5===0)play('pop');};
+  document.addEventListener('pointerdown',e=>{const d=e.target.closest&&e.target.closest('.dj');if(!d||e.target.closest('.djmid input,.djb'))return;const r=d.getBoundingClientRect(),q=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)/r.width;
+    if(q<.27||q>.52)return; /* only the ring itself turns */e.preventDefault();DJD=true;d.setPointerCapture(e.pointerId);val(e);});
+  document.addEventListener('pointermove',e=>{if(DJD&&$('#price'))val(e,true);});
+  ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{DJD=false;}));}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.djb');if(b){djSet((+$('#price').value||0)+ +b.dataset.dj);play('pop');}});
+document.addEventListener('input',e=>{if(e.target.id==='price')djDraw();});
+document.addEventListener('change',e=>{if(e.target.id==='price')djSet();});
+document.addEventListener('keydown',e=>{if(e.target.id==='price'&&e.key==='Enter'&&!e.repeat){e.preventDefault();ACT.offer();}});
 /* keep the run when a new version of the page loads */
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({S,uid}));

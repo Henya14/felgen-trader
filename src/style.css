@@ -619,3 +619,10 @@ button.mp{font-family:inherit;font-weight:normal;color:var(--ink);text-align:lef
 .rcgood{color:#1f7a3f}.rcbad{color:#b3261e}
 .billsay{margin:6px 0 8px;padding-bottom:8px;border-bottom:2px dashed #cbbf93}.billwin{margin-top:0}
 .donehead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 10px}.donehead h3{margin:0}.donehead .go{font-size:20px}
+/* the price: a ring to turn, the number in the middle can be typed */
+.djrow{display:flex;gap:30px;align-items:center;justify-content:center}.dj{position:relative;width:236px;height:236px;flex:none;cursor:grab;border-radius:50%;user-select:none;-webkit-user-select:none}.dj:active{cursor:grabbing}.dj svg{width:100%;height:100%;display:block}
+.djmid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;cursor:text}.djmid span{display:flex;align-items:center;justify-content:center;font-family:'Luckiest Guy',Impact,"Arial Black";font-size:30px}.djmid i{font-style:normal;font-size:14px;color:#555}
+#price{width:60px;border:0;border-radius:0;box-sizing:content-box;background:transparent;font:inherit;color:inherit;text-align:center;padding:0;margin:0;appearance:textfield;-moz-appearance:textfield}#price::-webkit-inner-spin-button{appearance:none;margin:0}#price:focus{outline:none}.djmid span{gap:7px;border-bottom:3px dashed #ff9f1c;width:max-content;margin:0 auto 2px;padding:0 3px}.djmid span:focus-within{border-bottom-style:solid}.djmid b{font-weight:normal}
+.djpm{position:absolute;left:0;right:0;bottom:-2px;display:flex;justify-content:center;gap:8px}.djb{width:42px;height:42px;padding:0;border-radius:50%;background:#ffb020;position:relative}.djb i:before,.djb.plus i:after{content:'';position:absolute;left:50%;top:50%;width:16px;height:5px;border-radius:2px;background:var(--ink);transform:translate(-50%,-50%)}.djb.plus i:after{transform:translate(-50%,-50%) rotate(90deg)}
+.djgo{display:flex;flex-direction:column;gap:12px;align-items:flex-start}.djgo button{font-size:22px}
+@media(max-width:600px){.djrow{gap:12px}.dj{width:204px;height:204px}.djmid span{font-size:25px}.djgo button{font-size:17px;padding:10px}}
