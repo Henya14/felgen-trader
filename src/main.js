@@ -769,7 +769,7 @@ function actCup(then){S.acts.cup=true;scene('Akt 2: Der Pimp-Cup',[['pops','idle
   [{label:'Auf zum Bounce-Off!',cls:'go',fn:then}]);}
 /* Zwischenspiel: first time the cup comes home. */
 function actCupHome(){S.acts.home=true;scene('Zwischenspiel: Der Cup kommt heim',[['pops','idle'],['du','idle'],['sterling','sad']],[
-  ['','Sonntag. Der Pimp-Cup steht im Schaufenster. Pops poliert ihn. Seit sechs Stunden. Er hat ihm einen Namen gegeben: „Chantal“.',{pops:'smug'}],
+  ['','Montag. Der Pimp-Cup steht im Schaufenster. Pops poliert ihn. Seit gestern. Er hat ihm einen Namen gegeben: „Chantal“.',{pops:'smug'}],
   ['pops','Kind. Weißt du, was du da getan hast?',{pops:'idle',du:'shock'}],
   ['du','Ich hab gehüpft.',{du:'smug'}],
   ['pops','Du hast die Ehre dieser Familie zurückgehüpft. Ich ruf deine Tante an. Alle Tanten.',{pops:'cry',du:'hyped'}],
@@ -2034,7 +2034,7 @@ function flowSteps(){const P=LABO.path,L=[],add=(...a)=>L.push(a),R='[data-act=r
   add('cup',1,'Freitag, abends','Akt 2: Der Pimp-Cup','Klick auf „Auf zum Bounce-Off!“, nur beim ersten Mal');
   add(null,1,'Samstag','Bounce-Off spielen: Hop und Switch-Battle');
   add(P.c1==='w'?'v1w':'v1l',1,'Samstag','Urteil: Cup '+(P.c1==='w'?'gewonnen':'verloren'),'Nach dem Switch-Battle','[data-act=newWeek]');
-  if(P.c1==='w')add('home',2,'Montag, morgens (erzählt vom Sonntag)','Zwischenspiel: Der Cup kommt heim','Nur beim ersten Cup-Sieg');
+  if(P.c1==='w')add('home',2,'Montag, morgens','Zwischenspiel: Der Cup kommt heim','Nur beim ersten Cup-Sieg');
   add(P.c1==='w'?'haiw':'hai',2,'Montag, morgens','Akt 3: Sterling Lux, Miete ×3, das Angebot','Immer am Montag von Woche 2'+(P.c1==='w'?', direkt nach dem Zwischenspiel':''));
   if(P.hai==='sell'){add('sell',2,'Montag, morgens','Ende: Würde 0','„Unterschreiben“ gewählt',R);return L;}
   add(null,2,'Mo bis Fr','5 Tage Kunden. Neu: Chrome-Chain drückt die Preise. Keine Story.');
