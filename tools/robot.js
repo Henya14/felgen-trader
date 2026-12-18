@@ -3,13 +3,13 @@
  *   await import('/tools/robot.js'); await TXT.run(ROBOT(),{games:3,seed:1,maxWeek:6})
  * It decides with the game state (it is a balance probe, not a player test) and acts only through visible buttons. */
 /* Characters (opt.tactic): each plays the same game in another way, to see whether one way of playing beats all others.
- *   haendler  lives off the dealer and the shop window: buys parts, sells spares, always a set in the window
+ *   haendler  lives off the dealer: buys parts, sells spares
  *   zocker    takes the boldest card every round, haggles once more, buys Mega crates, spends Respekt on extra customers
  *   perfekt   Sauber or better for everybody, sends customers away when too little fits, repaints and polishes
  *   sparer    no crew, no Mega crates, sells spares, saves Respekt for a free crate
  *   normal    the plain player with three parts per slot in stock: the one to compare with
  *   none      the original plain player, who buys too little (2 per slot) */
-const TACTICS={haendler:{stock:3,market:1,sell:1,window:1,perk:['disc'],book:['oemer','lotte','cousine','promoter']},
+const TACTICS={haendler:{stock:3,market:1,sell:1,perk:['disc'],book:['oemer','lotte','cousine','promoter']},
   zocker:{stock:3,bold:1,perk:['cust'],book:['hanna','promoter','boris'],megaCash:.4},
   perfekt:{stock:3,top:1,paint:1,eil:1,perk:['kiste'],book:['schrauberin','airbrush','cousine','sigi']},
   normal:{stock:3},
@@ -26,7 +26,7 @@ window.ROBOT=(opt={})=>{opt={...(TACTICS[opt.tactic]||{}),...opt};let haggled=''
       const ok=A.map((a,i)=>({a,i})).filter(x=>!/Unterschreiben|Würde|Wie spielt|Credits|Abbrechen/.test(x.a));
       const g=ok.find(x=>/Gisela/.test(x.a));if(g)return g.i+1;
       if(ok.length)return ok[0].i+1;return lab(A,/Würde/)||1;}
-    const rentAmt=TXT.rentNow(),reserve=S.day>=3?rentAmt:rentAmt*.4;
+    const rentAmt=TXT.rentNow(),hold=[0,.1,.25,.7,1][S.day]??1,reserve=rentAmt*hold; /* invest first, save towards Friday: a fixed share of a high rent made the bot hoard its start money and buy nothing */
     const setq=st=>Math.min(...SK.map(k=>st.parts[k].tier)),keep=S.day>=2?S.sets.slice().sort((a,b)=>setq(b)-setq(a)).find(st=>setq(st)>=2):null; /* the cup set: not sold from Wednesday on */
     /* select part p for slot k; null when it is already selected */
     const take=(k,p)=>S.sel[k]===p.id?null:has(`[data-act="pick"][data-id="${p.id}"]`)?{act:'pick',id:p.id}:{act:'tab',id:k};
@@ -40,7 +40,7 @@ window.ROBOT=(opt={})=>{opt={...(TACTICS[opt.tactic]||{}),...opt};let haggled=''
       if(opt.cup!==false&&S.day>=2&&!keep&&SK.every(k=>S.sel[k]||S.parts.some(p=>p.slot===k))){
         const top=k=>S.parts.filter(p=>p.slot===k).sort((a,b)=>b.tier-a.tier)[0],cur=k=>S.sel[k]?S.parts.find(p=>p.id===S.sel[k]):top(k);
         const cost=SK.reduce((a,k)=>a+[55,45,0,0,0][cur(k).tier]*TXT.costMult(),0);
-        if(S.cash>cost+(S.day>=3?rentAmt*.8:rentAmt*.3))for(const k of SK){const p=S.sel[k]&&S.parts.find(x=>x.id===S.sel[k]);
+        if(S.cash>cost+rentAmt*hold*.8+30)for(const k of SK){const p=S.sel[k]&&S.parts.find(x=>x.id===S.sel[k]);
             if(!p||p.id!==top(k).id&&p.tier<2)return has(`[data-act="pick"][data-id="${top(k).id}"]`)?{act:'pick',id:top(k).id}:{act:'tab',id:k};
             if(p.tier<2)return has(`[data-act="polish"][data-id="${p.id}:${p.tier}"]`)?{act:'polish',id:p.id+':'+p.tier}:{act:'tab',id:k};
             if(k==='size')return {act:'build'};}}
@@ -49,10 +49,6 @@ window.ROBOT=(opt={})=>{opt={...(TACTICS[opt.tactic]||{}),...opt};let haggled=''
         return i>=0&&S.cash>reserve+min*cm&&has(`[data-act="crate"][data-id="${i}"]`)?{act:'crate',id:String(i)}:null;};
       const free=(S.crates||[]).findIndex(x=>!x.sold&&x.free);if(!S.pack&&free>=0&&has(`[data-act="crate"][data-id="${free}"]`))return {act:'crate',id:String(free)};
       const pickC=!S.pack&&((opt.mega!==false&&buy('mega',150*(opt.megaCash||1)))||(low&&((opt.jumbo!==false&&buy('jumbo',60))||buy('schrott',40))));if(pickC)return pickC;
-      if(opt.window&&!S.window&&!S.pack){ /* a set for the window: a spare finished one, else one from parts every slot has twice */
-        const w=S.sets.find(s=>s!==keep&&has(`[data-act="win"][data-id="${s.id}"]`)&&(S.sets.length>1||S.day<2));if(w)return {act:'win',id:w.id};
-        if(SK.every(k=>slot(k).length>=3)){const wl=JSON.stringify(((S.orders&&S.orders.list)||[]).map(c=>c.wish)); /* parts nobody asks for today */
-          for(const k of SK){const L=slot(k),a=take(k,L.find(p=>!wl.includes(JSON.stringify(p.v)))||L[0]);if(a)return a;}if(has('[data-act="build"]'))return {act:'build'};}}
       if(opt.sell&&!S.pack&&(S.day===4||S.cash<reserve))for(const k of SK){const L=slot(k);if(L.length<(S.cash<reserve?3:4))continue;const p=L[L.length-1]; /* worst spare first */
         const a=take(k,p);if(a)return a;if(has(`[data-act="sellpart"][data-id="${p.id}"]`))return {act:'sellpart',id:p.id};if(has(`[data-act="tab"][data-id="${k}"]`)&&!has(`[data-act="pick"][data-id="${p.id}"]`))return {act:'tab',id:k};}
       return {act:'open'};}
@@ -108,7 +104,7 @@ window.ROBOT=(opt={})=>{opt={...(TACTICS[opt.tactic]||{}),...opt};let haggled=''
       if(opt.crew!==false){const nB=Object.keys(S.book||{}).length,cm=TXT.costMult();
         const base=opt.book?opt.book.map(k=>[k,50]):[['promoter',55],['cousine',50]],list=S.cup==='you'&&!opt.book?[['schrauberin',65],...base]:base; /* opt.book: only these, to measure one crew member; Ivy for the VIPs */
         for(const [k,w] of list){
-          if(nB<3&&!S.book[k]&&S.cash>rentAmt*.5+w*cm+150&&has(`[data-act="book"][data-id="${k}"]`))return {act:'book',id:k};}}
+          if(nB<3&&!S.book[k]&&S.cash>rentAmt*(S.day===4?.5:hold)+w*cm+150&&has(`[data-act="book"][data-id="${k}"]`))return {act:'book',id:k};}}
       if(S.day===4){
         /* no set for Saturday: cellar parts if a slot is empty, then build one at the bench */
         if(!S.sets.length){if(has('[data-act="ekeller"]'))return {act:'ekeller'};
