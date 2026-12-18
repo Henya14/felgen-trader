@@ -614,3 +614,6 @@ body:has(.cta){padding-bottom:84px}
 @media(max-width:600px){#stage:has(.bscore)>h2{display:none}.bscore{padding:4px 8px;margin:0 0 6px}.bpts{font-size:20px;margin-top:2px}.turnbar{font-size:18px;padding:5px 8px}
   #hst{padding-top:110px!important}#swst{padding-top:40px!important}
   #hopctl,#swpad{position:sticky;bottom:8px;z-index:5;background:var(--paper);padding:6px 0}#pumpb{width:100%;min-height:64px}}
+/* the "passt" tag hangs on the card's top edge: inside the title line it broke in two on long names. Outcomes line up at the bottom of all cards. */
+.talkcards{padding-top:20px}.talkcards .tk{position:relative}.tk .fitb{position:absolute;top:-21px;right:8px;margin:0;font-size:15px;line-height:1.3;padding:1px 9px;white-space:nowrap}.tk .tk-fx{margin-top:auto}
+@media(max-width:600px){.tk .fitb{right:auto;left:8px}} /* cards scroll sideways: the tag must show on a half-visible card */
