@@ -1879,7 +1879,8 @@ function renderStage0(){
   else if(c.gone&&c.free)h+=`<h3>Für immer weg.</h3><p>Kein Respekt verloren: ${c.fem?'Sie':'Er'} wollte mehr, als du da hattest.</p>`;
   else if(c.gone)h+=`<h3>Für immer weg.</h3><div class="warnbox">✊ <b>Zweimal weggeschickt: Respekt −1.</b> Das Viertel redet morgen darüber, und alle zahlen etwas weniger.</div>`;
   else h+=`<h3>Kunde weg.</h3><p>${c.set?'Der Satz ist zurück im Lager.':c.fem?'Sie fährt weiter auf ihren alten Felgen.':'Er fährt weiter auf seinen alten Felgen.'}${c.talk?` Die Geduld war aufgebraucht: <b>Respekt −1</b>.`:lim}</p>${receipt(c)}${bag}`;
-  h+=`<div class="cta"><button class="go" data-act="next">${S.served>=custPerDay()?'Feierabend':'Nächster Kunde'}</button></div>`;st.innerHTML=h;
+  /* the button sits beside the headline, in the page: at the bottom it floated over the bill */
+  h=h.replace(/<h3>((?:Verkauft|Kommt morgen|Für immer|Kunde weg).*?)<\/h3>/,(_,t)=>`<div class="donehead"><h3>${t}</h3><button class="go" data-act="next">${S.served>=custPerDay()?'Feierabend':'Nächster Kunde'}</button></div>`);st.innerHTML=h;
 }
 /* Spin step: the customer's car dances to a beat. Arrows run to the yellow line; each hit moves the car (front up,
    back down, hop). The hit rate sets the price factor exactly as the old spin test did (c.max from c.base). */

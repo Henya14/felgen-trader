@@ -25,10 +25,8 @@ button.go{background:var(--grn);color:#fff}button.bad{background:var(--red);colo
 #game{display:grid;grid-template-columns:200px minmax(0,1fr) 200px;gap:14px;padding:14px;max-width:1450px;margin:0 auto}
 #game>*{min-width:0} /* a wide inner row (Lager) scrolls inside, never widens the column */
 /* One steady screen on laptop: the stage has one fixed height for every step (shop, customer, spin, haggle, done) and scrolls inside,
-   so the Lager and Baukasten below never move; the main button of a step stays visible at the bottom. */
-@media(min-width:951px){#stage{min-height:470px}
-  #stage>button:last-child,#stage>.row:last-child{position:sticky;bottom:14px;z-index:3;margin-top:14px;align-self:flex-start}
-  #stage>.row:last-child{background:transparent;padding:0}}
+   so the Lager and Baukasten below never move. Buttons stay in the page: floating ones covered what stood under them. */
+@media(min-width:951px){#stage{min-height:470px}}
 #stage>.row:empty{display:none} /* no empty sticky box once the beat started */
 /* Phone: Pops shrinks to a strip, the empty shop window and empty crew places step aside, so the game starts higher up. */
 @media(max-width:600px){#left .char .fig{height:66px}#left .char .rl,#right .char .rl{display:none}body:not([data-view=morning]) .char.shop:has(.cupw.muted){display:none}#right .char.empty{display:none}#right:not(:has(.char:not(.empty))){display:none}.char .fig{height:66px}}
@@ -571,7 +569,7 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 .how i{display:block;font-style:normal;font-size:46px;line-height:1.15}.how b{display:block;font-size:18px;margin:4px 0}.how span{font-size:15px}
 .rules{padding-left:20px;margin:0 0 8px}.rules li{margin:0 0 7px;line-height:1.35}
 /* the one thing to press in the morning is always on screen */
-.cta{position:fixed;left:0;right:0;bottom:0;z-index:29;display:flex;justify-content:center;align-items:center;gap:18px;padding:10px 14px;background:rgba(247,240,222,.96);border-top:3px solid var(--ink);font-size:17px;font-weight:bold}.cta button{font-size:24px}
+.cta{position:fixed;left:0;right:0;bottom:0;z-index:29;display:flex;justify-content:center;align-items:center;gap:18px;padding:10px 14px;background:#f7f0de;border-top:3px solid var(--ink);font-size:17px;font-weight:bold}.cta button{font-size:24px}
 body:has(.cta){padding-bottom:84px}
 @media(max-width:600px){.how{grid-template-columns:1fr 1fr}.cta{justify-content:space-between;font-size:15px}.cta button{font-size:20px}}
 /* talk: the cards stay on screen without scrolling */
@@ -620,3 +618,4 @@ button.mp{font-family:inherit;font-weight:normal;color:var(--ink);text-align:lef
 .billwin{display:flex;justify-content:space-between;align-items:baseline;border-radius:10px;border:3px solid var(--ink);padding:6px 12px;margin-top:8px;font-family:'Luckiest Guy',Impact,"Arial Black";font-size:24px;background:#c8f7d9}.billwin b{font-weight:normal}.billwin.mid{background:#fff3c4}.billwin.dn{background:#ffd0cc;color:#8f1a13}
 .rcgood{color:#1f7a3f}.rcbad{color:#b3261e}
 .billsay{margin:6px 0 8px;padding-bottom:8px;border-bottom:2px dashed #cbbf93}.billwin{margin-top:0}
+.donehead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 10px}.donehead h3{margin:0}.donehead .go{font-size:20px}
