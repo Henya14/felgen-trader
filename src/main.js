@@ -47,7 +47,10 @@ const BUILDING=6000; /* r4: 30 000 fell in week 3. After P3-P5 money is tighter:
    4 390 $ in week 4, so 6 000 = a good player in week 3, an average one in week 4, and Akt 4 (60 %) starts in week 3. */
 const POLISH=[20,45,160,400];
 /* P3 tight money: wages, polishing and crates grow with the week like the customers' budgets do */
-const costMult=()=>1+.25*(S.week-1);
+/* ?text balance knobs (bot runs only): &rent=250,350,... replaces the rent curve, &costg=.1 the weekly cost growth */
+const TQ=TEXT?new URLSearchParams(location.search):null;if(TQ&&TQ.get('rent'))RENT.splice(0,RENT.length,...TQ.get('rent').split(',').map(Number));
+const COSTG=TQ&&TQ.get('costg')?+TQ.get('costg'):.25;
+const costMult=()=>1+COSTG*(S.week-1);
 const polishCost=t=>r10(POLISH[t]*costMult());
 const wage=k=>r10(CREW[k].wage*costMult());
 const CREWMAX=3; /* Ice 160 a part: a Bling set costs 800 on top */
@@ -750,7 +753,7 @@ function intro(){scene('Akt 1: Die Mahnung',[['pops','faint'],['du','idle']],[
   ['','Er steht wieder auf. Es geht ihm gut. Er wollte nur, dass du zuhörst.',{pops:'laugh',du:'angry'}],
   ['pops','Kauf Schrott. Mach ihn schön. Verkauf ihn teuer. Und denk dran: Ein Satz ist nur so gut wie sein schlechtestes Teil.',{pops:'talk',du:'think'}],
   ['pops','Und jeden Freitag will der Vermieter mehr. Können wir nicht zahlen, sind wir raus. Nach 30 Jahren.',{pops:'angry',du:'shock'}],
-  ['du','Dann verkaufen wir eben Felgen. Viele Felgen.',{du:'angry'}],
+  ['du','Dann verkaufen wir eben Felgen. Viele Felgen.',{du:'think'}],
   ['pops','Und wenn wir genug haben, kaufen wir dem Vermieter das ganze Haus ab. Dann wirft uns keiner mehr raus. Nie wieder.',{pops:'hyped',du:'pleased'}]],
 [{label:'Ich übernehme den Laden!',cls:'go',fn:()=>{S.phase='morning';say('pops',pick(POPS.morning));render();}},{label:'Wie spielt man?',cls:'ghost',fn:()=>{help(intro);}},{label:'Credits',cls:'ghost',fn:()=>credits(intro)}]);}
 function help(back){modal(`<h2>So läuft ein Tag</h2>
@@ -1681,7 +1684,7 @@ function hopRound(st,B,best,q,cheat){
   const setCar=h=>{$('#hc').innerHTML=h;car=$('#hc .body');fws=document.querySelectorAll('#hc .wf,#hc .cylf'); /* the front cylinder stands on the front axle: it rises with the wheel, or it stays on the street like a barrel */car.style.transformOrigin=pivAt(car,'V');};
   setCar(carSVG('sterling',3,null));
   const endDemo=()=>{if(!demo)return;demo=false;setCar(myCar);y=0;v=0;peak=0;const pb=$('#pumpb');pb.disabled=false;pb.textContent='PUMPEN!'+kb(' (Leertaste)');const tb=$('#hturn');tb.className='turnbar you';tb.textContent='👉 JETZT DU! Pumpen, wenn der Zeiger im Grünen ist';pow('#hc','JETZT DU!',{size:34,fy:0});play('fanfare');};
-  let y=0,v=0,heat=0,t=12,running=false,over=false,last=performance.now(),fxT=0,peak=0,botT=0;
+  let y=0,v=0,heat=0,t=12,running=false,over=false,last=performance.now(),fxT=0,peak=0,botIn=false,botT=-1;
   const pop=s=>{fxe.textContent=s;fxT=.5;};
   const done=()=>{over=true;running=false;keyAct=null;
     $('#hopctl').innerHTML=`<p class="big" style="font-size:20px">${B.burst?`PSSSHT! Schlauch geplatzt, Öl auf Sterlings Anzug. Gewertet nur die Hälfte: ${B.best} Zoll.`:B.best>=B.rivalHop?`${B.best} Zoll! Höher als Sterling!`:`${B.best} Zoll. Sterling hüpft höher.`}</p><button class="pk" data-act="bSwitch">Weiter: Switch-Battle!</button>`;
@@ -1696,7 +1699,10 @@ function hopRound(st,B,best,q,cheat){
   keyAct=e=>{if(e.code!=='Space')return false;if(!e.repeat)pump();return true;};
   (function loop(now){if(my!==token)return;const dt=Math.min((now-last)/1000,.04);last=now;
     if(running&&!over){t-=dt;if(t<=0){t=0;done();}}
-    if(BOT&&!demo&&!over){botT-=dt;const A=Math.sqrt(y*y+(v/W)**2),inZ=A<3||y<-.6*A;if(botT<=0&&heat<70){botT=.22; /* like a person: often in the green, sometimes too early */if(inZ?Math.random()<BOT.skill*.55:Math.random()<(1-BOT.skill)*.5)pump();}}
+    if(BOT&&!demo&&!over){const A=Math.sqrt(y*y+(v/W)**2),inZ=A<3||y<-.6*A;
+      /* like a person: one pump per swing, a short reaction after the pointer turns green; (1 - skill) of the swings are missed */
+      if(inZ&&!botIn)botT=Math.random()<BOT.skill?.04+Math.random()*.08:-1;botIn=inZ;
+      if(inZ&&botT>=0&&(botT-=dt)<0){if(heat<70)pump();botIn=A>=3;}else if(A<3&&botT<0)botIn=false; /* at rest there is no swing to wait for: try again */}
     const py=y;if(demo){dT+=dt;amp=Math.min(B.rivalHop,6+B.rivalHop*dT/4.5);y=amp*Math.sin(W*dT);/* show each of Sterling's pumps at the bottom of the swing */const ph=(W*dT)%(2*Math.PI);if(ph>4.6&&ph<4.75&&dT-(B._dp||-1)>.5){B._dp=dT;pop('PUMP!');play('pump');}if(dT>6.5)endDemo();}else{v+=(-K*y-Cd*v)*dt;y+=v*dt;amp=Math.sqrt(y*y+(v/W)**2);}if(y>peak)peak=y;
     /* same test as pump(): rest (amp<3) = all green; otherwise green = the lowest quarter of the swing */
     {const rest=amp<3,pos=rest?50:clamp((y/amp+1)/2*100,0,100),inZ=rest||y<-.5*amp;hz.style.width=rest?'100%':'25%';hn.style.left=pos+'%';hn.classList.toggle('in',inZ&&!demo&&!over);}
