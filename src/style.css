@@ -518,3 +518,17 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 .own-m{margin-bottom:5px}
 /* five figures in the raid scene: keep them in one row on a phone */
 @media(max-width:600px){.sc-figs:has(img:nth-child(5)){gap:2px}.sc-figs:has(img:nth-child(5)) img{height:21vw}}
+/* lab: story timeline */
+.lab-opt.off{opacity:.4}
+.flow h3{margin:16px 0 6px}
+.fl-step{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;margin:6px 0;padding:8px 12px;font-family:inherit}
+.fl-step i{flex:none;width:30px;height:30px;border-radius:50%;background:#1d1d24;color:#fff;font-style:normal;font-weight:bold;display:flex;align-items:center;justify-content:center;font-size:15px}
+.fl-step span{display:flex;flex-direction:column;gap:1px;min-width:0}.fl-step em{font-style:normal;font-size:15px;opacity:.75}.fl-step b{font-size:17px}.fl-step small{font-size:15px;font-weight:normal}
+.fl-step.on{background:var(--grn);box-shadow:inset 0 0 0 3px #000}
+.fl-gap{border-left:5px dotted #999;margin:4px 0 4px 24px;padding:6px 14px;font-size:15px}
+.labflow #labbar{left:0;right:0;bottom:0;border-radius:0;border-width:3px 0 0;box-shadow:none;flex-wrap:wrap;justify-content:center;gap:6px 8px;height:64px;box-sizing:border-box}
+.labflow #labbar button{font-size:15px;padding:6px 12px}
+.fl-now{display:flex;flex-direction:column;min-width:260px}.fl-now b{font-size:15px}.fl-now small{font-size:15px}
+.labflow{padding-bottom:70px}.labflow #modal{padding-bottom:76px}.labflow #modal .panel{max-height:calc(100vh - 100px)}
+@media(max-width:600px){.labflow #labbar{height:98px}.fl-now{flex-basis:100%}.labflow #modal{padding-bottom:106px}.labflow #modal .panel{max-height:calc(100vh - 124px)}}
+#labmenu .lab-opt button:not(.on){background:#fff}#labmenu .lab-opt button.on,#labmenu .lab-tabs button.on{background:var(--grn);color:#fff}#labmenu .lab-tabs button:not(.on){background:#fff}

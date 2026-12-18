@@ -820,7 +820,7 @@ function actRetry(){scene('Sterling hat Mitleid',[['pops','sad'],['du','sad'],['
   ['du','Er hat mein Auto beleidigt. JETZT ist es persönlich.',{du:'angry',pops:'hyped',sterling:'hyped'}]],
   [{label:'Dem zeig ich’s!',cls:'go',fn:()=>told('retry')}]);}
 const STORY={retry:()=>actRetry(),home:()=>actCupHome(),hai:()=>hai(),raid:()=>actRaid(),race:()=>actRace()};
-function tellStory(){const k=(S.story||[])[0];if(k&&STORY[k])STORY[k]();else showClaims();}
+function tellStory(){const k=(S.story||[])[0];if(k&&STORY[k])STORY[k]();else if(LAB&&LABO.flow)flowGo(1);else showClaims();}
 function told(k,go=true){if(S.story&&S.story[0]===k)S.story.shift();saveGame();if(go)tellStory();}
 function goalGlow(id,t){setTimeout(()=>{const h=document.querySelector(`#hud [data-id=${id}]`);if(h){h.classList.add('goal');pow(h.getBoundingClientRect(),t,{size:26});setTimeout(()=>h.classList.remove('goal'),6000);}},400);}
 
@@ -1984,27 +1984,91 @@ const LABS=[['kunde','🛞 Ganzer Kunde','Ankunft, Felge montieren, Beat, Sprüc
   ['kiste','📦 Kiste öffnen','Eine Jumbo-Kiste: 6 Teile, du nimmst 2'],['bank','🔧 Werkbank','Viele Teile: Satz bauen, polieren, zerlegen'],
   ['abend','🌙 Abend','Crew buchen, Batterien, Schrottplatz'],['bounce','🏆 Bounce-Off komplett','Hop, Switch-Battle, Urteil'],
   ['hop','⬆️ Nur Hop','Runde 1 gegen Sterling'],['switch','🔀 Nur Switch-Battle','Kombo nachmachen + Freestyle']];
-const LABO={k:null,week:1,q:2,batt:0,vip:0,tab:'mech'};
+const LABO={k:null,week:1,q:2,batt:0,vip:0,tab:'mech',flow:false,at:0,path:{rent:'ok',c1:'l',hai:'no',c2:'w',haus:'y'}};
 /* story tab: every scene and ending, played with the real scene code (SEEN is cleared so it plays in full, typing and all) */
 const LSTORY=[['intro','📜 Akt 1: Die Mahnung','Der Anfang: Pops, die Mahnung, die Currywurst'],['cup','🏆 Akt 2: Der Pimp-Cup','Freitag vor dem ersten Bounce-Off'],
   ['home','🎉 Zwischenspiel: Der Cup kommt heim','Nach dem ersten Sieg'],['hai','🦈 Akt 3: Cup verloren','Woche 2: Miete ×3, Sterling prahlt, das Angebot'],['haiw','🦈 Akt 3: Cup gewonnen','Dieselbe Szene, Sterling ist beleidigt'],
   ['raid','🚓 Samstagnacht: Die Razzia','Woche 2, nach dem Sieg'],['retry','🔁 Sterling hat Mitleid: Revanche','Woche 2, Cup zum ersten Mal verloren'],['race','🏁 Akt 4: Cup gerade geholt','Woche 3, Montag: der Wettlauf'],['racew','🏁 Akt 4: Cup verteidigt','Dieselbe Szene nach zwei Siegen'],
   ['nightok','🌙 Montagnacht: Geld reicht','Der Abend, an dem sich alles entscheidet'],['nightno','🌙 Montagnacht: Geld fehlt','Sterling ist schneller'],['house','🏠 Ende: Das Haus gehört euch','Das gute Ende'],
-  ['sell','🖊️ Ende: Unterschrieben','Würde: 0'],['broke','💸 Ende: Pleite','Miete nicht bezahlt'],['noresp','🤡 Ende: Respekt 0','Cup in Woche 2 verloren'],['lost','🧳 Ende: Sterling war schneller','Wettlauf verloren']];
-function labStory(k){SEEN.clear();const race=(cash,streak)=>{S.cup='you';S.cupStreak=streak||1;S.week=3;S.day=0;S.phase='morning';S.raid={take:1250,left:2350};S.house={price:2950,w:3};S.cash=cash;render();};
-  if(k==='intro')intro();else if(k==='cup')actCup(()=>render());else if(k==='home'){S.cup='you';render();actCupHome();}
-  else if(k==='hai'||k==='haiw'){S.week=2;S.day=0;S.phase='morning';S.haiMet=true;S.cup=k==='haiw'?'you':'rival';render();hai();}
-  else if(k==='retry'){S.week=2;S.day=4;S.rentW=2;S.haiMet=true;S.phase='evening';S.retry=true;render();actRetry();}
-  else if(k==='raid'){race(2350);actRaid();}else if(k==='race'||k==='racew'){race(2350,k==='racew'?2:1);actRace();}
-  else if(k==='nightok'||k==='nightno'){race(k==='nightok'?3120:2710);S.phase='evening';S.today={sold:3,earned:610};render();}
-  else if(k==='house'){race(3120);buyHouse();}else if(k==='lost'){race(2710);lostHouse();}else if(k==='noresp')noRespect();else if(k==='sell')sellOut();else if(k==='broke')bankrupt();}
+  ['mahn','💸 Freitag: Miete reicht nicht','Sterling ruft an, Tante Gisela hilft'],['mahn2','💸 Freitag: Giselas Geld zurück','Woche 2: Miete plus Kredit'],['v1w','🏅 Urteil: Cup gewonnen','Woche 1, Samstag'],['v1l','🏅 Urteil: Cup verloren','Woche 1, Samstag'],
+  ['v2w','🏅 Urteil: Pflicht-Cup gewonnen','Woche 2, Samstag'],['v2l','🏅 Urteil: Pflicht-Cup verloren','Woche 2: Sterling kommt rüber'],['reeve','🔧 Abend vor der Revanche','Bauen, Batterien, Crew'],['reb','🔁 Sonntag: Revanche','Startbild mit „Letzte Chance“'],['v3l','🏅 Urteil: Revanche verloren','Danach: Respekt 0'],
+  ['claim','📢 Reklamation','Ein Kunde will Geld zurück'],['call','📞 Sterling anrufen','Der Knopf am Abend, ab Woche 2'],['sell','🖊️ Ende: Unterschrieben','Würde: 0'],['broke','💸 Ende: Pleite','Miete nicht bezahlt'],['noresp','🤡 Ende: Respekt 0','Cup in Woche 2 verloren'],['lost','🧳 Ende: Sterling war schneller','Wettlauf verloren']];
+function labStory(k,P){SEEN.clear();P=P||{};const race=(cash,streak)=>{S.cup='you';S.cupStreak=streak||1;S.week=3;S.day=0;S.phase='morning';S.raid={take:1250,left:2350};S.house={price:2950,w:3};S.cash=cash;S.haiMet=S.haiNo=true;S.retry=P.c2==='r';render();};
+  const at=(week,day,phase,o)=>{Object.assign(S,{week,day:Math.min(day,4),phase,haiMet:week>1,haiNo:week>1,acts:{cup:true,home:true}},o);};
+  const won1=P.c1==='w',streak=P.c1==='w'&&P.c2==='w'?2:1;
+  /* the real verdict: only the result of the two minigames is given */
+  const verd=(week,win,o)=>{at(week,5,'bounce',{rentW:week,batt:week-1,...o});const B=S.bounce=newBounce();B.countered=true;Object.assign(B,win?{best:92,correct:B.combo.length,free:8}:{best:14,correct:1,free:0});bVerdict();};
+  if(k==='intro'){S.day=0;S.cash=300;S.respekt=0;S.phase='intro';render();intro();}
+  else if(k==='mahn'){at(1,4,'evening',{cash:130,today:{sold:1,earned:90}});render();ACT.rent();}
+  else if(k==='rent1'){at(1,4,'evening',{cash:600,today:{sold:2,earned:310}});render();}
+  else if(k==='rent2'||k==='mahn2'){at(2,4,'evening',{cash:3850,cup:won1?'you':'rival',cupStreak:won1?1:0,batt:1,today:{sold:3,earned:640}});if(k==='mahn2'||P.rent==='gis'){S.loanUsed=true;S.loan=160;S.loanWeek=2;}render();}
+  else if(k==='cup'){at(1,5,'bounce',{cash:350,rentW:1,acts:{}});S.bounce=newBounce();render();actCup(()=>{render();if(LABO.flow)flowGo(1);});}
+  else if(k==='v1w'||k==='v1l')verd(1,k==='v1w',{cash:300,cup:'rival'});
+  else if(k==='v2w'||k==='v2l')verd(2,k==='v2w',{cash:3100,cup:won1?'you':'rival',cupStreak:won1?1:0});
+  else if(k==='v3w'||k==='v3l')verd(2,k==='v3w',{cash:3100,cup:'rival',cupStreak:0,retry:true});
+  else if(k==='home'){at(2,0,'morning',{cash:550,cup:'you',cupStreak:1,haiMet:false,haiNo:false});render();actCupHome();}
+  else if(k==='hai'||k==='haiw'){const w=k==='haiw';at(2,0,'morning',{cash:w?550:300,cup:w?'you':'rival',cupStreak:w?1:0,haiNo:false});render();hai();}
+  else if(k==='retry'||k==='reeve'){at(2,4,'evening',{cash:3100,rentW:2,cup:'rival',batt:1,retry:true});say('pops','Er bringt seine OMA mit, Kind. Wir dürfen nicht verlieren.');render();if(k==='retry')actRetry();}
+  else if(k==='reb'){at(2,5,'bounce',{cash:3100,rentW:2,cup:'rival',batt:1,retry:true});S.bounce=newBounce();render();}
+  else if(k==='claim'){at(1,2,'morning',{claimNews:[{name:'Dieter',f:'dieter',back:140}]});render();showClaims();}
+  else if(k==='call'){at(2,1,'evening',{});render();ACT.haiCall();}
+  else if(k==='raid'){race(2350,streak);actRaid();}else if(k==='race'||k==='racew'){race(2350,k==='racew'?2:1);actRace();}
+  else if(k==='nightok'||k==='nightno'){race(k==='nightok'?3120:2710);S.phase='evening';S.today={sold:3,earned:k==='nightok'?770:360};render();}
+  else if(k==='house'){race(3120);buyHouse();}else if(k==='lost'){race(2710);lostHouse();}
+  else if(k==='noresp'){at(2,5,'bounce',{cash:3100,cup:'rival',retry:true});noRespect();}
+  else if(k==='sell'){at(2,0,'morning',{cash:won1?550:300,cup:won1?'you':'rival'});sellOut();}
+  else if(k==='broke'){at(1,4,'evening',{cash:130});bankrupt();}}
+/* ---------- lab: the story as a timeline ----------
+   flowSteps() lists every story moment of one way through the game, in the order the real rules give (newWeek, endWeek, raid, rematch).
+   [key, week, when, title, why it comes now, selector of the game button that moves on]; key null = a stretch without story. */
+const FLOWP=[['rent','Miete Woche 1',[['ok','bezahlt'],['gis','Gisela hilft'],['broke','pleite']]],['c1','Cup Woche 1',[['l','verloren'],['w','gewonnen']]],['hai','Sterlings Angebot',[['no','abgelehnt'],['sell','unterschrieben']]],
+  ['c2','Cup Woche 2',[['w','gewonnen'],['r','Revanche gewonnen'],['l','2× verloren']]],['haus','Wettlauf ums Haus',[['y','geschafft'],['n','verpasst']]]];
+/* choices that this way never reaches */
+const flowOff=k=>{const P=LABO.path,o=['rent','c1','hai','c2','haus'],i=o.indexOf(k);return P.rent==='broke'&&i>0||P.hai==='sell'&&i>2||P.c2==='l'&&i>3;};
+function flowSteps(){const P=LABO.path,L=[],add=(...a)=>L.push(a),R='[data-act=restart]';
+  add('intro',1,'Montag, morgens','Akt 1: Die Mahnung','Spielstart','[data-mb="0"]');
+  add(null,1,'Mo bis Fr','5 Tage Kunden, Kisten und Basteln. Keine Story.');
+  if(P.rent==='ok')add('rent1',1,'Freitag, abends','Miete: 250 $','Jeden Freitag. Ohne Miete kein Bounce-Off','[data-act=toBounce]');
+  else add('mahn',1,'Freitag, abends','Miete reicht nicht: Sterling ruft an','Nur wenn das Geld fehlt. Gisela hilft einmal pro Spiel','[data-act=toBounce]');
+  if(P.rent==='broke'){add('broke',1,'Freitag, abends','Ende: Pleite, aber mit Würde','„Mit Würde untergehen“ gewählt',R);return L;}
+  add('cup',1,'Freitag, abends','Akt 2: Der Pimp-Cup','Klick auf „Auf zum Bounce-Off!“, nur beim ersten Mal');
+  add(null,1,'Samstag','Bounce-Off spielen: Hop und Switch-Battle');
+  add(P.c1==='w'?'v1w':'v1l',1,'Samstag','Urteil: Cup '+(P.c1==='w'?'gewonnen':'verloren'),'Nach dem Switch-Battle','[data-act=newWeek]');
+  if(P.c1==='w')add('home',2,'Montag, morgens (erzählt vom Sonntag)','Zwischenspiel: Der Cup kommt heim','Nur beim ersten Cup-Sieg');
+  add(P.c1==='w'?'haiw':'hai',2,'Montag, morgens','Akt 3: Sterling Lux, Miete ×3, das Angebot','Immer am Montag von Woche 2'+(P.c1==='w'?', direkt nach dem Zwischenspiel':''));
+  if(P.hai==='sell'){add('sell',2,'Montag, morgens','Ende: Würde 0','„Unterschreiben“ gewählt',R);return L;}
+  add(null,2,'Mo bis Fr','5 Tage Kunden. Neu: Chrome-Chain drückt die Preise. Keine Story.');
+  add('rent2',2,'Freitag, abends','Miete: 750 $'+(P.rent==='gis'?' + Gisela 160 $':''),'Jeden Freitag','[data-act=toBounce]');
+  add(null,2,'Samstag','Bounce-Off spielen. Diesmal ist es Pflicht.');
+  add(P.c2==='w'?'v2w':'v2l',2,'Samstag','Urteil: Pflicht-Cup '+(P.c2==='w'?'gewonnen':'verloren'),'Nach dem Switch-Battle','[data-act=newWeek]');
+  if(P.c2!=='w'){add('retry',2,'Samstagnacht','Sterling hat Mitleid: Revanche','Pflicht-Cup zum ersten Mal verloren');
+    add('reeve',2,'Samstagnacht','Werkstatt vor der Revanche','Noch ein Abend zum Bauen','[data-act=toBounce]');
+    add('reb',2,'Sonntag','Revanche: Letzte Chance','Klick auf „Auf zur Revanche!“','[data-act=bStart]');
+    add(P.c2==='r'?'v3w':'v3l',2,'Sonntag','Urteil: Revanche '+(P.c2==='r'?'gewonnen':'verloren'),'Nach dem Switch-Battle','[data-act=newWeek]');}
+  if(P.c2==='l'){add('noresp',2,'Sonntag','Ende: Respekt 0','Zweimal verloren',R);return L;}
+  add('raid',2,P.c2==='r'?'Sonntagnacht':'Samstagnacht','Die Razzia','Nach dem gewonnenen Pflicht-Cup. Nimmt so viel, dass das Haus knapp wird');
+  add(P.c1==='w'&&P.c2==='w'?'racew':'race',3,'Montag, morgens','Akt 4: Wettlauf ums Haus','Direkt nach der Razzia');
+  add(null,3,'Montag','Ein einziger Tag Kunden. Das Haus muss heute bezahlt werden.');
+  const y=P.haus==='y';add(y?'nightok':'nightno',3,'Montagnacht','Wer kauft das Haus?','Nach dem letzten Kunden',y?'[data-act=house]':'[data-act=giveUp]');
+  add(y?'house':'lost',3,'Montag, Mitternacht',y?'Akt 5: Das Haus gehört euch':'Ende: Sterling war schneller',y?'Genug Geld in der Kasse':'Geld hat gefehlt',R);return L;}
+const flowPlay=()=>flowSteps().filter(x=>x[0]);
+function flowGo(d){const L=flowPlay(),n=LABO.at+d;if(n>=L.length||n<0){labMenu();return;}LABO.at=n;LABO.flow=true;labBase();S.acts={};labStory(L[n][0],LABO.path);labBar();}
+/* the game's own "go on" button of a step moves the timeline on; every other button works as in the game */
+document.addEventListener('click',e=>{if(!LAB||!LABO.flow||!e.target.closest)return;const x=flowPlay()[LABO.at];if(x&&x[5]&&e.target.closest(x[5])&&!e.target.closest('#labbar,#labmenu')){e.stopPropagation();e.preventDefault();flowGo(1);}
+  else if(e.target.closest('#stage [data-act=restart]')){e.stopPropagation();labMenu();}},true); /* an ending you reached by another choice: back to the timeline, no new game */
+function flowHTML(){const P=LABO.path,L=flowSteps();let w=0,n=-1;
+  return `<p class="muted">So kommt die Story im Spiel, Tag für Tag. Wähl deinen Weg und klick dich durch: <b>die Knöpfe in den Szenen führen weiter</b>, oder „Weiter ▶“ unten.</p>
+    ${FLOWP.map(([k,l,o])=>`<div class="lab-opt${flowOff(k)?' off':''}"><span>${l}</span>${o.map(([v,t])=>`<button data-lp="${k}" data-v="${v}" class="${P[k]===v?'on':''}" ${flowOff(k)?'disabled':''}>${t}</button>`).join('')}</div>`).join('')}
+    <div class="row" style="margin:12px 0"><button class="go" data-lf="0">▶ Von Anfang an</button></div>
+    <div class="flow">${L.map(([k,wk,when,t,why])=>{const h=wk!==w?`<h3>Woche ${wk}</h3>`:'';w=wk;if(!k)return h+`<div class="fl-gap"><b>${when}:</b> ${t}</div>`;n++;
+      return h+`<button class="fl-step${LABO.flow&&n===LABO.at?' on':''}" data-lf="${n}"><i>${n+1}</i><span><em>${when}</em><b>${t}</b><small>${why}</small></span></button>`;}).join('')}</div>`;}
 function labSet(w,q){const p={};SK.forEach(k=>{const v=w?{stern:w.stern,lippe:w.lippe||null,cap:w.spinner?'Spinner':null,finish:w.finish,size:w.size}[k]:null;p[k]=mkPart(k,v||null,q,false);});return {id:uid++,parts:p};}
 function labBase(){const tips=S&&S.tips||{};uid=1;token++;keyAct=null;$('#modal').hidden=true;
   S={cash:3000,respekt:5,week:LABO.week,day:1,phase:'evening',served:1, /* scenarios switch to their own phase */parts:[],sets:[],boxes:[],market:[],crew:{},book:{},customer:null,sel:{},moods:{},
      haiMet:true,haiNo:false,cup:'rival',batt:LABO.batt,today:{sold:0,earned:0},stats:{sold:0,earned:0},bubbles:{},bounce:null,ending:null,acts:{cup:true,home:true,race:true},tips};
   SK.forEach(k=>{for(let i=0;i<3;i++)S.parts.push(mkPart(k,null,rollTier(.1),false));});
   S.sets.push(labSet(null,LABO.q));genMarket();VIEW='scene';}
-function labRun(k){LABO.k=k;labBase();const q=LABO.q;
+function labRun(k){LABO.k=k;LABO.flow=false;labBase();const q=LABO.q;
   if(k.startsWith('s:')){S.acts={};S.haiMet=false;render();labStory(k.slice(2));labBar();return;}
   if(['kunde','beat','talk','preis'].includes(k)){S.phase='customer';const c=S.customer=genCustomer(!!LABO.vip);const set=labSet(c.wish,q);S.sets.unshift(set);render();
     if(k!=='kunde')ACT.mount(set.id);
@@ -2025,13 +2089,14 @@ function labTune(){let t=$('#labtune');const show=LABO.k==='beat'||LABO.k==='kun
   var fmt=k=>k==='bpm'?TUNE.bpm:k==='hold'?Math.round(TUNE.hold*60000/TUNE.bpm)+' ms':Math.round(TUNE[k]*100)+' %';
   t.innerHTML=`<b>🎛️ Beat-Regler</b><span class="muted"> · gilt ab „↻ Nochmal“</span>${R_.map(([k,l,a,b,st])=>`<label>${l} <span data-tv="${k}">${fmt(k)}</span><input type="range" min="${a}" max="${b}" step="${st}" value="${TUNE[k]}" data-tk="${k}"></label>`).join('')}<div class="row" style="gap:6px"><button class="sm" data-t="copy">Werte kopieren</button><button class="sm ghost" data-t="reset">Standard</button></div>`;}
 function labBar(){labTune();let b=$('#labbar');if(!b){b=document.createElement('div');b.id='labbar';document.body.appendChild(b);
-    b.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.l==='again')labRun(LABO.k);else labMenu();});}
+    b.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const l=t.dataset.l;if(l==='again')LABO.flow?flowGo(0):labRun(LABO.k);else if(l==='prev')flowGo(-1);else if(l==='next')flowGo(1);else labMenu();});}
+  document.body.classList.toggle('labflow',LABO.flow);if(LABO.flow){const L=flowPlay(),x=L[LABO.at];b.innerHTML=`<span class="fl-now"><b>${LABO.at+1}/${L.length} · Woche ${x[1]} · ${x[2]}</b><small>${x[3]}</small></span><button data-l="prev" ${LABO.at?'':'disabled'}>◀</button><button data-l="again">↻</button><button class="go" data-l="next">${LABO.at<L.length-1?'Weiter ▶':'Fertig'}</button><button data-l="menu">🗓️ Ablauf</button>`;return;}
   const it=LABS.find(x=>x[0]===LABO.k)||LSTORY.map(([a,b])=>['s:'+a,b]).find(x=>x[0]===LABO.k);b.innerHTML=`🧪 <b>Lab</b>${it?` · ${it[1]}`:''} <button data-l="again" ${it?'':'disabled'}>↻ Nochmal</button><button data-l="menu">☰ Menü</button>`;}
 function labMenu(){let m=$('#labmenu');if(!m){m=document.createElement('div');m.id='labmenu';document.body.appendChild(m);
-    m.addEventListener('click',e=>{const t=e.target.closest('[data-lk]');if(t){m.hidden=true;labRun(t.dataset.lk);return;}const o=e.target.closest('[data-lo]');if(o){LABO[o.dataset.lo]=+o.dataset.v;labMenu();}const tb=e.target.closest('[data-ltab]');if(tb){LABO.tab=tb.dataset.ltab;labMenu();}});}
+    m.addEventListener('click',e=>{const t=e.target.closest('[data-lk]');if(t){m.hidden=true;labRun(t.dataset.lk);return;}const f=e.target.closest('[data-lf]');if(f){m.hidden=true;LABO.at=+f.dataset.lf;flowGo(0);return;}const pb=e.target.closest('[data-lp]');if(pb){LABO.path[pb.dataset.lp]=pb.dataset.v;LABO.at=0;LABO.flow=false;labMenu();return;}const o=e.target.closest('[data-lo]');if(o){LABO[o.dataset.lo]=+o.dataset.v;labMenu();}const tb=e.target.closest('[data-ltab]');if(tb){LABO.tab=tb.dataset.ltab;labMenu();}});}
   const opt=(key,vals)=>vals.map(([v,l])=>`<button data-lo="${key}" data-v="${v}" class="${LABO[key]===v?'on':''}">${l}</button>`).join('');
-  const tabs=`<div class="lab-tabs"><button data-ltab="mech" class="${LABO.tab==='mech'?'on':''}">🎮 Mechaniken</button><button data-ltab="story" class="${LABO.tab==='story'?'on':''}">📜 Story & Dialoge</button></div>`;
-  m.hidden=false;m.innerHTML=`<div class="lab-in"><h2>🧪 Labor</h2>${tabs}${LABO.tab==='story'?`<p class="muted">Jede Szene und jedes Ende, genau wie im Spiel: mit Tipp-Effekt und Gesichtern. Tippen = schneller, „Nochmal“ spielt sie neu.</p>
+  const tabs=`<div class="lab-tabs"><button data-ltab="mech" class="${LABO.tab==='mech'?'on':''}">🎮 Mechaniken</button><button data-ltab="story" class="${LABO.tab==='story'?'on':''}">📜 Story & Dialoge</button><button data-ltab="flow" class="${LABO.tab==='flow'?'on':''}">🗓️ Ablauf</button></div>`;
+  m.hidden=false;m.innerHTML=`<div class="lab-in"><h2>🧪 Labor</h2>${tabs}${LABO.tab==='flow'?flowHTML():LABO.tab==='story'?`<p class="muted">Jede Szene und jedes Ende, genau wie im Spiel: mit Tipp-Effekt und Gesichtern. Tippen = schneller, „Nochmal“ spielt sie neu.</p>
     <div class="lab-grid">${LSTORY.map(([k,t,d])=>`<button class="lab-card" data-lk="s:${k}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>`:`<p class="muted">Jede Mechanik einzeln, genau wie im Spiel. Ausprobieren, „Nochmal“, Meinung bilden. Dein echter Spielstand bleibt unberührt.</p>
     <div class="lab-opt"><span>Woche</span>${opt('week',[1,2,3,4,5].map(v=>[v,v]))}</div>
     <div class="lab-opt"><span>Dein Satz</span>${opt('q',TIERS.map((t,i)=>[i,t]))}</div>
