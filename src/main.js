@@ -443,7 +443,11 @@ const mustWin=()=>S.week>=2&&!S.house;
 /* One second try: the first lost must-win cup leads to a rematch on Sunday (S.retry), with an evening at the bench before it. Losing that one ends the game. */
 const cupDay=()=>S.retry&&mustWin()?'Sonntag':'Samstag';
 const raceDay=()=>!!S.house&&S.week===S.house.w&&S.day===0;
-const rivalWay=()=>S.phase==='evening'?(S.cash>=S.house.price?.95:1):.5+.45*(S.phase==='customer'?clamp((S.served-1)/custPerDay(),0,1):0); /* Sterling has twice the price, but in Zürich: 0..1 is how far his driver is. Only a shop without the money at night sees him arrive. */
+/* Sterling offers twice the price, but his money comes from Zürich. rivalWay: 0..1, how far his driver is. */
+const NIGHT=120,rivalBid=()=>S.house.bid||S.house.price*2,nightLeft=()=>S.house.left??NIGHT;
+const nightOn=()=>!!S&&S.phase==='evening'&&raceDay()&&!S.house.bid&&S.cash>=S.house.price; /* you could pay, he is not here yet: the clock runs */
+const rivalWay=()=>S.phase==='evening'?(nightOn()?.8+.2*(1-nightLeft()/NIGHT):1):.5+.3*(S.phase==='customer'?clamp((S.served-1)/custPerDay(),0,1):0);
+const clock=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 const haiOffer=()=>r10(Math.max(BUILDING*(.25+.08*S.week),(BUILDING-S.cash)*.6)); /* tempting when you're far from the house, small change when you're rich */
 const custPerDay=()=>3+(S.crew.promoter?1:0)+(S.crew.hanna?1:0)+(S.perkToday&&S.perkToday.cust?1:0);
 /* Today's customers are decided in the morning (and saved), so the order board can show their wishes before the shop opens.
@@ -963,12 +967,24 @@ function noRespect(){S.respekt=0;end('Respekt: 0',`<p>Sonntag. Du gehst zum Bäc
 <p><b>STERLING LUX:</b> „Ich hab euch ja ein Angebot gemacht.“ Er trinkt Kaffee aus dem Pimp-Cup. Mit Hafermilch.</p>
 <p><b>POPS:</b> „Geld kann man leihen, Kind. Respekt nicht. Ich hab’s versucht. Gisela hat nein gesagt.“</p>`,'#ff4d4d',{label:'Würde',val:'7'});}
 /* Race lost: midnight, Sterling has the money first. */
-function lostHouse(){const pr=S.house.price;end('Sterling war schneller',`<p>Mitternacht. Sterling Lux legt ${money(pr)} auf den Tresen. In glatten, gebügelten Scheinen, frisch aus Zürich. Der Vermieter muss nicht mal zählen.</p>
-<p>Euch haben <b>${money(Math.max(0,pr-S.cash))}</b> gefehlt.</p>
+/* late: you had the money but let the clock run out, and Sterling offers more */
+function lostHouse(late){const pr=S.house.price,bid=rivalBid();end('Sterling war schneller',`<p>Mitternacht. Sterling Lux legt ${money(bid)} auf den Tresen. In glatten, gebügelten Scheinen, frisch aus Zürich. Der Vermieter muss nicht mal zählen.</p>
+${late?`<p>Du hattest das Geld. ${money(S.cash)}, zwei Minuten lang. <b>Du hast nur nicht gekauft.</b> Jetzt bietet Sterling mehr.</p>`:`<p>Euch haben <b>${money(Math.max(0,pr-S.cash))}</b> gefehlt.</p>`}
 <p>Pops schraubt das Ladenschild ab. Es hing da 30 Jahre. Dahinter ist die Wand noch lila.</p>
 <p><b>POPS:</b> „Die Werkstatt kann er haben. Den hier nicht.“ Er klemmt sich den Pimp-Cup unter den Arm. Draußen hupt jemand. Es ist die ganze Straße. Sie hat einen Anhänger dabei.</p>`,'#ff8a3d',{label:'Würde',val:'93'});}
-function buyHouse(){const pr=S.house.price;S.cash-=pr;say('pops','Unser Haus. Dreißig Jahre Miete. Und jetzt: unser Haus. Ich muss mich setzen.','cry');setTimeout(()=>{confetti(140);play('cheer');play('fanfare');},300);end('Akt 5: Das Haus gehört euch',`<p>23:58 Uhr. Du knallst ${money(pr)} auf den Tresen des Vermieters. Größtenteils in Fünfern. Er braucht zwei Tage zum Zählen.</p>
-<p>Um 23:59 Uhr kommt Sterling Lux mit vier Koffern aus Zürich. Er hat das Doppelte dabei. Es nützt ihm nichts. Er bleibt in der Tür stehen, wirft seinen Salat auf den Boden und brüllt.</p>
+/* Monday night: the clock only runs while the player sees it (no hidden tab, no open window, no tip by Pops). The rest time is in the save, so a reload neither resets it nor lets it run on.
+   At zero the higher offer wins: either the shop is lost, or the player has more than Sterling and may still outbid him. Off in text mode, where bots have no clock. */
+let nightT=0;
+function nightTick(){const now=performance.now(),dt=Math.min(1,(now-nightT)/1000);nightT=now;if(TEXT||!nightOn()||document.hidden||$('#tourblock')||!$('#modal').hidden||($('#labmenu')&&!$('#labmenu').hidden))return;
+  const H=S.house,a=Math.ceil(nightLeft());H.left=Math.max(0,nightLeft()-dt);const z=Math.ceil(H.left);
+  if(H.left<=0){rivalArrives();return;}
+  if(z===a)return;saveGame();const t=$('#nclock'),w=rivalWay()*100+'%';if(t){t.textContent=clock(z);t.closest('.racebox').classList.toggle('hot',z<=30);}
+  document.querySelectorAll('#nbar,#hud .bar.riv b').forEach(x=>x.style.width=w);if(z<=10)play('tick');}
+setInterval(nightTick,200);
+function rivalArrives(){const H=S.house,bid=H.price*2;if(S.cash<=bid){lostHouse(true);return;}
+  H.bid=bid;H.price=Math.min(S.cash,bid+50);say('pops','Er bietet das Doppelte. Aber wir haben MEHR, Kind!','hyped');render();fx('ÜBERBIETE IHN!');play('bonk1');}
+function buyHouse(){const pr=S.house.price,bid=S.house.bid;S.cash-=pr;say('pops','Unser Haus. Dreißig Jahre Miete. Und jetzt: unser Haus. Ich muss mich setzen.','cry');setTimeout(()=>{confetti(140);play('cheer');play('fanfare');},300);end('Akt 5: Das Haus gehört euch',`<p>${bid?'Mitternacht':'Kurz vor Mitternacht'}. Du knallst ${money(pr)} auf den Tresen des Vermieters. Größtenteils in Fünfern. Er braucht zwei Tage zum Zählen.</p>
+<p>${bid?`Sterling Lux steht daneben, mit vier Koffern und ${money(bid)}. Es reicht nicht. Es hat noch nie nicht gereicht.`:'Um Mitternacht kommt Sterling Lux mit vier Koffern aus Zürich. Er hat das Doppelte dabei. Es nützt ihm nichts.'} Er bleibt in der Tür stehen, wirft seinen Salat auf den Boden und brüllt.</p>
 <p>Samstag: <b>Block-Party</b>. Die ganze Straße ist da: jeder Kunde, die ganze Crew, sogar die Oma mit dem Cabrio. Alle hüpfen. Mittendrin, auf dem höchsten Podest: der <b>Pimp-Cup</b>. Sogar der Dönerspieß dreht sich vor Freude.</p>
 <p><b>POPS:</b> „Kind. Ich war nie enttäuscht von dir. Okay, einmal. 2009. Du weißt, warum. Aber heute? Heute bin ich stolz.“ Er weint. Er sagt, es ist Bremsenreiniger.</p>`,'#2fbf71',{label:'Würde',val:'∞'});}
 /* In-game credits as a movie roll. Lists only what is really in the game; the picked-but-unused assets are thanked by name. */
@@ -1616,12 +1632,12 @@ function renderStage0(){
     ${(S.crates||[]).map(({k,sold},ci)=>{const K=PACKS[k];return `<div class="card hl${sold?' sold':''}"><div class="mk-pic">${crateSVG(k,58)}</div><div class="muted">Schrottplatz</div><div><b>${K.name}</b></div><div style="font-size:12px">${K.txt}</div>${S.crew.lotte?'<div class="mk-hot" style="background:#dff7e7;color:#1f7a45">📦 Lager-Lotte: +1 Teil drin</div>':''}<div class="bigprice" style="font-size:22px">${crateCost(K)} $</div>${sold?`<button class="sm" disabled>Weg ✓</button>`:S.pack?`<button class="sm" data-act="crate">Offene Kiste</button>`:`<button class="sm" data-act="crate" data-id="${ci}" ${S.cash<crateCost(K)?'disabled':''}>Kaufen</button>`}</div>`;}).join('')}${(S.crates||[]).every(x=>x.sold)?'<div class="muted" style="align-self:center">Schrottplatz leer. Morgen neue Kisten.</div>':''}</div>
     <div class="row" style="margin-top:16px"><button class="go" style="font-size:22px" data-act="open">LADEN AUF!</button></div>`;return;}
   if(S.phase==='evening'&&VIEW==='ebuild'){st.innerHTML=`<div class="cstrip"><div class="strip-txt"><h2 style="margin:0">Ein Satz für ${cupDay()}</h2><p class="muted" style="margin:2px 0 0">Wähl für jedes Teil eins aus und klick <b>„Satz bauen!“</b>.</p></div></div><div class="row"><button class="ghost" data-act="eback">← Zurück zum Feierabend</button></div>`;return;}
-  if(S.phase==='evening'&&raceDay()){const H=S.house,ok=S.cash>=H.price,b=(n,v,c,f=v/H.price,t='')=>`<div class="rc-row"><b>${n}</b><div class="track" style="height:28px"><div style="position:absolute;top:0;bottom:0;left:0;width:${clamp(f*100,0,100)}%;background:${c}"></div>${t?`<b class="rc-t">${t}</b>`:''}</div><span>${money(v)}</span></div>`;
+  if(S.phase==='evening'&&raceDay()){const H=S.house,ok=S.cash>=H.price,b=(n,v,c,f=v/H.price,t='',id='')=>`<div class="rc-row"><b>${n}</b><div class="track" style="height:34px"><div ${id?`id="${id}" `:''}style="position:absolute;top:0;bottom:0;left:0;width:${clamp(f*100,0,100)}%;background:${c}"></div>${t?`<b class="rc-t">${t}</b>`:''}</div><span>${money(v)}</span></div>`;
     st.innerHTML=`<h2>Montagnacht: Wer kauft das Haus?</h2><p>Heute: ${nSets(S.today.sold)} verkauft, <b>${money(S.today.earned)}</b> eingenommen.${S.winSold?` Davon <b>${money(S.winSold.v)}</b> aus dem Schaufenster.`:''}</p>
-    <div class="racebox">${b('Du',S.cash,'var(--grn)')}${b('Sterling',H.price*2,'var(--red)',rivalWay(),ok?'🚐 noch 2 min':'🚐 ist da')}<p class="muted" style="margin:4px 0 0">Der Vermieter will <b>${money(H.price)}</b>. Wer zuerst zahlt, kriegt das Haus.</p></div>
-    ${ART==='gemini'?`<div class="endfigs">${figImg('pops',ok?'hyped':'sad','','R')}${figImg('spin',ok?'hyped':'shock','')}${figImg('sterling',ok?'shock':'cash','','L')}</div>`:''}
-    <p>${ok?'23:57 Uhr. Sterling Lux hat doppelt so viel Geld. Es steckt nur noch mit seinem Fahrer an der Ampel. <b>Du bist zuerst da!</b>':`Dir fehlen <b>${money(H.price-S.cash)}</b>. Draußen hält ein Lieferwagen mit Schweizer Kennzeichen. Sterlings Geld ist da.`}</p>
-    <div class="row">${ok?`<button class="pk" style="font-size:22px" data-act="house">DAS HAUS KAUFEN (${money(H.price)})</button>`:`<button class="go" data-act="giveUp">Mitternacht ...</button>`}</div>`;return;}
+    <div class="racebox${nightOn()&&nightLeft()<=30?' hot':''}">${b('Du',S.cash,'var(--grn)')}${b('Sterling',rivalBid(),'var(--red)',rivalWay(),nightOn()?`🚐 <span id="nclock">${clock(nightLeft())}</span>`:'🚐 ist da','nbar')}<p class="muted" style="margin:4px 0 0">${H.bid?`Sterling bietet <b>${money(H.bid)}</b>. Wer mehr bietet, kriegt das Haus.`:`Der Vermieter will <b>${money(H.price)}</b>. Wer zuerst zahlt, kriegt das Haus.`}</p></div>
+    <p style="font-size:18px">${ok?(H.bid?`Mitternacht. Sterlings Koffer stehen auf dem Tresen. Aber du hast mehr. <b>Überbiete ihn!</b>`:`23:58 Uhr. Sterlings Fahrer steht noch an der Ampel. <b>Läuft die Uhr ab, bietet Sterling ${money(rivalBid())}.</b> ${S.cash>rivalBid()?'Dann musst du ihn überbieten, und das wird teuer.':'So viel hast du nicht, dann ist das Haus weg.'} Kauf es vorher!`):`Dir fehlen <b>${money(H.price-S.cash)}</b>. Draußen hält ein Lieferwagen mit Schweizer Kennzeichen. Sterlings Geld ist da.`}</p>
+    <div class="row" style="margin-bottom:18px">${ok?`<button class="pk" style="font-size:22px" data-act="house">${H.bid?'ÜBERBIETEN':'DAS HAUS KAUFEN'} (${money(H.price)})</button>`:`<button class="go" data-act="giveUp">Mitternacht ...</button>`}</div>
+    ${ART==='gemini'?`<div class="endfigs">${figImg('pops',ok?'hyped':'sad','','R')}${figImg('spin',ok?'hyped':'shock','')}${figImg('sterling',ok?'shock':'cash','','L')}</div>`:''}`;return;}
   if(S.phase==='evening'){
     const fri=S.day===4,nB=Object.keys(S.book||{}).length;
     const re=fri&&S.retry&&mustWin();

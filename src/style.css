@@ -533,3 +533,6 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 @media(max-width:600px){.labflow #labbar{height:98px}.fl-now{flex-basis:100%}.labflow #modal{padding-bottom:106px}.labflow #modal .panel{max-height:calc(100vh - 124px)}}
 #labmenu .lab-opt button:not(.on){background:#fff}#labmenu .lab-opt button.on,#labmenu .lab-tabs button.on{background:#7be0a6;color:#000}#labmenu .lab-tabs button:not(.on){background:#fff}
 .rc-row .track{position:relative}.rc-t{position:absolute;inset:0;display:flex;align-items:center;padding-left:10px;font-size:16px;color:#000}
+.rc-t{font-size:20px}#nclock{margin-left:6px;font-variant-numeric:tabular-nums}
+.racebox.hot{animation:nhot 1s infinite}@keyframes nhot{50%{box-shadow:0 0 0 6px var(--red)}}
+@media(prefers-reduced-motion:reduce){.racebox.hot{animation:none;box-shadow:0 0 0 5px var(--red)}}
