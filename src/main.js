@@ -1020,7 +1020,8 @@ function creditsRoll(back){
    <h3>Besonderer Dank</h3><p>An den Dönerspieß. Er hat sich immer gedreht.</p><p>An Pops’ Rücken. Er hat drei Ohnmachten überlebt.</p>
    <div class="big1" style="font-size:34px;margin:40px 0 60px">FELGEN 4 LIFE</div></div></div>`;
   if(SND.on)ac();musicStart('credits');
-  modal(`<h2>Abspann</h2>${html}`,[{label:'Schließen',cls:'go',fn:()=>{musicStart(musicFor());back&&back();}}]);$('#mbox').classList.add('rollbox');}
+  modal(`<h2>Abspann</h2>${html}`,[{label:'Schließen',cls:'go',fn:()=>{musicStart(musicFor());back&&back();}}]);$('#mbox').classList.add('rollbox');
+  const r=$('#mbox .roll-in');r.addEventListener('animationend',e=>{if(e.target===r&&r.isConnected&&!$('#modal').hidden)$('#mbox [data-mb="0"]').click();});} /* rolled through: closes itself, the same way as the button */
 function end(title,html,col,extra){S.story=[];if(!/Das Haus/.test(title))play('trombone');S.phase='ending';S.ending={title,html,col,extra};fx(({'Pleite, aber mit Würde':'PLEITE!','Akt 5: Das Haus gehört euch':'BLOCK-PARTY!'}[title]||title).toUpperCase(),col);render();}
 
 /* Booster pack: a Schrottkiste or an old set opens as face-down cards. The parts are already in S.parts (and saved)
@@ -1269,6 +1270,7 @@ const ACT={
   help(){help(()=>{});},
   qh(k){const l=QH[k];if(l)tour('qh',l);},
   credits(){credits();},
+  abspann(){creditsRoll(()=>credits());}, /* end screen: first the roll, then the list with all links */
   fb(){feedback();},
   sc(i){const r=SC[+i];if(!SND.on){SND.on=true;store.set('felgen-sound','on');renderHUD();}play(r[1],r[2]);},
   hp(n){if(!SND.on){SND.on=true;store.set('felgen-sound','on');renderHUD();}ac();samp(n,{vol:.8});},
@@ -1624,7 +1626,7 @@ function renderStage0(){
       const fans=[...ROSTER,...VIPR].map(r=>r.f).slice(0,9).map((c,i)=>`<img class="cf" style="animation-delay:${(i*.11).toFixed(2)}s;animation-duration:${(.38+.06*(i%3)).toFixed(2)}s" src="art/cust_${c}_${['laugh','happy'][i%2]}.webp" alt="">`);
       Object.keys(CREW).slice(0,3).forEach((k,i)=>fans.splice(2+i*3,0,figImg(k,'hyped','cf')));
       return `<div class="street party"><div class="st-wall">${lights}<div class="graf">BLOCK-PARTY!</div></div><div class="st-walk"></div><div class="crowd">${fans.join('')}</div><div class="carlayer">${carArt('og',4,null,'',S.paint||'lila',{acc:'cup'})}</div><div class="boombox"><i></i><i></i></div><div class="pcup"><span class="pc-rays"></span>${cupSVG(80)}<b>PIMP-CUP</b></div><div class="fam">${figImg('pops','cry','cf')}${figImg('spin','hyped','cf')}</div><div class="sterl">${figImg('sterling','angry','cf')}<span class="bub">Verdammte Scheiße! Das war MEIN Haus!</span></div></div>`;})():'';
-    st.innerHTML=`<h2 style="color:${E.col}">${E.title}</h2>${party}${!party&&ART==='gemini'&&EF?`<div class="endfigs">${EF.map(([w,m],i)=>figImg(w,m,'',i===0?'R':i===EF.length-1?'L':'')).join('')}</div>`:''}<div class="ending">${E.html}</div><div class="stats">Woche ${S.week} · ${nSets(S.stats.sold)} verkauft · ${money(S.stats.earned)} verdient · Respekt ${S.respekt} · Pimp-Cup ${S.cup==='you'?'bei dir':'bei Sterling'} · ${E.extra.label}: ${E.extra.val}${S.stats.ms?` · ⏱ ${mins(S.stats.ms)} min gespielt (${Object.entries(S.stats.wk||{}).map(([w,ms])=>`W${w}: ${mins(ms)}`).join(', ')})`:''}</div><div class="row" style="margin-top:14px"><button class="pk" data-act="credits">Abspann ansehen</button><button class="go" data-act="restart">Nochmal von vorn</button></div>`;return;}
+    st.innerHTML=`<h2 style="color:${E.col}">${E.title}</h2>${party}${!party&&ART==='gemini'&&EF?`<div class="endfigs">${EF.map(([w,m],i)=>figImg(w,m,'',i===0?'R':i===EF.length-1?'L':'')).join('')}</div>`:''}<div class="ending">${E.html}</div><div class="stats">Woche ${S.week} · ${nSets(S.stats.sold)} verkauft · ${money(S.stats.earned)} verdient · Respekt ${S.respekt} · Pimp-Cup ${S.cup==='you'?'bei dir':'bei Sterling'} · ${E.extra.label}: ${E.extra.val}${S.stats.ms?` · ⏱ ${mins(S.stats.ms)} min gespielt (${Object.entries(S.stats.wk||{}).map(([w,ms])=>`W${w}: ${mins(ms)}`).join(', ')})`:''}</div><div class="row" style="margin-top:14px"><button class="pk" data-act="abspann">Abspann ansehen</button><button class="go" data-act="restart">Nochmal von vorn</button></div>`;return;}
   if(S.phase==='morning'){
     st.innerHTML=`<h2>${DAYS[S.day]}, Woche ${S.week}: Morgens</h2>${S.day===0&&S.week>1&&S.stats.wk&&S.stats.wk[S.week-1]?`<p class="muted">⏱ Woche ${S.week-1} hat dich ${mins(S.stats.wk[S.week-1])} Minuten gekostet.</p>`:''}<p>Erst einkaufen und schrauben, dann Laden auf. <b>Heute kommen ${custPerDay()} Kunden.</b></p>${satWarn()}${cupNeeds()}${rentWarn()}
     ${(()=>{const L=todaysOrders();return `<h3>🔮 Heute angesagt im Viertel ${qh('vibes')}</h3><p style="margin:0 0 4px">Danach fragen die Leute heute. <b>Bau am besten etwas, das passt:</b></p><div class="orders vibes">${vibes(L)}</div>${S.gossip&&S.gossip.length?(()=>{const m=gosMult(),pc=Math.round((m-1)*100);return `<div class="gossip" id="gossip"><b>🗣️ Gerede im Viertel</b> ${qh('gossip')}${S.gossip.slice(0,4).map(x=>`<div>${GOS[x.k].t(x.who,x.fem)}</div>`).join('')}<div class="${pc<0?'neg':'pos'}">→ Kunden zahlen heute <b>${pc>0?'+':'−'}${Math.abs(pc)} %</b>.</div></div>`;})():''}${S.perkToday?`<p class="tipbox">✊ <b>Heute eingelöst:</b> ${S.perkToday.cust?'ein Kunde extra':''}${S.perkToday.cust&&S.perkToday.disc?' · ':''}${S.perkToday.disc?'Händler 30 % billiger':''}</p>`:''}`;})()}
@@ -2133,7 +2135,7 @@ document.addEventListener('pointerout',e=>{if(e.pointerType!=='mouse')return;con
    await TXT.newGame(seed) -> fresh run in this slot; TXT.run(strategy,{games}) plays many runs with a JS function.
    Same buttons and rules as a player: every action goes through the normal click handler. */
 if(TEXT){
-  const META=new Set(['album','help','hud','credits','fb','mus','snd','qh','hp','pv','restart','lab']); /* lab leaves the page */
+  const META=new Set(['album','help','hud','credits','abspann','fb','mus','snd','qh','hp','pv','restart','lab']); /* lab leaves the page */
   const vis=el=>el.checkVisibility?el.checkVisibility({visibilityProperty:true,opacityProperty:true}):!!el.getClientRects().length; /* opacity too: crate cards wait see-through until they are revealed */
   const one=t=>(t||'').replace(/\s+/g,' ').trim();
   const block=t=>(t||'').split('\n').map(x=>x.replace(/[ \t]+/g,' ').trim()).filter(Boolean).join('\n');

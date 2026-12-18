@@ -68,7 +68,7 @@ button.go{background:var(--grn);color:#fff}button.bad{background:var(--red);colo
 .sc-grid{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}
 .tip{background:#fff7c2;border:2px dashed #000;border-radius:10px;padding:8px 10px;margin:0 0 12px;display:flex;gap:10px;align-items:center;justify-content:space-between}
 .roll{width:min(560px,80vw);height:min(62vh,520px);overflow:hidden;position:relative;background:#111;color:#fff;border:3px solid #000;border-radius:10px;text-align:center;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
-.roll-in{position:absolute;left:0;right:0;top:0;padding:0 14px;animation:roll var(--dur,45s) linear forwards}.roll:hover .roll-in{animation-play-state:paused}
+.roll-in{position:absolute;left:0;right:0;top:0;padding:0 14px;animation:roll var(--dur,45s) linear forwards}.roll:active .roll-in{animation-play-state:paused}
 @keyframes roll{from{transform:translateY(min(62vh,520px))}to{transform:translateY(-100%)}}
 .roll h3{font-family:'Luckiest Guy',Impact;font-weight:normal;color:var(--yel);font-size:22px;margin:26px 0 6px;letter-spacing:1px}.roll p{margin:3px 0;font-size:15px}.roll .sm{opacity:.7;font-size:12px}.roll a{color:#7fe8ff}
 .roll .big1{font-family:'Luckiest Guy',Impact;font-size:44px;color:#ff3fa4;-webkit-text-stroke:2px #000;paint-order:stroke fill;text-shadow:3px 3px 0 #00e5ff;margin-top:30px}
