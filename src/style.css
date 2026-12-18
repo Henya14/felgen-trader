@@ -542,3 +542,8 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 .street.party .crowd{height:31cqw;padding:0}.street.party .crowd .cf{flex:none;margin:0 -4.3cqw}.street.party .pcup svg{width:12cqw}
 /* verdict: the car of whoever holds the cup now, cup on the hood */
 .cupcar{width:min(340px,80%);margin:22px auto 4px}
+/* block party, true scale: the lowrider is the star in front, about three people long; family and Sterling stand behind its ends */
+.street.party{padding-top:42%}.street.party .carlayer{width:76%;margin:0 auto;z-index:4}
+.street.party .crowd{height:25cqw;bottom:23cqw}.street.party .crowd .cf{margin:0 -3cqw}
+.street.party .fam,.street.party .sterl{height:31cqw;bottom:9cqw}.street.party .fam{left:0}.street.party .sterl{right:0}
+.street.party .sterl{z-index:5}@media(max-width:600px){.street.party .sterl .bub{top:-30%;right:45%}} /* his bubble stays in front of the car; on the phone above the cup on the hood */
