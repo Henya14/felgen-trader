@@ -1867,12 +1867,12 @@ function renderStage0(){
   if(c.step==='haggle'){
     const hint=S.crew.cousine?`Keke flüstert: <b>${money(c.kLo)} bis ${money(c.kHi)}</b>`:(c.pLo?`Pops schätzt: <b>${money(c.pLo)} bis ${money(c.pHi)}</b>`:`Pops schätzt: <b>~${money(c.est)}</b>`);
     const top=r10(Math.max(c.pHi||c.est,c.est,c.max)*1.5),def=c.lastOffer||r10(S.crew.cousine?(c.kLo+c.kHi)/2:c.est*.8);
-    h+=`<h3>Feilschen ${qh('price')}</h3><div id="hg" class="pult" data-lo="${S.crew.cousine?c.kLo:c.pLo||0}" data-hi="${S.crew.cousine?c.kHi:c.pHi||0}"><i class="scr a"></i><i class="scr b"></i><i class="scr c"></i><i class="scr d"></i>
+    h+=`<h3>Feilschen ${qh('price')}</h3><div id="hg" class="pult" data-lo="${S.crew.cousine?c.kLo:c.pLo||0}" data-hi="${S.crew.cousine?c.kHi:c.pHi||0}">
       <div class="pinfo"><p class="pest">${hint}</p><p class="ppat">Geduld<span class="hearts">${'❤️'.repeat(c.patience)}${'🖤'.repeat(Math.max(0,3-c.patience))}</span></p></div>
       <div class="pknob"><button class="djb" data-dj="-10" aria-label="10 Dollar weniger"><i></i></button>
         <div class="dj"><svg viewBox="0 0 240 240" aria-hidden="true"></svg><label class="djmid"><i>dein Preis</i><span><input type="number" inputmode="numeric" id="price" min="10" max="${top}" step="10" value="${def}" aria-label="Dein Preis in Dollar"><b>$</b></span></label></div>
         <button class="djb plus" data-dj="10" aria-label="10 Dollar mehr"><i></i></button></div>
-      <div class="ppads"><button class="pad" data-act="offer">Preis ansagen!</button>${c.counter?`<button class="pad deal" data-act="counter">Deal für ${money(c.counter)}</button>`:''}</div></div>`;st.innerHTML=h;djDraw();return;}
+      <div class="ppads"><button class="pk" data-act="offer">Preis ansagen!</button>${c.counter?`<button class="go" data-act="counter">Deal für ${money(c.counter)}</button>`:''}</div></div>`;st.innerHTML=h;djDraw();return;}
   // done or left
   const bag=c.trade&&!c.bagSeen&&S.boxes.some(b=>b.id===c.trade)?`<div class="bag"><div class="bag-ic">${crateSVG('schrott',84)}</div><div><b>„${c.step==='left'?'Und den alten Schrott kannst du behalten!':'Die alten Dinger brauch ich nicht mehr. Für dich!'}“</b><div class="muted" style="font-size:15px">Ein Altsatz: 5 Teile, du suchst dir 2 aus.</div>
     <div class="row" style="gap:6px;margin-top:6px"><button class="pk" data-act="bagopen">Gleich aufmachen!</button><button class="ghost" data-act="bagkeep">Ins Lager</button></div></div></div>`:c.trade&&S.boxes.some(b=>b.id===c.trade)?`<p class="muted">📦 Der Altsatz von ${c.name} liegt im Lager.</p>`:'';
@@ -2232,11 +2232,10 @@ const DJ0=-135,DJW=270;
 function djDraw(){const p=$('#price'),g=$('.dj svg');if(!p||!g)return;{const x=document.createElement('canvas').getContext('2d'),q=getComputedStyle(p);x.font=`${q.fontSize} ${q.fontFamily}`;p.style.width=Math.ceil(x.measureText(p.value||'0').width+3)+'px';} /* as wide as its digits, so number and $ sit in the middle together */
   const lo=+p.min,hi=+p.max,fr=v=>clamp((v-lo)/(hi-lo),0,1),f=fr(+p.value||lo),at=(r,a)=>{const t=a*Math.PI/180;return [(120+r*Math.sin(t)).toFixed(1),(120-r*Math.cos(t)).toFixed(1)];},
     ring=(r,fill,st,w,x='')=>`<circle cx="120" cy="120" r="${r}" fill="${fill}" stroke="${st}" stroke-width="${w}" ${x}/>`,arc=(r,a,b,col,w)=>`<path d="M${at(r,a).join(' ')}A${r} ${r} 0 ${b-a>180?1:0} 1 ${at(r,b).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`,N=30,A=DJ0+DJW*f;
-  let h='';const P=$('#hg').dataset;if(+P.hi)h+=arc(115,DJ0+DJW*fr(+P.lo),DJ0+DJW*fr(+P.hi),'#3ddc84',5); /* green: the range Pops or Keke names */
-  for(let i=0;i<=N;i++){const q=i/N,[x,y]=at(101,DJ0+DJW*q),on=q<=f+.001,col=`rgb(255,${Math.round(215-115*q)},${Math.round(60-35*q)})`;h+=(on?`<circle cx="${x}" cy="${y}" r="9" fill="${col}" opacity=".28"/>`:'')+`<circle cx="${x}" cy="${y}" r="5" fill="${on?col:'#4a3f2a'}"/>`;}
-  /* the wheel: grooves and the orange mark turn with the price, the light from above stays */
-  h+=`<g transform="rotate(${A.toFixed(1)} 120 120)">${ring(85,'#0c0c0e','none',0)}${ring(80,'#3b3b43','#55555f',10,'stroke-dasharray="5 4.05"')}${ring(74,'#33333a','#17171a',2)}<rect x="115" y="41" width="10" height="24" rx="5" fill="#ff9f1c" stroke="#000" stroke-width="2"/></g>`
-    +arc(72,-50,50,'rgba(255,255,255,.16)',3)+ring(52,'#0b0905','#000',4)+ring(49,'none','#3a2a0c',2);g.innerHTML=h;}
+  let h='';const P=$('#hg').dataset;if(+P.hi)h+=arc(115,DJ0+DJW*fr(+P.lo),DJ0+DJW*fr(+P.hi),'#2fbf71',6); /* green: the range Pops or Keke names */
+  for(let i=0;i<=N;i++){const q=i/N,[x,y]=at(101,DJ0+DJW*q),on=q<=f+.001,col=`rgb(255,${Math.round(215-115*q)},${Math.round(60-35*q)})`;h+=`<circle cx="${x}" cy="${y}" r="5.5" fill="${on?col:'#fff'}" stroke="#141414" stroke-width="2"/>`;}
+  /* a tyre with a yellow face: tread and mark turn with the price */
+  h+=`<g transform="rotate(${A.toFixed(1)} 120 120)">${ring(86,'#1d1d1d','none',0)}${ring(81,'none','#4a4a4a',8,'stroke-dasharray="7 5.72"')}<path d="M120 37l9 17h-18z" fill="#ff9f1c" stroke="#141414" stroke-width="2.5" stroke-linejoin="round"/></g>`+ring(62,'#ffd23f','#141414',4);g.innerHTML=h;}
 /* put a price in (or tidy up the typed one): steps of 10, inside the ring's range. Returns it, or 0 for an empty field. */
 function djSet(v){const p=$('#price');if(!p)return 0;v=v==null?+p.value:v;if(!v)return 0;p.value=clamp(Math.round(v/10)*10,+p.min,+p.max);djDraw();return +p.value;}
 let DJD=false;
