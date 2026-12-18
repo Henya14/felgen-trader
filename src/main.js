@@ -49,12 +49,12 @@ const BUILDING=TQ&&+TQ.get('house')||3000; /* the most the house can cost */
 /* The race (Akt 4): the police leave at most 65 % of the cash and never more than BUILDING-RACEGAP; on Monday the landlord asks
    for what is left plus RACEGAP. So the house always costs about one good Monday more than you have, for rich and poor alike. */
 const RACEGAP=TQ&&+TQ.get('gap')||600;
-const POLISH=[20,45,160,400];
+const POLISH=[10,45,160,400];
 /* Wages, polishing and crates grow with the week as fast as the customers' budgets (GROW). It was .25: costs outran income, and
    0 of 10 bot runs bought the house in 6 weeks (Henrik, 2026-12-18: 10 %). */
 const COSTG=TQ&&TQ.get('costg')?+TQ.get('costg'):GROW;
 const costMult=()=>1+COSTG*(S.week-1);
-const polishCost=t=>r10(POLISH[t]*costMult());
+const polishFull=t=>r10(POLISH[t]*costMult()),polishCost=t=>S.crew.schrauberin?r10(polishFull(t)/2):polishFull(t);
 const wage=k=>r10(CREW[k].wage*costMult());
 const CREWMAX=3; /* Ice 160 a part: a Bling set costs 800 on top */
 const SLOTS={stern:['Stern',['Wire','Star','Mesh']],lippe:['Lippe',['Flach','Tief','Bodenlos']],cap:['Nabendeckel',['Logo','Spinner']],finish:['Finish',['Chrom','Gold','Candy']],size:['Größe',['13"','18"','26"']]};
@@ -69,15 +69,15 @@ const TYPES={
 const NAMES=['Big Dieter','Yung Jürgen','Old-School-Olaf',"Lil' Uwe",'MC Hanspeter','Ice-Kalle','DJ Kevin-Justin','Ronny Rims','Gerd „Der Hammer“','Mo-Money-Moritz'];
 const VIPS=['Chantal Chrome','Tante Gisela','Diamant-Doris','Bling-Brigitte'];
 const CREW={
- cousine:{name:'Ka-Ching Keke',role:'Feilsch-Profi',cost:300,wage:70,busy:'ist morgen auf der Hochzeit ihrer Cousine',col:'#e0218a',ini:'K',desc:'Zeigt beim Feilschen, was der Kunde wirklich zahlen kann. Fängt Bestechung beim Bounce-Off ab.',lines:['Ich hätte mehr rausgeholt. Aber okay, für dich.','Der schwitzt. Der zahlt. Glaub mir.','Familienrabatt gibt es nicht. Nicht mal für Familie.']},
- promoter:{name:'Megaphone Mo',role:'Promoter',cost:250,wage:80,busy:'flyert morgen in der Nachbarstadt',col:'#ff6b00',ini:'M',desc:'+1 Kunde pro Tag, Kunden bringen 20 % mehr Budget. Beatboxt, wenn Sterling den Lautsprecher sabotiert.',lines:['MEGAFON-DURCHSAGE: HIER GIBT ES FELGEN!!!','Ich hab Flyer auf alle Laternen geklebt. Auch auf ein Polizeiauto.','Die ganze Straße redet über uns. Gut. Glaube ich.']},
- airbrush:{name:'Candy Paint Cleo',role:'Lackierkabine',cost:350,wage:50,busy:'lackiert morgen einen Eiswagen',col:'#8338ec',ini:'C',desc:'Finish umlackieren: Chrom → Gold → Candy (60 $). Lackiert Sterlings Fake-Plakate um.',lines:['Das schreit nach Candy. ALLES schreit nach Candy.','Ich hab aus Versehen die Katze lackiert. Sieht aber gut aus.','Kunst kommt von Können. Und von Lack.']},
- sigi:{name:'Schrauber-Sigi',role:'Schnell-Schrauber',cost:0,wage:60,busy:'liegt morgen unter einem Traktor',col:'#5a6b7a',ini:'S',desc:'Der Eilkurier kostet nur die Hälfte. Sigi kennt jeden Fahrer persönlich.',lines:['Früher haben wir Felgen mit der Hand gegossen. Mit DER Hand.','Ich bin schneller fertig als du mit Gucken.','Schraube locker? Bei mir nie. Bei dir vielleicht.']},
- hanna:{name:'Hype-Hanna',role:'Influencerin',cost:0,wage:80,busy:'dreht morgen ein Video im Freibad',col:'#ff7eb6',ini:'H',desc:'+1 Kunde pro Tag. Ihr Video läuft: Kunden bringen 10 % mehr Budget.',lines:['Leute, LINK IN BIO! Also... die Werkstatt.','Das Licht hier ist eine Katastrophe. Ich lieb’s.','12.000 Views in einer Stunde. Drei davon meine Mama.']},
- boris:{name:'Bass-Boris',role:'Soundsystem',cost:0,wage:60,busy:'beschallt morgen eine Hochzeit',col:'#2b3a67',ini:'B',desc:'Hydraulik-Beat: größeres Treffer-Fenster. Der Bass trägt dich.',lines:['Spürst du das? Das ist der Bass. Oder dein Magen.','Lauter? Lauter geht immer.','Mein Ghettoblaster hat mehr Watt als dein Kühlschrank.']},
- lotte:{name:'Lager-Lotte',role:'Lageristin',cost:0,wage:50,busy:'macht morgen Inventur. Bei sich zu Hause',col:'#6b8e23',ini:'L',desc:'Jede Kiste hat ein Teil mehr zur Auswahl.',lines:['Ich hab die Schrauben nach Glanz sortiert.','Wer hat den Nabendeckel neben die Lippen gelegt?! WER?','Ordnung ist das halbe Felgenleben.']},
- oemer:{name:'Onkel Ömer',role:'Schrotthändler',cost:0,wage:50,busy:'ist morgen auf dem Flohmarkt',col:'#8b5a2b',ini:'Ö',desc:'Morgens 2 Kisten mehr auf dem Schrottplatz.',lines:['Für dich? Sonderpreis. Für alle anderen auch.','Die Kiste hier war mal bei einem Rapper im Keller.','Schrott ist nur Gold, das noch nicht weiß, dass es Gold ist.']},
- schrauberin:{name:'Ice Wrench Ivy',role:'Ice & Juwelen',cost:400,wage:90,busy:'hat morgen Zahnarzt',col:'#00a3a3',ini:'I',desc:'Polieren bis Bling (Ice) und Legendär (Juwelen). Grüne Zone breiter. Wischt Sterlings Öl weg.',lines:['Ich hör am Klang, dass das eiert. Ich hör auch, dass du Hunger hast.','Diamanten sind wie Schrauben. Nur teurer.','Gib mir zehn Minuten und das Ding blendet Flugzeuge.']}};
+ cousine:{name:'Ka-Ching Keke',role:'Feilsch-Profi',cost:300,wage:70,busy:'ist morgen auf der Hochzeit ihrer Cousine',col:'#e0218a',ini:'K',desc:'Holt bei <b>jedem Verkauf 15 % extra</b> raus und flüstert dir, was der Kunde wirklich zahlen kann. Fängt Bestechung beim Bounce-Off ab.',lines:['Ich hätte mehr rausgeholt. Aber okay, für dich.','Der schwitzt. Der zahlt. Glaub mir.','Familienrabatt gibt es nicht. Nicht mal für Familie.']},
+ promoter:{name:'Megaphone Mo',role:'Promoter',cost:250,wage:80,busy:'flyert morgen in der Nachbarstadt',col:'#ff6b00',ini:'M',desc:'<b>+1 Kunde</b>, und alle bringen <b>30 % mehr Geld</b> mit. Beatboxt, wenn Sterling den Lautsprecher sabotiert.',lines:['MEGAFON-DURCHSAGE: HIER GIBT ES FELGEN!!!','Ich hab Flyer auf alle Laternen geklebt. Auch auf ein Polizeiauto.','Die ganze Straße redet über uns. Gut. Glaube ich.']},
+ airbrush:{name:'Candy Paint Cleo',role:'Lackierkabine',cost:350,wage:50,busy:'lackiert morgen einen Eiswagen',col:'#8338ec',ini:'C',desc:'Lackiert dein Finish <b>gratis</b> um: Chrom → Gold → Candy. Stimmt die Farbe, zahlt der Kunde <b>20 % extra</b>. Lackiert Sterlings Fake-Plakate um.',lines:['Das schreit nach Candy. ALLES schreit nach Candy.','Ich hab aus Versehen die Katze lackiert. Sieht aber gut aus.','Kunst kommt von Können. Und von Lack.']},
+ sigi:{name:'Schrauber-Sigi',role:'Schnell-Schrauber',cost:0,wage:60,busy:'liegt morgen unter einem Traktor',col:'#5a6b7a',ini:'S',desc:'Der <b>Eilkurier ist gratis</b>: jedem Kunden ein Wunschteil, sofort. Sigi kennt jeden Fahrer persönlich.',lines:['Früher haben wir Felgen mit der Hand gegossen. Mit DER Hand.','Ich bin schneller fertig als du mit Gucken.','Schraube locker? Bei mir nie. Bei dir vielleicht.']},
+ hanna:{name:'Hype-Hanna',role:'Influencerin',cost:0,wage:60,busy:'dreht morgen ein Video im Freibad',col:'#ff7eb6',ini:'H',desc:'<b>+1 Kunde</b>. Ihr Video läuft: alle bringen <b>20 % mehr Geld</b> mit.',lines:['Leute, LINK IN BIO! Also... die Werkstatt.','Das Licht hier ist eine Katastrophe. Ich lieb’s.','12.000 Views in einer Stunde. Drei davon meine Mama.']},
+ boris:{name:'Bass-Boris',role:'Soundsystem',cost:0,wage:60,busy:'beschallt morgen eine Hochzeit',col:'#2b3a67',ini:'B',desc:'Beim Hydraulik-Beat triffst du <b>viel leichter</b>, und jeder Treffer bringt <b>4 $ Trinkgeld</b>.',lines:['Spürst du das? Das ist der Bass. Oder dein Magen.','Lauter? Lauter geht immer.','Mein Ghettoblaster hat mehr Watt als dein Kühlschrank.']},
+ lotte:{name:'Lager-Lotte',role:'Lageristin',cost:0,wage:50,busy:'macht morgen Inventur. Bei sich zu Hause',col:'#6b8e23',ini:'L',desc:'Aus jeder Kiste nimmst du <b>ein Teil mehr</b> mit, und es ist eins mehr zur Auswahl.',lines:['Ich hab die Schrauben nach Glanz sortiert.','Wer hat den Nabendeckel neben die Lippen gelegt?! WER?','Ordnung ist das halbe Felgenleben.']},
+ oemer:{name:'Onkel Ömer',role:'Schrotthändler',cost:0,wage:50,busy:'ist morgen auf dem Flohmarkt',col:'#8b5a2b',ini:'Ö',desc:'Schenkt dir morgens eine <b>Mega-Kiste</b> und stellt eine Kiste mehr auf den Schrottplatz.',lines:['Für dich? Sonderpreis. Für alle anderen auch.','Die Kiste hier war mal bei einem Rapper im Keller.','Schrott ist nur Gold, das noch nicht weiß, dass es Gold ist.']},
+ schrauberin:{name:'Ice Wrench Ivy',role:'Ice & Juwelen',cost:400,wage:90,busy:'hat morgen Zahnarzt',col:'#00a3a3',ini:'I',desc:'<b>Polieren zum halben Preis</b>, und als Einzige bis Bling (Ice) und Legendär (Juwelen). Wischt Sterlings Öl weg.',lines:['Ich hör am Klang, dass das eiert. Ich hör auch, dass du Hunger hast.','Diamanten sind wie Schrauben. Nur teurer.','Gib mir zehn Minuten und das Ding blendet Flugzeuge.']}};
 const POPS={
  morning:['Früher haben wir Felgen mit der Zahnbürste poliert. Mit MEINER Zahnbürste.','Kauf billig, verkauf teuer. Und sag deiner Mutter nicht, was die Miete kostet.','Ich spür’s in der Hüfte: Heute kommen Kunden.','Ein Satz ist nur so gut wie sein schlechtestes Teil. Wie diese Familie.'],
  mountAll:['VOLLTREFFER! Ich hab Tränen in den Augen. Oder Bremsenreiniger.','Genau das wollte er. Du hast zugehört. Von wem hast du das? Nicht von mir.'],
@@ -429,7 +429,7 @@ const setKnown=set=>allParts(set).every(p=>!p.hidden);
 const KB=()=>matchMedia('(hover: hover) and (pointer: fine)').matches,kb=t=>KB()?t:'';
 /* The courier costs about twice the dealer (a Gebraucht part is ~40 $ there) and comes once per customer:
    it rescues one missing part, it must not replace morning shopping. Pops' Keller covers the truly broke. */
-const eilCost=()=>r10(80*weekMult()*(S.crew.sigi?.5:1));
+const eilFull=()=>r10(80*weekMult()),eilCost=()=>S.crew.sigi?0:eilFull();
 const eilUsed=c=>!!c.eil;
 const nSets=n=>`${n} ${n===1?'Satz':'Sätze'}`;
 /* rent due this Friday, plus what Tante Gisela lent last time (×1.5) */
@@ -445,6 +445,17 @@ const mustWin=()=>S.week>=2&&!S.house;
 /* One second try: the first lost must-win cup leads to a rematch on Sunday (S.retry), with an evening at the bench before it. Losing that one ends the game. */
 const cupDay=()=>S.retry&&mustWin()?'Sonntag':'Samstag';
 const raceDay=()=>!!S.house&&S.week===S.house.w&&S.day===0;
+/* Who pays more wants more. purse: 0 tight (takes Schrott), 1 normal (from Gebraucht), 2 fat (from Sauber); VIPs from Bling, for nearly double the money.
+   Only Ivy polishes up to Bling, so she has time every evening while the cup is with us. On race day VIPs take Sauber: that day was planned
+   before anybody could book Ivy for it. One rule (minQ) for chips, buttons and actions. Customers from older saves have no purse: they take everything. */
+const VIPPAY=1.8,PURSE=[1,1.4,2],PURSETXT=['💰 knapp','💰💰 normal','💰💰💰 dick'];
+const rollPurse=()=>{const r=Math.random();return S.week===1?(S.day===0?(r<.6?0:1):r<.5?0:r<.92?1:2):r<.4?0:r<.82?1:2;}; /* the first day knows no fat wallets: there is nothing to serve them with yet */
+const minQ=c=>!c?0:c.vip?(raceDay()?2:3):c.purse||0,tooPoor=(c,q)=>q<minQ(c);
+/* morning: the VIP of the day, while there is still time to polish */
+const vipHint=()=>{const c=todaysOrders().find(x=>x.vip);if(!c)return '';return `<div class="warnbox viphint">👑 <b>Heute kommt ein VIP: ${c.name}.</b> Zahlt fast das Doppelte, aber jedes Teil muss mindestens <b>${TIERS[minQ(c)]}</b> sein.${raceDay()?'':S.crew.schrauberin?' Ivy ist da und poliert bis Bling!':' Dafür brauchst du Ivy: heute Abend buchen. Ein VIP kommt morgen nochmal.'}</div>`;};
+const minChip=c=>!c?'':minQ(c)?`<span class="chip vipchip">${c.vip?'👑':'💰'.repeat(c.purse+1)} Jedes Teil mindestens ${TIERS[minQ(c)]}</span>`:'<span class="chip okchip">💰 Nimmt auch Schrott</span>';
+/* morning: how many of today's customers want which quality */
+const purseHint=()=>{const L=todaysOrders().filter(c=>!c.vip),n=q=>L.filter(c=>minQ(c)===q).length;return `<div class="tipbox">👛 <b>Geldbeutel heute:</b> ${[0,1,2].filter(n).map(q=>`${n(q)}× ${PURSETXT[q]} (${q?'ab '+TIERS[q]:'nimmt auch Schrott'})`).join(' · ')}</div>`;};
 /* Sterling offers twice the price, but his money comes from Zürich. rivalWay: 0..1, how far his driver is. */
 const NIGHT=120,rivalBid=()=>S.house.bid||S.house.price*2,nightLeft=()=>S.house.left??NIGHT;
 const nightOn=()=>!!S&&S.phase==='evening'&&raceDay()&&!S.house.bid&&S.cash>=S.house.price; /* you could pay, he is not here yet: the clock runs */
@@ -461,7 +472,7 @@ function todaysOrders(){const k=S.week+'-'+S.day;if(S.orders&&S.orders.k===k)ret
   const at=list[0]&&list[0].vip?1:0,back=(S.back||[]).slice(0,list.length-at);S.back=[];list.splice(at,back.length,...back);
   S.orders={k,list};return S.orders.list;}
 /* Budget in words, plus what a matching clean set would roughly bring (base x 1.44 for all wishes met at "Sauber"). */
-const budgetTxt=c=>{const ref=c.ref||TYPES[c.type].budget*weekMult(),r=c.budget/ref,w=r>1.5?'💰💰💰 dick':r<.95?'💰 knapp':'💰💰 normal';return `Geldbeutel: <b>${w}</b> · ein passender Satz in <i>Sauber</i> bringt etwa ${money(r10(c.budget*1.44))}`;};
+const budgetTxt=c=>{const ref=c.ref||TYPES[c.type].budget*weekMult(),r=c.budget/ref,w=c.purse!=null?PURSETXT[c.purse]:r>1.5?PURSETXT[2]:r<.95?PURSETXT[0]:PURSETXT[1];return `Geldbeutel: <b>${w}</b> · ein passender Satz in <i>${TIERS[Math.max(2,minQ(c))]}</i> bringt etwa ${money(r10(c.budget*1.44*QMULT[Math.max(2,minQ(c))]))}`;};
 /* After mounting: what this set is worth to this customer, before beat and talk change it. */
 const setTxt=c=>{const ok=c.m.c.filter(x=>x.ok).length;return `Dieser Satz (passt ${ok}/${c.m.c.length}, ${TIERS[c.q]}) bringt ohne Show um die <b>${money(c.baseHint||r10(c.base))}</b>, mit gutem Beat und Sprüchen bis etwa <b>${money(r10((c.baseHint||c.base)*1.6))}</b>.${claimP(c.m)?` <b class="risk">⚠️ ${Math.round(claimP(c.m)*100)} % Risiko, dass ${c.fem?'sie':'er'} morgen reklamiert. Und ${c.fem?'sie':'er'} erzählt’s rum: morgen zahlen alle etwas weniger.</b>`:''}`;};
 /* The day's vibe: what today's customers want, pooled and shuffled, without names or counts per person.
@@ -849,10 +860,12 @@ function intro(){scene('Akt 1: Die Mahnung',[['pops','faint'],['du','idle']],[
 function help(back){modal(`<h2>So läuft ein Tag</h2>
 <p><b>1. Morgens:</b> Teile beim Händler kaufen oder eine Kiste vom Schrottplatz: Karten umdrehen, die besten aussuchen (Schrottkiste 3 → 2, Jumbo 5 → 2, Mega 5 → 3 mit mehr Bling).</p>
 <p><b>2. Werkbank:</b> Im Felgen-Baukasten pro Reiter (Stern, Lippe, Nabendeckel, Finish, Größe) ein Teil antippen; die große Felge zeigt sofort das Ergebnis. Dann „Satz bauen“. Ein Satz = 4 gleiche Felgen aus 5 Teilen. <b>Das schlechteste Teil bestimmt die Qualität</b>: ein Schrott-Teil macht den ganzen Satz zu Schrott. Polieren macht Teile besser und deckt „???“ auf. Ab „Bling“ gibt es Ice, bei „Legendär“ Juwelen und den Pimp-Cup.</p>
-<p><b>3. Kunden:</b> Sprechblase lesen, „Felge holen“: einen passenden Satz bauen oder aus dem Lager nehmen. Fehlt ein Teil: Eilbestellung (teuer, einmal pro Kunde) oder Pops' Keller (gratis, rostig, ein Teil am Tag). Dann der <b>Hydraulik-Beat</b> (Knopf in der Farbe des Kreises drücken, wenn er die gelbe Linie trifft), das <b>Sprüche-Battle</b> (3 Karten: grüne Zahl = sicher, Balken = Zocken) und zum Schluss der Preis.</p>
+<p><b>3. Kunden:</b> Sprechblase lesen, „Felge holen“: einen passenden Satz bauen oder aus dem Lager nehmen. Fehlt ein Teil: Eilbestellung (teuer, einmal pro Kunde) oder Pops' Keller (gratis, rostig, ein Teil am Tag). Dann der <b>Hydraulik-Beat</b> (Knopf in der Farbe des Kreises drücken, wenn er die gelbe Linie trifft), das <b>Sprüche-Battle</b> (3 Runden, kein Ausweg. Grüne Zahl = sicher, Balken = Zocken. Je mehr deinem Satz fehlt, desto tiefer startet der Preis und desto riskanter die Karten) und zum Schluss der Preis.</p>
 <p><b>Sammelalbum (📒 oben):</b> Jede Teil-Sorte, die du je hattest, klebt im Album, auch verkaufte. Volle Reihe: +2 Respekt. Reihe ganz in Sauber oder besser: Kunden zahlen für immer +5 %. Alles voll: +5 Respekt.</p>
-<p><b>Wegschicken, Reklamation, Gerede:</b> Passt nichts, schick den Kunden weg: er kommt morgen mit mehr Geld wieder (beim zweiten Mal ist er weg, −2 Respekt). Verkaufst du einen Satz, der kaum passt (⚠️), kann er am nächsten Morgen reklamieren: halbes Geld zurück, −1 Respekt. Was die Kunden rumerzählen, steht morgens unter „Gerede im Viertel“ und ändert, wie viel alle zahlen.</p>
+<p><b>Wegschicken, Reklamation, Gerede:</b> Passt nichts, schick den Kunden weg: er kommt morgen mit mehr Geld wieder (beim zweiten Mal ist er weg; hätte er auch Schrott genommen: −1 Respekt). Verkaufst du einen Satz, der kaum passt (⚠️), kann er am nächsten Morgen reklamieren: halbes Geld zurück, −1 Respekt. Was die Kunden rumerzählen, steht morgens unter „Gerede im Viertel“ und ändert, wie viel alle zahlen.</p>
 <p><b>4. Altsatz:</b> Zufriedene Kunden lassen ihre alten Felgen da (sonst nur manchmal): eine Kiste mit 5 Teilen, du behältst 2. Mehr Respekt = bessere Teile.</p>
+<p><b>👛 Geldbeutel:</b> Wer mehr zahlt, will mehr. 💰 knapp nimmt auch Schrott, 💰💰 normal will jedes Teil mindestens in Gebraucht, 💰💰💰 dick mindestens in Sauber.</p>
+<p><b>👑 VIPs</b> kommen nur, wenn der Cup bei dir steht. Sie zahlen fast das Doppelte, aber jedes Teil muss mindestens Bling sein. So hoch poliert nur Ice Wrench Ivy: buch sie am Abend vorher.</p>
 <p><b>5. Freitag:</b> Miete zahlen. Behalt einen fertigen Satz im Lager! <b>Samstag:</b> Bounce-Off um den Pimp-Cup: Hop, Switch-Battle, Urteil der Straße. Wer den Cup hat, bekommt VIP-Kunden und muss ihn jeden Samstag verteidigen. ${S.house?`Ziel: heute Abend ${money(S.house.price)} haben und das Haus kaufen, bevor Sterling Lux es tut.`:S.haiMet?'Ziel: Miete schaffen und am Samstag den Cup holen. Verliert ihr ihn, ist der Respekt weg und das Spiel vorbei.':'Ziel: jede Woche die Miete schaffen. (Pops sagt, da kommt noch was Größeres.)'}</p><p class="muted">Überall, wo ein <b>?</b> steht, erklärt Pops den Teil der Seite nochmal.</p>`,[{label:'Verstanden',cls:'go',fn:back},{label:'Soundcheck',cls:'ghost',fn:()=>soundcheck(()=>help(back))},{label:'Credits',cls:'ghost',fn:()=>credits(()=>help(back))}]);}
 /* Soundcheck: hear every sound and track, and pick which boing the hop and the wobbly rim use. */
 const SC=[['Kasse (Verkauf)','cash'],['Schlagschrauber (Montieren, Satz bauen)','brrt'],['Hydraulik-Pumpe (Hop)','pump'],['Landung klein','bonk',.3],['Landung groß','bonk',1],['Felge eiert (Spin-Test)','wobble'],
@@ -872,7 +885,7 @@ function crateSVG(k,px){const m=k==='mega',j=k==='jumbo',w=m?'#c48a2c':'#a0703c'
   return `<svg viewBox="-50 -50 100 100" width="${px}" height="${px}">${m?'<circle r="46" fill="#ffd23f" opacity=".35"/>':''}<rect x="${j||m?-40:-34}" y="-26" width="${j||m?80:68}" height="58" rx="4" fill="${w}" stroke="#000" stroke-width="3"/><path d="M${j||m?-40:-34} -8h${j||m?80:68}M${j||m?-40:-34} 12h${j||m?80:68}" stroke="${e}" stroke-width="3"/><path d="M${j||m?-36:-30} -24l${j||m?72:60} 54" stroke="${e}" stroke-width="4"/><rect x="${j||m?-44:-38}" y="-36" width="${j||m?88:76}" height="14" rx="3" fill="${m?'#e0a92e':'#8b5a2b'}" stroke="#000" stroke-width="3"/><text y="${m?-40:-40}" font-size="13" text-anchor="middle" font-family="Impact" fill="#000">${m?'★ MEGA ★':j?'JUMBO':''}</text><circle cx="-8" cy="20" r="3" fill="#000"/><circle cx="10" cy="-2" r="3" fill="#000"/></svg>`;}
 /* The dealer's 4 parts: 1-2 of them are on today's board (wanted by several first), the rest random, then shuffled.
    Today's customers are decided first, so the board and the dealer agree. */
-function genMarket(){genCrates();{const old=['cousine','promoter','airbrush','schrauberin'],pool=S.week>1?Object.keys(CREW):old;S.avail=pool.slice().sort(()=>Math.random()-.5).slice(0,S.week>1?5:3);}S.book=S.book||{};const L=todaysOrders(),want=vibeList(L),hot=want.filter(w=>w[3]>=2),cold=want.filter(w=>w[3]<2);
+function genMarket(){genCrates();{const old=['cousine','promoter','airbrush','schrauberin'],pool=S.week>1?Object.keys(CREW):old;S.avail=pool.slice().sort(()=>Math.random()-.5).slice(0,S.week>1?5:3);if(S.cup==='you'&&!S.avail.includes('schrauberin'))S.avail[S.avail.length-1]='schrauberin';}S.book=S.book||{};const L=todaysOrders(),want=vibeList(L),hot=want.filter(w=>w[3]>=2),cold=want.filter(w=>w[3]<2);
   const pool=[...hot.sort(()=>Math.random()-.5),...cold.sort(()=>Math.random()-.5)],n=Math.min(pool.length,1);
   const tier=()=>Math.random()<.12?3:Math.random()<.45?2:1,price=t=>r10([0,40,95,230][t]*rnd(.8,1.25));
   S.market=[];pool.slice(0,n).forEach(([b,k,v])=>{const t=tier();S.market.push({p:mkPart(k,v,t,false),price:price(t)});});
@@ -888,12 +901,13 @@ function genCustomer(vip){
   S.recentCust=[who.f,...recent].slice(0,4);
   const tk=who.type||pick(Object.keys(TYPES)),T=TYPES[tk];
   const wish={stern:T.stern,size:T.size,finish:pick(['Chrom','Gold','Candy']),spinner:Math.random()<.4,lippe:Math.random()<.65?(Math.random()<.75?T.lippe:pick(SLOTS.lippe[1])):null};
-  let b=T.budget*weekMult()*(1+.01*Math.min(S.respekt,20))*(S.crew.promoter?1.2:1)*(S.crew.hanna?1.1:1)*(vip?1.3:1)*rnd(.85,1.15);
+  const purse=vip?2:rollPurse();
+  let b=T.budget*weekMult()*(1+.01*Math.min(S.respekt,20))*(S.crew.promoter?1+MOPLUS:1)*(S.crew.hanna?1+HANNAPLUS:1)*(vip?VIPPAY:PURSE[purse])*rnd(.9,1.1);
   if(S.haiNo&&S.respekt<5)b*=.9;
   b*=gosMult()*albumMult(); /* gossip today × collector's reputation (album rows in ⭐) */
   const old={};SK.forEach(k=>old[k]=mkPart(k,null,0,false));
   const name=ART==='gemini'?who.name:vip?pick(VIPS):pick(NAMES);
-  return {ref:T.budget*weekMult(),carLv:vip?4:pick([0,0,1,1,2,3]),paint:pick(Object.keys(PAINTS)),vip:!!vip,fem:!!who.fem,name,fig:who.f,type:tk,wish,budget:b,patience:3,step:'arrive',set:null,old,oldLv:Math.random()<.5?0:1,msg:who.hi||(vip?'Ich hab gehört, hier steht der Pimp-Cup. Ich kauf nur bei Champions. Geld spielt keine Rolle.':T.hi)};
+  return {purse,ref:T.budget*weekMult(),carLv:vip?4:pick([0,0,1,1,2,3]),paint:pick(Object.keys(PAINTS)),vip:!!vip,fem:!!who.fem,name,fig:who.f,type:tk,wish,budget:b,patience:3,step:'arrive',set:null,old,oldLv:Math.random()<.5?0:1,msg:who.hi||(vip?'Ich hab gehört, hier steht der Pimp-Cup. Ich kauf nur bei Champions. Geld spielt keine Rolle.':T.hi)};
 }
 const wishSlots=w=>{const o={stern:w.stern};if(w.lippe)o.lippe=w.lippe;o.size=w.size;o.finish=w.finish;if(w.spinner)o.cap='Spinner';return o;};
 function matchInfo(set,w){const c=[{k:'Stern: '+w.stern,ok:set.parts.stern.v===w.stern},{k:'Größe: '+w.size,ok:set.parts.size.v===w.size},{k:'Finish: '+w.finish,ok:set.parts.finish.v===w.finish}];
@@ -914,7 +928,7 @@ const gosMult=()=>S.gossip&&S.gossip.length?clamp(1+S.gossip.reduce((a,x)=>a+GOS
 const LATER=['Okay. Ich komm morgen wieder. Dann will ich was sehen!','Morgen. Gleiche Zeit. Enttäusch mich nicht.','Ich dreh ’ne Runde. Bis morgen. Bau mir was Richtiges.'];
 /* the customer as he comes back: same wish, car and money (no bonus: sending away was a free scouting trick), fresh patience */
 const backCopy=c=>({...JSON.parse(JSON.stringify({vip:c.vip,fem:c.fem,name:c.name,fig:c.fig,type:c.type,paint:c.paint,wish:c.wish,old:c.old,oldLv:c.oldLv,carLv:c.carLv})),
-  budget:c.budget,ref:c.ref,patience:3,step:'arrive',set:null,back:true,msg:`Da bin ich wieder. Hast du jetzt, was ich will?`});
+  budget:c.budget,purse:c.purse,ref:c.ref,patience:3,step:'arrive',set:null,back:true,msg:`Da bin ich wieder. Hast du jetzt, was ich will?`});
 /* Morning: due claims and yesterday's gossip are taken out of the save first, then applied, so a second call
    (double click, reload in between) finds nothing left to apply. */
 function morningNews(){S.bubbles={}; /* yesterday's whispers (Keke's price range) are old news */const due=S.claims||[],g=S.gossipNext||[];S.claims=[];S.gossipNext=[];const hits=[];
@@ -928,7 +942,7 @@ function nextCustomer(){
   if(S.served>=custPerDay()){toEvening();return;}
   S.served++;S.customer=todaysOrders()[S.served-1]||genCustomer(S.cup==='you'&&S.served===1);play('arrive',S.customer.vip);if(S.customer.vip){fx('VIP-KUNDE!');play('fanfare');if(S.crew.promoter)say('promoter','VIP IM HAUS!!! ROTER TEPPICH!!! Wir haben keinen. EGAL!!!','yell');}render();
 }
-function toEvening(){S.phase='evening';S.customer=null;
+function toEvening(){S.phase='evening';S.customer=null;S.crewLast={...(S.crewLast||{}),...(S.today.crew||{})};
   /* the walk-in buys the window set: taken out first, then paid, so it can only sell once */
   S.winSold=null;if(S.window){const w=S.window;S.window=null;const v=winPrice(w.parts);S.cash+=v;S.today.earned+=v;S.today.sold=(S.today.sold||0)+1;S.winSold={v,q:setQ(w)};setTimeout(()=>{fx('SCHAUFENSTER: +'+v+' $');play('cash');},400);}say('pops',S.today.earned>0?`${money(S.today.earned)} heute. ${DAYEND[(S.week*5+S.day)%DAYEND.length]}`:'Null Umsatz. Ich geh mal kurz in den Keller und schrei.');crewSay();if(S.day===3&&!S.acts.cup)say('pops','Samstag ist Bounce-Off, Kind. Morgen Abend erzähl ich dir, warum. Heb einen guten Satz auf!','smug');render();}
 function endWeek(raid){S.week++;S.day=0;S.phase='morning';S.served=0;S.today={sold:0,earned:0};S.bounce=null;morningNews();
@@ -1047,8 +1061,8 @@ function crateSlots(n){if(n>=SK.length){const o=SK.slice().sort(()=>Math.random(
   const pool=SK.slice(),out=[];while(out.length<n&&pool.length){const w=pool.map(k=>1/Math.pow(1+S.parts.filter(p=>p.slot===k).length,1.5)),t=w.reduce((a,b)=>a+b,0);
     let r=Math.random()*t,i=0;while(i<w.length-1&&(r-=w[i])>0)i++;out.push(pool.splice(i,1)[0]);}return out;}
 /* today's scrapyard: 4 crates, gone is gone. At least one Schrottkiste, at most one Mega. */
-function genCrates(){const ks=['schrott'];while(ks.length<4+(S.crew.oemer?2:0)){const r=Math.random();ks.push(r<.45?'schrott':r<.85||ks.includes('mega')?'jumbo':'mega');}
-  S.crates=ks.map(k=>({k,sold:false}));}
+function genCrates(){const ks=['schrott'];while(ks.length<4+(S.crew.oemer?1:0)){const r=Math.random();ks.push(r<.45?'schrott':r<.85||ks.includes('mega')?'jumbo':'mega');}
+  S.crates=ks.map(k=>({k,sold:false}));if(S.crew.oemer)S.crates.unshift({k:'mega',sold:false,free:true});}
 /* per part you keep: Schrott 10 $, Jumbo 25 $, Mega 33 $; better odds the more you pay. The Schrottkiste is a pick again (2 of 3: pick 1 starved the parts supply, bot went bankrupt in week 5)
    (Henrik: keeping all three took the choice out of opening it) */
 const PACKS={schrott:{name:'Schrottkiste',n:3,take:2,price:20,shift:-.15,leg:.005,txt:'3 Teile, du nimmst 2. Eher was dir fehlt.'},
@@ -1110,9 +1124,10 @@ const ACT={
   mus(){MUS.on=!MUS.on;store.set('felgen-music',MUS.on?'on':'off');if(MUS.on&&!SND.on){SND.on=true;store.set('felgen-sound','on');}ac();musicStart(musicFor());renderHUD();},
   buy(i){const m=S.market[i];if(!m||m.sold||S.cash<m.price)return;S.cash-=m.price;S.parts.push(m.p);m.sold=true;pow('here','GEKAUFT!',{size:28});play('clonk');renderAll();},
   /* Buying checks money and "no other pack open" and pays in the same synchronous step, so a double click cannot buy twice. */
-  crate(i){if(S.pack){openPack();return;}const cr=S.crates&&S.crates[+i];if(!cr||cr.sold)return;const k=cr.k,K=PACKS[k],cost=crateCost(K);if(S.cash<cost)return;
+  crate(i){if(S.pack){openPack();return;}const cr=S.crates&&S.crates[+i];if(!cr||cr.sold)return;const k=cr.k,K=PACKS[k],cost=cr.free?0:crateCost(K);if(S.cash<cost)return;
     cr.sold=true;S.cash-=cost; /* stock claim and payment in the same tick: a double click buys this crate once */
-    S.pack={title:K.name+'!',kind:k,take:K.take,open:[],pick:[],parts:crateSlots(K.n+(S.crew.lotte?1:0)).map(sl=>mkPart(sl,null,rollTier(K.shift,K.leg),false))};
+    S.pack={title:K.name+'!',kind:k,take:K.take+(S.crew.lotte?1:0),open:[],pick:[],parts:crateSlots(K.n+(S.crew.lotte?1:0)).map(sl=>mkPart(sl,null,rollTier(K.shift,K.leg),false))};
+    if(S.crew.lotte)crewDid('lotte',0,1);if(cr.free)crewDid('oemer',crateCost(K),1);
     play('clonk');say('pops',k==='mega'?'Die Mega-Kiste! Da riecht sogar der Rost nach Geld.':'Schrottkiste! Wie Weihnachten, nur rostiger.');renderAll();openPack();},
   flip(i){const P=S.pack;i=+i;const p=P&&P.parts[i],el=$('#bp-'+i);if(!p||!el)return;
     if(el.dataset.busy)return;
@@ -1143,12 +1158,13 @@ const ACT={
   auto(){BK.auto=!BK.auto;BK.tok++;store.set('felgen-autonext',BK.auto?'on':'off');renderBench();},
   polish(id){if(Date.now()-(BK.pickT||0)<600)return;const [pid,shown]=String(id).split(':');const p=S.parts.find(x=>x.id==pid);if(!p)return;
     if(shown!=null&&+shown!==p.tier)return; /* double tap: the first tap already polished, the second saw the old price and must not pay the next one */p.hidden=false;
-    const max=S.crew.schrauberin?4:2;if(p.tier>=max)return;const c=polishCost(p.tier);if(S.cash<c)return;S.cash-=c;p.tier++;
+    const max=S.crew.schrauberin?4:2;if(p.tier>=max)return;const c=polishCost(p.tier);if(S.cash<c)return;if(S.crew.schrauberin)crewDid('schrauberin',polishFull(p.tier)-c,1);S.cash-=c;p.tier++;
     if(p.tier===3){pow('here','ICE ICE!',{color:'#bfefff',size:40});play('bling');say('pops',pick(POPS.ice));if(S.crew.schrauberin)say('schrauberin','Gib mir Sonnenbrillen. Für alle.','polish');}
     else if(p.tier===4){fx('JUWELEN!!!','#ff3fa4');setTimeout(()=>{fx('PIMP-CUP!');play('fanfare');},600);play('bling');say('pops',pick(POPS.jewel));crewMood('hyped');if(S.crew.schrauberin)S.moods.schrauberin='polish';}else{pow('here','BLITZBLANK!',{size:30});play('squeak');}
     renderAll();},
-  paint(id){const p=S.parts.find(x=>x.id==id);if(!p||S.cash<60)return;S.cash-=60;const o=['Chrom','Gold','Candy'];p.v=o[(o.indexOf(p.v)+1)%3];pow('here','PSCHHHT!',{color:FIN[p.v],size:34});play('spray');say('airbrush',pick(CREW.airbrush.lines),'spray');renderAll();},
+  paint(id){const p=S.parts.find(x=>x.id==id);if(!p||!S.crew.airbrush)return;const o=['Chrom','Gold','Candy'];p.v=o[(o.indexOf(p.v)+1)%3];pow('here','PSCHHHT!',{color:FIN[p.v],size:34});play('spray');say('airbrush',pick(CREW.airbrush.lines),'spray');renderAll();},
   build(){const ps={};for(const k of SK){const p=S.parts.find(x=>x.id===S.sel[k]);if(!p)return;ps[k]=p;}
+    if(S.phase==='customer'&&S.customer&&S.customer.step==='arrive'&&tooPoor(S.customer,Math.min(...SK.map(k=>ps[k].tier)))){pow('here','„NÖ.“',{size:26,color:'#ff4d4d'});play('bad');return;} /* parts stay loose */
     S.parts=S.parts.filter(x=>!SK.some(k=>ps[k]===x));const set={id:uid++,parts:ps};S.sets.push(set);S.sel={};BK.tab='stern';BK.tok++;BK.last=null;
     if(S.phase==='customer'&&S.customer&&S.customer.step==='arrive'){ACT.mount(set.id);return;} /* customer waiting: no detour through the Lager */
     pow('here','ZACK! NEUER SATZ!',{size:28});play('brrt');renderAll();},
@@ -1168,12 +1184,12 @@ const ACT={
   unwin(){if(!S.window||!(S.phase==='morning'||(S.phase==='customer'&&VIEW==='build')))return;const w=S.window;S.window=null;S.sets.push(w);play('clonk');renderAll();},
   back(){VIEW='scene';render();scrollTo({top:0,behavior:'smooth'});},
   eil(k){const c=S.customer;if(S.phase!=='customer'||!c||c.step!=='arrive'||eilUsed(c,k))return;const v=wishSlots(c.wish)[k],cost=eilCost();if(!v||S.cash<cost)return;
-    c.eil=true;S.cash-=cost;const p=mkPart(k,v,1,false);S.parts.push(p);S.sel[k]=p.id;BK.flash=p.id; /* c.eil is set before anything else: a double click buys once */
-    BK.last=`🚚 <b>${SLOTS[k][0]}: ${v}</b> ist da und schon drin.`;pow('#bench','🚚 EILBESTELLUNG!',{size:26});play('cash');say('pops','Eilbestellung?! Der Kurier hat mehr verlangt als mein Zahnarzt.');renderAll();},
+    c.eil=true;S.cash-=cost;if(S.crew.sigi)crewDid('sigi',eilFull(),1);const p=mkPart(k,v,1,false);S.parts.push(p);S.sel[k]=p.id;BK.flash=p.id; /* c.eil is set before anything else: a double click buys once */
+    BK.last=`🚚 <b>${SLOTS[k][0]}: ${v}</b> ist da und schon drin.`;pow('#bench','🚚 EILBESTELLUNG!',{size:26});play('cash');S.crew.sigi?say('sigi','Der Fahrer schuldet mir noch was. Kostet nix.','hyped'):say('pops','Eilbestellung?! Der Kurier hat mehr verlangt als mein Zahnarzt.');renderAll();},
   ebuild(){if(S.phase!=='evening')return;VIEW='ebuild';BK.last=null;play('whoosh');render();scrollTo({top:0,behavior:'smooth'});},
   eback(){VIEW='scene';render();scrollTo({top:0,behavior:'smooth'});},
-  mount(id){const c=S.customer;if(!c||c.step!=='arrive')return;VIEW='scene';scrollTo({top:0,behavior:'smooth'});const i=S.sets.findIndex(x=>x.id==id);if(i<0)return;
-    const set=S.sets.splice(i,1)[0];allParts(set).forEach(p=>p.hidden=false);c.set=set;c.m=matchInfo(set,c.wish);c.q=setQ(set);
+  mount(id){const c=S.customer;if(!c||c.step!=='arrive')return;const i=S.sets.findIndex(x=>x.id==id);if(i<0||tooPoor(c,setQ(S.sets[i])))return;
+    VIEW='scene';scrollTo({top:0,behavior:'smooth'});const set=S.sets.splice(i,1)[0];allParts(set).forEach(p=>p.hidden=false);c.set=set;c.m=matchInfo(set,c.wish);c.q=setQ(set);
     c.base=c.budget*(.15+1.05*Math.pow(c.m.ratio,2))*(c.m.all?1.2:1)*QMULT[c.q]; /* a set that ignores the wish pays far less */
     c.base=Math.max(c.base,SK.reduce((a,k)=>a+partSell(set.parts[k]),0)*1.35); /* but never less than its parts at the dealer */
     c.baseHint=r10(c.base*rnd(.9,1.1)); /* fixed once, so the bubble doesn't change on every render */
@@ -1189,13 +1205,15 @@ const ACT={
     S.respekt-=cost;if(k==='cust')S.kumpelN=(S.kumpelN||0)+1;play('cash');pow('#stage','✊ −'+cost,{size:26});renderAll();if(k==='kiste')openPack();},
   bagopen(){const c=S.customer;if(!c)return;c.bagSeen=true;ACT.box(c.trade);},
   bagkeep(){const c=S.customer;if(!c)return;c.bagSeen=true;pow('.lager-row','+ ALTSATZ',{size:24});play('clonk');renderAll();},
-  away(){const c=S.customer;if(!c||c.step!=='arrive')return; /* only while waiting: a double click must not cost Respekt twice */VIEW='scene';c.step='left';c._leftAt=performance.now();if(c.back){S.respekt=Math.max(0,S.respekt-1);c.gone=true;c.msg='Zweimal?! Ich komm nie wieder. Und das erzähl ich jedem.';gossip('gone',c.name,c.fem);say('pops','Den siehst du nie wieder. Und seine Kumpels auch nicht.');}
-    else{c.willBack=true;(S.back=S.back||[]).push(backCopy(c));c.msg=pick(LATER);say('pops','Morgen kommt er wieder. Bau ihm was Richtiges.');}
+  away(){const c=S.customer;if(!c||c.step!=='arrive')return; /* only while waiting: a double click must not cost Respekt twice */VIEW='scene';c.step='left';c._leftAt=performance.now();if(c.back&&minQ(c)){c.gone=true;c.free=true; /* picky customers cost no Respekt: you can't always have their parts */c.msg=c.vip?'Dann eben nicht. Mein Chauffeur ist enttäuscht. Ich auch.':'Dann fahr ich halt zu Chrome-Chain. Die haben wenigstens saubere Teile.';say('pops',c.vip?'VIPs sind wie Katzen, Kind. Die kommen, wann sie wollen.':'Wer viel will, muss auch mal leer ausgehen. Kein Beinbruch.');}
+    else if(c.back){S.respekt=Math.max(0,S.respekt-1);c.gone=true;c.msg='Zweimal?! Ich komm nie wieder. Und das erzähl ich jedem.';gossip('gone',c.name,c.fem);say('pops','Den siehst du nie wieder. Und seine Kumpels auch nicht.');}
+    else{c.willBack=true;(S.back=S.back||[]).push(backCopy(c));c.msg=pick(LATER);say('pops',c.vip&&!S.crew.schrauberin?`Morgen kommt ${c.fem?'sie':'er'} wieder. Hol dir heute Abend Ivy, die poliert bis Bling!`:'Morgen kommt er wieder. Bau ihm was Richtiges.');}
     pow('.custfig',c.gone?'PFFF!':'BIS MORGEN!',{color:'#d0d0d0'});play('bad');renderAll();scrollTo({top:0,behavior:'smooth'});},
   toHaggle(){const c=S.customer;if(!c||c.step!=='spin')return;c.step='haggle';c.like=c.like||LIKES[[...c.name].reduce((a,ch)=>a+ch.charCodeAt(0),0)%LIKES.length];
-    c.talk={round:1,base:c.max,deck:talkDeck(c),hand:null,done:false,boost:false,chain:0,trust:0,swapped:false,log:[],chat:[],fresh:'all'};
+    const weak=talkWeak(c),base=c.max;c.max=base*(1-WEAKDROP*weak); /* mood starts lower too: it compares max with base */
+    c.talk={round:1,weak,base,deck:talkDeck(c,weak),hand:null,done:false,boost:false,chain:0,trust:0,swapped:false,log:[],chat:[],fresh:'all'};
     c.talk.ask=talkAsk(c);
-    say('pops','Hör zu, was '+(c.fem?'sie':'er')+' fragt, und antworte passend. Passt die Antwort: ×1,5.');c.msg=c.talk.ask.t;renderStage();},
+    say('pops',weak?`Autsch. ${weakWhy(c)} ${c.fem?'Sie':'Er'} bohrt jetzt genau da nach. Bluffen oder ehrlich sein, raus kommst du nicht.`:'Hör zu, was '+(c.fem?'sie':'er')+' fragt, und antworte passend. Passt die Antwort: ×1,5.');c.msg=c.talk.ask.t;renderStage();},
   line(i){const c=S.customer;if(TALKBUSY||!c||c.step!=='haggle'||!c.talk||c.talk.done)return;const T=c.talk,card=T.hand&&T.hand[+i];if(!card)return;
     if(c.patience<=0){walkOff(c);return;}
     const el=document.querySelectorAll('#stage .tk')[+i];
@@ -1205,8 +1223,8 @@ const ACT={
     let d=0;if(card.kind!=='calm'&&card.kind!=='hype')d=won?R(pr.win)*m+cb:R(loseR(c,pr,m));
     /* a lost gamble while the mood is already at the floor would cost nothing: then it costs a heart instead */
     const atFloor=pr.p<1&&!won&&!isBluff(card.kind)&&Math.round(dUSD(c,d))===0;
-    if(card.kind==='push')c.patience--;if(card.kind==='calm')c.patience=Math.max(c.patience,Math.min(3,c.patience+1)); /* never lowers a 4th heart from a good beat */
-    if(pr.p<1&&!won)c.patience--; /* duel rule: every miss costs patience, so nobody can gamble forever */
+    const p0=c.patience;if(card.kind==='push')c.patience--;if(card.kind==='calm')c.patience=Math.max(c.patience,Math.min(3,c.patience+1)); /* never lowers a 4th heart from a good beat */
+    if(pr.p<1&&!won)c.patience--;c.patience=Math.max(Math.min(2,p0),c.patience); /* every miss costs patience, but two hearts stay for the price: nobody can leave the talk, so dice alone must not lose the customer */
     if(isBluff(card.kind))T.trust=0;if(card.kind==='car')T.trust=.2;
     if(card.kind==='hype')T.boost=true;else if(T.boost&&d)T.boost=false;
     T.chain=card.kind==='wish'?(T.chain||0)+1:0;
@@ -1217,20 +1235,19 @@ const ACT={
       calm:'„…okay. Danke. Mit zwei Zucker.“',hype:'„Echt jetzt? Erzähl weiter!“',rival:won?'„Das Doppelte?! Okay, okay.“':'„Chrome-Chain? Die kennen dich nicht mal.“',
       beat:won?'„JA! Die Straße hat getanzt!“':'„Getanzt? Das war ein Unfall.“',rap:won?'„YOOO! Nochmal!“':'„Junge. Das ist kein Rap. Das ist Lärm.“'})[card.kind]||card.r||'„Hm.“';
     const how=pr.p<1?(won?`🍀 geklappt (${Math.round(pr.p*100)} %)`:`💥 daneben (${Math.round(pr.p*100)} %)`):'';
-    T.log.push(`<b>${card.tag}</b>: ${[how,...mods].filter(Boolean).join(' · ')}${atFloor?' = Laune am Boden':d?` = <b style="color:${d>0?'#1f9e4f':'#b3261e'}">${usd(dd)}</b>`:card.kind==='calm'?' +1 ❤️':' ×2 aktiv'}${pr.p<1&&!won?' · −1 ❤️':''}`);
+    T.log.push(`<b>${card.tag}</b>: ${[how,...mods].filter(Boolean).join(' · ')}${atFloor?' = Laune am Boden':d?` = <b style="color:${d>0?'#1f9e4f':'#b3261e'}">${usd(dd)}</b>`:card.kind==='calm'?' +1 ❤️':' ×2 aktiv'}${c.patience<p0?' · −1 ❤️':''}`);
     (T.chat=T.chat||[]).push({q:T.ask?T.ask.t:'',a:card.t,r:c.msg,fit:askFits(c,card)});
     T.deck=T.deck.filter(x=>x.id!==card.id);T.round++;
     /* the two unplayed lines stay; only the played slot gets a fresh card from the deck */
-    {const rest=T.deck.filter(x=>!T.hand.some(h=>h.id===x.id));T.hand.splice(+i,1);if(rest.length){T.hand.splice(+i,0,pick(rest));T.fresh=+i;}else T.fresh=null;}
+    {const rest=T.deck.filter(x=>!T.hand.some(h=>h.id===x.id));T.hand.splice(+i,1);if(rest.length){T.hand.splice(+i,0,talkDraw(c,T.hand));T.fresh=+i;}else T.fresh=null;}
     if(T.round<=3)T.ask=talkAsk(c); /* the next question is asked after the reaction has played */
     saveGame();TALKBUSY=true;
     talkShow(c,el,{p:pr.p,u,won,d,dd,atFloor,kind:card.kind,how,mods,cb}).then(()=>{TALKBUSY=false;if(S.customer!==c||c.step!=='haggle'||c.talk.done)return;
       if(c.patience<=0){walkOff(c);return;}if(T.round>3)talkDone(c);else{c.msg=T.ask.t;renderStage();}},()=>{TALKBUSY=false;renderStage();});},
-  tswap(){const c=S.customer;if(TALKBUSY||!c||c.step!=='haggle'||!c.talk||c.talk.done||c.talk.swapped)return;const T=c.talk;
+  tswap(){const c=S.customer;if(TALKBUSY||!c||c.step!=='haggle'||!c.talk||c.talk.done||c.talk.swapped||c.patience<=1)return;const T=c.talk;
     T.swapped=true;c.patience--;T.log.push('🔄 Hand getauscht: −1 ❤️');play('whoosh');
-    const rest=T.deck.filter(x=>!T.hand.some(h=>h.id===x.id)).sort(()=>Math.random()-.5);T.hand=rest.slice(0,3).concat(T.hand).slice(0,3);T.fresh='all';
-    if(c.patience<=0){walkOff(c);return;}renderStage();},
-  talkdone(){const c=S.customer;if(c&&c.step==='haggle'&&c.talk&&!c.talk.done)talkDone(c);},
+    const old=T.hand,fresh=[];while(fresh.length<3&&T.deck.some(x=>!old.concat(fresh).some(h=>h.id===x.id))){const d={...T},x=talkDraw({...c,talk:{...d,deck:T.deck.filter(y=>!old.some(h=>h.id===y.id))}},fresh);fresh.push(x);}
+    T.hand=fresh.concat(old).slice(0,3);T.fresh='all';saveGame();renderStage();},
   offer(){const c=S.customer;if(!c||c.step!=='haggle'||Date.now()-(BK.slideT||0)<700)return; /* a click that just let go of the slider is not an offer */const v=+$('#price').value;c.lastOffer=v;c.counter=null;
     if(v<=Math.round(c.max)){deal(v,false);return;} /* the screen shows money(c.max), rounded: that number is the real limit */
     const r=v/c.max;c.patience--;c.msg=pick(r>1.6?CUST.laugh:r>1.25?CUST.sweat:CUST.close);
@@ -1297,7 +1314,16 @@ function leaveBag(c,pay){const b={id:uid++,from:c.name,type:c.type,pay};S.boxes.
    Chain for truths in a row, the customer's favourite kind ×2, round 3 ×1.5, one hand swap for 1 ❤️. ---------- */
 const LIKES=['Ehre','Charme','Qualität','Risiko','Auto'];
 const LIKEHINT={Ehre:'Und zeig ein bisschen Respekt.',Charme:'Und sei nett zu mir.',Qualität:'Ich will was über Qualität hören.',Risiko:'Je wilder die Story, desto besser.',Auto:'Und sag was über meinen Schlitten.'};
-function talkDeck(c){const w=c.wish,m=matchInfo(c.set,w),D=[];let id=0;const add=o=>D.push(Object.assign({id:id++},o));
+/* How weak the mounted set is: every missed wish counts, Schrott counts once more. A weak set starts the talk lower,
+   brings fewer sure cards, and the customer asks about exactly the missing parts. There is no way out but three rounds. */
+const WEAKDROP=.05;
+const talkMiss=c=>c.m.c.filter(x=>!x.ok).length,talkWeak=c=>Math.min(3,talkMiss(c)+(c.q===0?1:0));
+const weakWhy=c=>{const n=talkMiss(c);return [n?`${n} ${n===1?'Wunsch fehlt':'Wünsche fehlen'}.`:'',c.q===0?'Und da ist Schrott dran.':''].filter(Boolean).join(' ');};
+/* cards that pay for certain: the weaker the set, the fewer of them may lie in the hand at once */
+const isSure=k=>['wish','car','shine','honor','charm','push','sob'].includes(k),sureCap=T=>[3,2,1,0][T.weak||0];
+function talkDraw(c,hand){const T=c.talk,all=T.deck.filter(x=>!hand.some(h=>h.id===x.id)),live=all.filter(x=>!talkDead(c,x)),pool=live.length?live:all;
+  const full=hand.filter(x=>isSure(x.kind)).length>=sureCap(T),ok=full?pool.filter(x=>!isSure(x.kind)):pool;return pick(ok.length?ok:pool);}
+function talkDeck(c,weak=0){const w=c.wish,m=matchInfo(c.set,w),D=[];let id=0;const add=o=>D.push(Object.assign({id:id++},o));
   const ok=k=>m.c.find(x=>x.k.startsWith(k));
   const W=[['Stern',ok('Stern'),`„${w.stern}-Speichen, genau wie du wolltest. Handverlesen.“`,`„Das sind ${w.stern}-Speichen. Guck nicht so genau hin.“`,`„Das sind doch keine ${w.stern}-Speichen!“`],
     ['Größe',ok('Größe'),w.size==='26"'?'„26 Zoll. Größer geht im ganzen Viertel nicht.“':`„Genau ${w.size}, wie bestellt.“`,`„Das sind ${w.size}. Ehrlich. Ungefähr.“`,`„Ich kann messen, Bruder!“`],
@@ -1319,7 +1345,7 @@ function talkDeck(c){const w=c.wish,m=matchInfo(c.set,w),D=[];let id=0;const add
   add({kind:'jack',tag:'Alles oder nichts',t:`„Nimm sie jetzt. Sonst holt ${S.haiMet?'Sterling Lux':'Chrome-Chain'} sie heute Abend.“`});
   add({kind:'charm',tag:'Charme',t:'„Für dich mach ich’s mit Liebe.“',r:'„Hör auf, ich werd rot.“'});
   add(c.q>=3?{kind:'shine',tag:'Qualität',t:'„So sauber, du siehst dein Gehalt drin.“',r:'„Ich seh mich da drin!“'}:{kind:'fake',tag:'Qualität',t:'„Neuwertig! Fast.“',r:'„Neuwertig? Da ist Rost dran.“'});
-  return D;}
+  return weak?D.filter(x=>!['honor','charm','push','sob'].includes(x.kind)):D;}
 /* P4: the talk is a conversation. Each round the customer asks one thing; a card that answers it counts ×1,5, a dodge ×0,7.
    fits(card) says which answers match. A new question is only picked among those the current hand can answer. */
 function talkAsks(c){const w=c.wish,A=[],slot=(k,t)=>A.push({k:'w'+k,t,fits:x=>((x.kind==='wish'||x.kind==='lie')&&x.tag===k)||x.kind==='honest'});
@@ -1336,6 +1362,10 @@ function talkAsks(c){const w=c.wish,A=[],slot=(k,t)=>A.push({k:'w'+k,t,fits:x=>(
   add('tired',pick(['„Ich hatte einen langen Tag, echt.“','„Puh. Ich bin fertig mit der Welt.“']),['calm','charm','sob']);
   return A;}
 function talkAsk(c){const T=c.talk,hand=talkHand(c),all=talkAsks(c).filter(a=>!(T.asked||[]).includes(a.k));
+  /* a missing part is asked about first; the bluff for it is dealt if no card in the hand answers */
+  if(T.weak){const sore=all.filter(a=>T.deck.some(x=>x.kind==='lie'&&'w'+x.tag===a.k));
+    if(sore.length){const a=pick(sore);if(!hand.some(x=>a.fits(x)))hand[typeof T.fresh==='number'?T.fresh:0]=T.deck.find(x=>x.kind==='lie'&&'w'+x.tag===a.k);
+      (T.asked=T.asked||[]).push(a.k);return {k:a.k,t:a.t};}}
   const ok=all.filter(a=>hand.some(x=>a.fits(x)));const a=pick(ok.length?ok:all.length?all:talkAsks(c));
   (T.asked=T.asked||[]).push(a.k);return {k:a.k,t:a.t};}
 /* the question is stored as its key; fits() is looked up again, so a save keeps working */
@@ -1347,7 +1377,7 @@ const isBluff=k=>k==='lie'||k==='fake';
 function talkProf(c,card){const T=c.talk;
   switch(card.kind){
     case 'wish':return {p:1,win:[.05,.09]};
-    case 'honest':return {p:1,win:[.03,.06]};
+    case 'honest':return {p:1,win:[-.06,-.03]}; /* the safe way out of a sore question: costs a little, never a heart */
     case 'honor':case 'charm':case 'shine':return {p:1,win:[.02,.07]};
     case 'car':return {p:1,win:[.01,.04]};
     case 'sob':return {p:1,win:[.05,.09]};
@@ -1360,7 +1390,7 @@ function talkProf(c,card){const T=c.talk;
     case 'beat':return {p:clamp(c.spinR||0,.1,.95),win:[.08,.12],lose:[-.08,-.04]};
     case 'rap':return {p:({tuner:.65,donk:.5,og:.3,cabrio:.4})[c.type]||.5,win:[.1,.16],lose:[-.1,-.05]};
     default:return {p:1,win:[0,0]};}}
-function talkMult(c,card){const T=c.talk;let m=1;const mods=[];
+function talkMult(c,card){const T=c.talk;let m=1;const mods=[];if(card.kind==='honest')return {m,mods};
   {const f=askFits(c,card);if(f===true){m*=1.5;mods.push('↩ Antwort passt: ×1,5');}else if(f===false){m*=.7;mods.push('↪ weicht aus: ×0,7');}}
   if(card.tag===c.like){m*=2;mods.push(`♥ ${c.fem?'Sie':'Er'} mag ${card.tag}: ×2`);}
   if(T.boost&&card.kind!=='hype'){m*=2;mods.push('📣 Pops-Bonus: ×2');}
@@ -1378,7 +1408,7 @@ const pcT=x=>`${x>0?'+':x<0?'−':'±'}${Math.round(Math.abs(x)*100)} %`;
 const rngT=([a,b],m,add=0)=>{let lo=a*m+add,hi=b*m+add;if(Math.abs(lo)>Math.abs(hi))[lo,hi]=[hi,lo];return Math.round(lo*100)===Math.round(hi*100)?pcT(lo):`${pcT(lo)}…${Math.round(Math.abs(hi)*100)} %`;};
 const TALKKM={wish:['✓','Wahrheit'],lie:['✗','Bluff'],fake:['✗','Bluff'],honest:['🤲','Ehrlich'],car:['🤝','Kompliment'],hype:['📣','Pops ruft'],calm:['☕','Kaffee'],rival:['🏪','Konkurrenz'],beat:['🎵','Show'],rap:['🎤','Freestyle'],sob:['😢','Mitleid'],push:['⏰','Druck'],honor:['🙏','Ehre'],risk:['🎲','Risiko'],jack:['💰','Alles oder nichts'],charm:['💋','Charme'],shine:['✨','Qualität']};
 const TALKRULE={wish:x=>`Stimmt: ${x.tag} ist ✓. Sicher. Hintereinander = Kette.`,lie:x=>`Gelogen: ${x.tag} ist ✗. Bessere Laune = bessere Chance. Verlust kostet 1 ❤️.`,fake:()=>'Gelogen: neuwertig ist der Satz nicht. Ein Bluff wie jeder andere.',
-  honest:()=>'Sicher.',car:()=>'Sicher. Dein nächster Bluff klappt öfter (+20 %).',honor:()=>'Sicher.',charm:()=>'Sicher.',shine:()=>'Sicher.',sob:()=>'Nur freitags. Sicher.',
+  honest:()=>'Kostet etwas, aber kein Risiko und kein ❤️.',car:()=>'Sicher. Dein nächster Bluff klappt öfter (+20 %).',honor:()=>'Sicher.',charm:()=>'Sicher.',shine:()=>'Sicher.',sob:()=>'Nur freitags. Sicher.',
   push:()=>'Sicher, kostet aber 1 ❤️ Geduld.',calm:()=>'Kein Geld, aber 1 ❤️ zurück.',hype:()=>'Nächster Spruch zählt doppelt. Auch ein Verlust!',risk:()=>'Münzwurf.',jack:()=>'Selten, aber dann richtig.',
   rival:()=>'Mehr ✊ Respekt = bessere Chance.',beat:()=>'Je besser dein Beat war, desto besser die Chance.',rap:()=>'Kommt aufs Auto an: Tuner mögen’s, Old-School eher nicht.'};
 /* the card face: safe = one green range; gamble = a chance bar with both outcomes */
@@ -1386,13 +1416,14 @@ function talkFace(c,card){
   if(card.kind==='calm')return '<div class="eff neu">❤️ Geduld +1 zurück</div>';
   if(card.kind==='hype')return '<div class="eff neu">📣 Deine <b>nächste</b> Karte zählt doppelt</div>';
   const pr=talkProf(c,card),{m}=talkMult(c,card),cb=talkChain(c,card);
+  if(card.kind==='honest')return `<div class="eff neg">🤲 Ohne Risiko: kostet <b>${rngD(c,pr.win,m)}</b></div>`;
   if(pr.p>=1)return `<div class="eff pos">💵 Sicher: zahlt <b>${rngD(c,pr.win,m,cb)}</b>${card.kind==='push'?' · kostet 1 ❤️':''}</div>`;
   const pp=Math.round(pr.p*100);
   return `<span class="cbar"><i style="width:${pp}%"></i><em>Chance ${pp} %</em></span><div class="eff pos">✅ Klappt: <b>${rngD(c,pr.win,m)}</b></div><div class="eff neg">❌ Daneben: ${Math.round(dUSD(c,loseR(c,pr,m)[1]))===0&&!isBluff(card.kind)?(c.max>=c.talk.base?'kein Geld, aber <b>−1 ❤️</b>':'Laune am Boden, <b>−1 ❤️</b>'):`<b>${rngD(c,loseR(c,pr,m),1)}</b> · −1 ❤️`}</div>`;}
 const talkDead=(c,x)=>(x.kind==='hype'&&c.talk.round>=3)||(x.kind==='calm'&&c.patience>=3);
-function talkHand(c){const T=c.talk;if(!T.hand)T.hand=T.deck.slice().sort(()=>Math.random()-.5).slice(0,3);
+function talkHand(c){const T=c.talk;if(!T.hand){T.hand=[];while(T.hand.length<3&&T.hand.length<T.deck.length)T.hand.push(talkDraw(c,T.hand));}
   /* a card that can't do anything right now (Pops ×2 in the last round, coffee at full hearts) is swapped for a live one */
-  T.hand=T.hand.map(x=>{if(!talkDead(c,x))return x;const r=T.deck.filter(y=>!T.hand.some(h=>h.id===y.id)&&!talkDead(c,y));return r.length?pick(r):x;});
+  T.hand=T.hand.map(x=>{if(!talkDead(c,x))return x;const r=T.deck.filter(y=>!T.hand.some(h=>h.id===y.id)&&!talkDead(c,y)),n=r.filter(y=>!isSure(y.kind)||!T.weak);return n.length?pick(n):r.length?pick(r):x;});
   return T.hand;}
 /* ---- the show: plays back an outcome that is already stored ---- */
 let TALKBUSY=false;
@@ -1444,9 +1475,26 @@ function talkDone(c){c.talk.done=true;{const lo=c.max*rnd(.72,.95);c.kLo=r10(lo)
   c.pLo=Math.max(10,r10(c.max*rnd(.55,.8)));c.pHi=Math.max(c.pLo+10,r10(c.max*rnd(1.05,1.3)));c.est=r10((c.pLo+c.pHi)/2); /* Pops: wide range around the limit; Keke: narrow */
   if(S.crew.cousine)say('cousine',`Psst: der zahlt jetzt zwischen ${money(c.kLo)} und ${money(c.kHi)}.`,'talk');else say('pops',`Ich schätze, der zahlt irgendwas zwischen ${money(c.pLo)} und ${money(c.pHi)}. Eher in der Mitte. Glaub ich.`);
   c.msg='Na, was willst du dafür?';renderStage();}
+/* ---- What the crew brings. Every one of them earns something on an ordinary day, and the evening shows it.
+   crewPlus: extras on top of the agreed price. crewDid: the day's tally (S.today.crew), d = dollars earned or saved, n = how often. */
+const MOPLUS=.3,HANNAPLUS=.2,KEKEPLUS=.15,CLEOPLUS=.2,TIP=4;
+function crewPlus(c,price){const L=[],W=c.wish&&c.wish.finish;
+  if(S.crew.cousine)L.push(['cousine',r10(price*KEKEPLUS)]);
+  if(S.crew.airbrush&&W&&c.set&&c.set.parts.finish.v===W)L.push(['airbrush',r10(price*CLEOPLUS)]);
+  if(S.crew.boris&&c.hits)L.push(['boris',c.hits*TIP]);
+  return L.filter(x=>x[1]>0);}
+function crewDid(k,d,n){const t=S.today.crew=S.today.crew||{},e=t[k]=t[k]||{d:0,n:0};e.d+=d;e.n+=n;}
+const nx=(n,a,b)=>n===1?'1 '+a:n+' '+b;
+const CREWTXT={cousine:e=>'Nachschlag bei '+nx(e.n,'Verkauf','Verkäufen'),promoter:e=>'Mehr Geld bei '+nx(e.n,'Kunde','Kunden'),hanna:e=>'Mehr Geld bei '+nx(e.n,'Kunde','Kunden'),airbrush:e=>'Aufpreis für '+nx(e.n,'perfekte Farbe','perfekte Farben'),
+  sigi:e=>nx(e.n,'Eilteil','Eilteile')+' geschenkt',boris:e=>'Trinkgeld für '+nx(e.n,'Show','Shows'),lotte:e=>nx(e.n,'Teil','Teile')+' extra aus Kisten',oemer:e=>'Mega-Kiste geschenkt',schrauberin:e=>'Rabatt: '+e.n+'× poliert'};
+const crewGot=(k,e)=>e&&e.n?`${e.d?`<b class="good">+${money(e.d)}</b> `:''}${CREWTXT[k](e)}`:'Heute nichts zu tun gehabt';
+function crewReport(){const ks=Object.keys(CREW).filter(k=>S.crew[k]);if(!ks.length)return '';const T=S.today.crew||{};
+  return `<div class="crewrep"><b>Das hat deine Crew heute gebracht:</b>${ks.map(k=>`<div>${figImg(k,(T[k]||{}).n?'hyped':'idle','crewpic')}<span><b>${CREW[k].name}</b>${typeof S.crew[k]==='number'?` <small>Lohn ${money(S.crew[k])}</small>`:''}<br>${crewGot(k,T[k])}</span></div>`).join('')}</div>`;}
 /* A customer who runs out of patience leaves; the set goes back to the Lager. */
 function walkOff(c){c.step='left';c._leftAt=performance.now();c.msg=pick(CUST.leave);S.respekt=Math.max(0,S.respekt-1);S.sets.push(c.set);say('pops',pick(POPS.leave));crewMood('sad');pow('.custfig','TSCHÜSS!',{color:'#ff4d4d',size:38});play('fail');renderAll();}
-function deal(price,isCounter){const c=S.customer,f=price/c.max,fits=!c.m||c.m.ratio>=.6;S.cash+=price;S.today.sold++;S.today.earned+=price;S.stats.sold++;S.stats.earned+=price;
+function deal(price,isCounter){const c=S.customer,f=price/c.max,fits=!c.m||c.m.ratio>=.6,plus=crewPlus(c,price),all=price+plus.reduce((a,x)=>a+x[1],0);S.cash+=all;S.today.sold++;S.today.earned+=all;S.stats.sold++;S.stats.earned+=all;
+  plus.forEach(([k,d])=>crewDid(k,d,1));c.plus=plus; /* price and crew extras are paid in one step */
+  ['promoter','hanna'].forEach(k=>{if(S.crew[k])crewDid(k,r10(price*(1-1/(1+(k==='hanna'?HANNAPLUS:MOPLUS)))),1);}); /* their part is already in the price: only counted */
   let d=0;if(isCounter){d=1;c.msg=pick(CUST.fair);say('pops',pick(POPS.fair));}else if(f<=.7){d=2;c.msg=pick(CUST.cheap);say('pops',pick(POPS.cheap));}else if(f<=.95){d=1;c.msg=pick(CUST.fair);say('pops',pick(POPS.fair));}else{c.msg=pick(CUST.greedy);say('pops',pick(POPS.greedy));}
   if(!fits&&d>0){c.msg='Hm. Billig ist es ja.';say('pops','Billig, ja. Aber zum Auto passt das nicht. Das spricht sich auch rum.');} /* no "Fairer Deal" for junk */
   const kel=c.set&&SK.some(k=>c.set.parts[k]&&c.set.parts[k].keller);
@@ -1454,7 +1502,7 @@ function deal(price,isCounter){const c=S.customer,f=price/c.max,fits=!c.m||c.m.r
   /* a set that misses most wishes may come back tomorrow; the street talks either way */
   if(claimP(c.m)){(S.claims=S.claims||[]).push({name:c.name,f:c.fig||CFIG[c.name]||CTYPE[c.type],fem:c.fem,price,p:claimP(c.m)});gossip('junk',c.name,c.fem);}else if(c.m&&c.m.all)gossip('good',c.name,c.fem);crewSay();crewMood(f<=.7?'angry':f<=.95?'hyped':'smug');
   if(S.crew.cousine&&f<=.7&&!isCounter)say('cousine','Du VERSCHENKST das?! Ich hätte das Doppelte rausgeholt!','angry');else if(S.crew.cousine)S.moods.cousine='money';
-  pow('.custfig','KA-CHING!',{size:42});pow('#hud span','+'+money(price),{color:'#2fbf71',fy:1.4,size:28,delay:250});play('cash');
+  pow('.custfig','KA-CHING!',{size:42});pow('#hud span','+'+money(all),{color:'#2fbf71',fy:1.4,size:28,delay:250});play('cash');
   if(!kel)leaveBag(c,price); /* every buyer leaves his old rims; free Keller parts don't buy an Altsatz */
   if(Math.random()<clamp(.05+S.respekt*.02,0,.3)){const p=mkPart(pick(SK),null,rollTier(.2),true);S.parts.push(p);c.bonus=p;}
   c.step='done';c.respD=d;renderAll();}
@@ -1493,7 +1541,7 @@ const HUDTXT={
  resp:()=>'<b>Respekt</b> kriegst du für faire Deals mit einem <b>passenden</b> Satz und für gewonnene Bounce-Offs. Wenn Kunden sauer gehen, verlierst du welchen.<br>Mehr Respekt heißt: <b>Kunden zahlen mehr</b> (+2 % pro Punkt, bis 20), <b>bessere Teile</b> in Kisten und öfter Trinkgeld.<br>Abends kannst du Respekt auch <b>ausgeben</b>: Extra-Kunde, Händler-Rabatt, Geheimkiste.',
  day:()=>'Montag bis Freitag kommen Kunden. <b>Freitag</b> ist Miete fällig, <b>samstags</b> ist Bounce-Off um den Pimp-Cup.',
  rent:()=>`Freitagabend will der Vermieter <b>${money(rent())}</b>${S.loan&&S.week>=S.loanWeek?`, davon <b>${money(S.loan)}</b> für Tante Gisela (sie wollte das 1,3-Fache zurück)`:''}. Kannst du nicht zahlen, ruft Sterling Lux an …`,
- cup:()=>'<b>Der Pimp-Cup</b>, der Wanderpokal der Straße. Wer ihn im Schaufenster hat, bekommt <b>VIP-Kunden</b> mit 30 % mehr Budget. Samstags beim Bounce-Off gewinnst oder verteidigst du ihn.',
+ cup:()=>'<b>Der Pimp-Cup</b>, der Wanderpokal der Straße. Wer ihn im Schaufenster hat, bekommt <b>VIP-Kunden</b>: Sie zahlen fast das Doppelte, wollen aber <b>jedes Teil mindestens in Bling</b>. Nur Ice Wrench Ivy poliert so hoch. Samstags beim Bounce-Off gewinnst oder verteidigst du ihn.',
  house:()=>`<b>Wettlauf ums Haus.</b> Wer heute Abend zuerst <b>${money(S.house.price)}</b> auf den Tresen legt, kriegt es. Grün ist dein Geld. Rot ist Sterlings Fahrer mit den Koffern aus Zürich: Um Mitternacht ist er da.<br>${S.cash>=S.house.price?'<b>Du hast genug!</b> Kauf es heute Abend.':`Dir fehlen noch <b>${money(S.house.price-S.cash)}</b>.`}`};
 /* Update side figures in place: only a changed picture or speech bubble is touched, so clicks elsewhere don't redraw (and re-animate) them. */
 function morph(box,html){const t=document.createElement('div');t.innerHTML=html;const nw=[...t.children],old=[...box.children];
@@ -1528,8 +1576,8 @@ const TS={
  open:['[data-act=open]','Wenn du was vergisst: tipp auf ein ❓, dann erklär ich’s nochmal. Und jetzt: LADEN AUF! Dann kommen die Kunden.'],
  bubble:['.bubble','Der Kunde sagt, was er will. Je mehr davon passt, desto mehr zahlt er.'],
  fetch:['[data-act=fetch]','Hier geht’s in die Werkstatt: Lager und Werkbank.'],
- away:['#stage [data-act=away]','Passt gar nichts? Wegschicken: Die Kundschaft kommt morgen wieder, mit demselben Wunsch. Beim zweiten Mal ist sie für immer weg: −1 Respekt.'],
- back:['.backchip','Wieder da! Will immer noch dasselbe, mit demselben Geldbeutel. Triffst du alles: Respekt extra. Nochmal wegschicken: für immer weg, −1 Respekt.'],
+ away:['#stage [data-act=away]','Passt gar nichts? Wegschicken: Die Kundschaft kommt morgen wieder, mit demselben Wunsch. Beim zweiten Mal ist sie für immer weg. Hätte sie auch Schrott genommen: −1 Respekt.'],
+ back:['.backchip','Wieder da! Will immer noch dasselbe, mit demselben Geldbeutel. Triffst du alles: Respekt extra. Nochmal wegschicken: für immer weg. Nimmt er auch Schrott, kostet das −1 Respekt.'],
  risk:['.risk','⚠️ Passt schlecht! Verkaufst du das trotzdem, kann der Kunde morgen reklamieren: halbes Geld zurück, −1 Respekt, und das Viertel redet. Die Zahl ist das Risiko.'],
  gossip:['#gossip','Gerede im Viertel: was die Kunden von gestern rumerzählen. Schrott und Reklamationen machen die Kunden heute knausriger, ein perfekter Satz macht sie spendabler.'],
  order:['.bk-order','Sein Auftrag steht hier. Passende Teile haben ein ♥, ✓ und ✗ zeigen, was dein Satz trifft.'],
@@ -1541,9 +1589,8 @@ const TS={
  bpad:['#bpad','Pfeil und Farbe sagen dir den Knopf: ▲ Vorne hoch, ▼ Hinten hoch, 💥 Hüpfen. Wildes Drücken kostet Punkte.'],
  bgo:['#bgo','Gut im Takt: der Kunde zahlt mehr und hat mehr Geduld. Daneben: weniger. Los geht’s!'],
  thead:['.thead','Das Sprüche-Battle. Oben: was er mag (♥), seine Geduld (❤️) und seine Laune. Gute Laune macht ihn spendabler und Bluffs klappen öfter.'],
- tcards:['.talkcards','Oben steht die Frage des Kunden. Karten mit „↩ passt“ beantworten sie (×1,5). 3 Runden, jede Runde eine Karte. Geht ein Zocker daneben, kostet das immer 1 ❤️ Geduld. „Sicher“ bringt immer was. Karten mit Chance-Balken sind Zocken: klappt es, gibt’s viel, sonst kostet es Laune oder Geduld.'],
+ tcards:['.talkcards','Oben steht die Frage des Kunden. Karten mit „↩ passt“ beantworten sie (×1,5). 3 Runden, jede Runde eine Karte. Geht ein Zocker daneben, kostet das immer 1 ❤️ Geduld. „Sicher“ bringt immer was. Karten mit Chance-Balken sind Zocken: klappt es, gibt’s viel, sonst kostet es Laune oder Geduld. Fehlt deinem Satz was, fragt er genau danach, und du hast weniger sichere Karten.'],
  tswap:['[data-act=tswap]','Schlechte Hand? Einmal tauschen, kostet 1 ❤️.'],
- tdone:['[data-act=talkdone]','Genug geredet? Dann direkt zum Preis.'],
  price:['#hg','Schieb den Preis. Pops’ Schätzung steht oben. Bis zu seinem Limit sagt er ja. Zu hoch kostet 1 ❤️, manchmal macht er dir ein Gegenangebot.'],
  offer:['[data-act=offer]','Ist die Geduld leer, fährt er weg. Also lieber nicht zu gierig.'],
  bag:['.bag','Ein Altsatz! Seine alten Felgen: 5 Teile, du suchst dir 2 aus. Gleich aufmachen oder ins Lager für später.'],
@@ -1567,7 +1614,7 @@ const TOURS={
  risk:{s:['risk']},back:{s:['back']},gossip:{s:['gossip']},
  eil:{s:['eil']},keller:{s:['keller']},
  beat:{s:['bpad','bgo'],also:['spin']},
- talk:{s:['tcards','tdone'],also:['haggle']},
+ talk:{s:['tcards'],also:['haggle']},
  price:{s:['price','offer']},
  bag:{s:['bag']},
  evening:{s:['evsum','resp','sleep'],also:['evening']},
@@ -1575,7 +1622,7 @@ const TOURS={
  bounce:{s:['bstreet','bcheat','bstart']}};
 /* "?" buttons: which steps a part of the page replays */
 const QH={vibes:['vibes'],market:['market'],lager:['lager','lagerc','risk','shop'],bench:['bk','worth','order','risk','eil','keller','build'],shop:['shop'],gossip:['gossip'],
- cust:['back','bubble','fetch','away'],beat:['blane','bpad','bgo'],talk:['thead','tcards','tswap','tdone'],price:['price','offer'],
+ cust:['back','bubble','fetch','away'],beat:['blane','bpad','bgo'],talk:['thead','tcards','tswap'],price:['price','offer'],
  crew:['crew'],resp:['resp'],batt:['batt'],bounce:['bstreet','bcheat','bstart']};
 const qh=k=>`<button class="qh" data-act="qh" data-id="${k}" title="Pops, erklär mal">?</button>`;
 const vis=sel=>{const e=document.querySelector(sel);return !!e&&e.getClientRects().length>0;};
@@ -1638,10 +1685,10 @@ function renderStage0(){
       return `<div class="street party"><div class="st-wall">${lights}<div class="graf">BLOCK-PARTY!</div><div class="graf life">FELGEN 4 LIFE</div></div><div class="st-walk"></div><div class="crowd">${fans.join('')}</div><div class="carlayer">${carArt('og',4,PARTYRIM,'',S.paint||'lila',{acc:'cup'})}</div><div class="boombox"><i></i><i></i></div><div class="pcup"><span class="pc-rays"></span>${cupSVG(80)}<b>PIMP-CUP</b></div><div class="fam">${figImg('pops','cry','cf')}${figImg('spin','hyped','cf')}</div><div class="sterl">${figImg('sterling','angry','cf')}<span class="bub">Verdammte Scheiße! Das war MEIN Haus!</span></div></div>`;})():'';
     st.innerHTML=`<h2 style="color:${E.col}">${E.title}</h2>${party}${!party&&ART==='gemini'&&EF?`<div class="endfigs">${EF.map(([w,m],i)=>withCup(w,figImg(w,m,'',i===0?'R':i===EF.length-1?'L':''))).join('')}</div>`:''}<div class="ending">${E.html}</div><div class="stats">Woche ${S.week} · ${nSets(S.stats.sold)} verkauft · ${money(S.stats.earned)} verdient · Respekt ${S.respekt} · Pimp-Cup ${S.cup==='you'?'bei dir':'bei Sterling'} · ${E.extra.label}: ${E.extra.val}${S.stats.ms?` · ⏱ ${mins(S.stats.ms)} min gespielt (${Object.entries(S.stats.wk||{}).map(([w,ms])=>`W${w}: ${mins(ms)}`).join(', ')})`:''}</div><div class="row" style="margin-top:14px"><button class="pk" data-act="abspann">Abspann ansehen</button><button class="go" data-act="restart">Nochmal von vorn</button></div>`;return;}
   if(S.phase==='morning'){
-    st.innerHTML=`<h2>${DAYS[S.day]}, Woche ${S.week}: Morgens</h2>${S.day===0&&S.week>1&&S.stats.wk&&S.stats.wk[S.week-1]?`<p class="muted">⏱ Woche ${S.week-1} hat dich ${mins(S.stats.wk[S.week-1])} Minuten gekostet.</p>`:''}<p>Erst einkaufen und schrauben, dann Laden auf. <b>Heute kommen ${custPerDay()} Kunden.</b></p>${satWarn()}${cupNeeds()}${rentWarn()}
+    st.innerHTML=`<h2>${DAYS[S.day]}, Woche ${S.week}: Morgens</h2>${S.day===0&&S.week>1&&S.stats.wk&&S.stats.wk[S.week-1]?`<p class="muted">⏱ Woche ${S.week-1} hat dich ${mins(S.stats.wk[S.week-1])} Minuten gekostet.</p>`:''}<p>Erst einkaufen und schrauben, dann Laden auf. <b>Heute kommen ${custPerDay()} Kunden.</b></p>${vipHint()}${purseHint()}${satWarn()}${cupNeeds()}${rentWarn()}
     ${(()=>{const L=todaysOrders();return `<h3>🔮 Heute angesagt im Viertel ${qh('vibes')}</h3><p style="margin:0 0 4px">Danach fragen die Leute heute. <b>Bau am besten etwas, das passt:</b></p><div class="orders vibes">${vibes(L)}</div>${S.gossip&&S.gossip.length?(()=>{const m=gosMult(),pc=Math.round((m-1)*100);return `<div class="gossip" id="gossip"><b>🗣️ Gerede im Viertel</b> ${qh('gossip')}${S.gossip.slice(0,4).map(x=>`<div>${GOS[x.k].t(x.who,x.fem)}</div>`).join('')}<div class="${pc<0?'neg':'pos'}">→ Kunden zahlen heute <b>${pc>0?'+':'−'}${Math.abs(pc)} %</b>.</div></div>`;})():''}${S.perkToday?`<p class="tipbox">✊ <b>Heute eingelöst:</b> ${S.perkToday.cust?'ein Kunde extra':''}${S.perkToday.cust&&S.perkToday.disc?' · ':''}${S.perkToday.disc?'Händler 30 % billiger':''}</p>`:''}`;})()}
     <h3>Händler ${qh('market')} </h3><div class="tipbox">💵 <b>Geld knapp? Der Händler kauft auch an.</b> Teil unten in der Werkbank antippen, dann „Verkaufen“. Nur morgens!</div><div class="cards" id="market">${(()=>{const hot=hotMap();return S.market.map((m,i)=>m.sold?`<div class="card sold"><div class="mk-pic">${partIcon(m.p,58)}</div><div class="muted">${SLOTS[m.p.slot][0]}</div><div>${partLabel(m.p)}</div><div class="bigprice" style="font-size:20px">Verkauft ✓</div><span class="muted" style="font-size:14px">liegt in der Werkbank</span></div>`:`<div class="card">${hotTag(hot,m.p)}<div class="mk-pic">${partIcon(m.p,58)}</div><div class="muted">${SLOTS[m.p.slot][0]}</div><div>${partLabel(m.p)}</div><div class="own-m">Du hast: <b>${ownCount(m.p.slot,m.p.v)}</b>${inAlbum(m.p)?'':' <b class="alb-new">📒 neu</b>'}</div><div class="bigprice" style="font-size:22px">${money(m.price)}</div>${m.hot?'<div class="mk-hot">🔥 gefragt: +25 %</div>':''}<button class="sm" data-act="buy" data-id="${i}" ${S.cash<m.price?'disabled':''}>Kaufen</button></div>`).join('')||'<span class="muted">Ausverkauft.</span>';})()}
-    ${(S.crates||[]).map(({k,sold},ci)=>{const K=PACKS[k];return `<div class="card hl${sold?' sold':''}"><div class="mk-pic">${crateSVG(k,58)}</div><div class="muted">Schrottplatz</div><div><b>${K.name}</b></div><div style="font-size:12px">${K.txt}</div>${S.crew.lotte?'<div class="mk-hot" style="background:#dff7e7;color:#1f7a45">📦 Lager-Lotte: +1 Teil drin</div>':''}<div class="bigprice" style="font-size:22px">${crateCost(K)} $</div>${sold?`<button class="sm" disabled>Weg ✓</button>`:S.pack?`<button class="sm" data-act="crate">Offene Kiste</button>`:`<button class="sm" data-act="crate" data-id="${ci}" ${S.cash<crateCost(K)?'disabled':''}>Kaufen</button>`}</div>`;}).join('')}${(S.crates||[]).every(x=>x.sold)?'<div class="muted" style="align-self:center">Schrottplatz leer. Morgen neue Kisten.</div>':''}</div>
+    ${(S.crates||[]).map(({k,sold,free},ci)=>{const K=PACKS[k];return `<div class="card hl${sold?' sold':''}"><div class="mk-pic">${crateSVG(k,58)}</div><div class="muted">Schrottplatz</div><div><b>${K.name}</b></div><div style="font-size:12px">${K.txt}</div>${S.crew.lotte?'<div class="mk-hot" style="background:#dff7e7;color:#1f7a45">📦 Lager-Lotte: +1 Teil für dich</div>':''}${free?'<div class="mk-hot" style="background:#dff7e7;color:#1f7a45">🎁 Geschenk von Onkel Ömer</div>':''}<div class="bigprice" style="font-size:22px">${free?'GRATIS':crateCost(K)+' $'}</div>${sold?`<button class="sm" disabled>Weg ✓</button>`:S.pack?`<button class="sm" data-act="crate">Offene Kiste</button>`:`<button class="sm" data-act="crate" data-id="${ci}" ${!free&&S.cash<crateCost(K)?'disabled':''}>Kaufen</button>`}</div>`;}).join('')}${(S.crates||[]).every(x=>x.sold)?'<div class="muted" style="align-self:center">Schrottplatz leer. Morgen neue Kisten.</div>':''}</div>
     <div class="row" style="margin-top:16px"><button class="go" style="font-size:22px" data-act="open">LADEN AUF!</button></div>`;return;}
   if(S.phase==='evening'&&VIEW==='ebuild'){st.innerHTML=`<div class="cstrip"><div class="strip-txt"><h2 style="margin:0">Ein Satz für ${cupDay()}</h2><p class="muted" style="margin:2px 0 0">Wähl für jedes Teil eins aus und klick <b>„Satz bauen!“</b>.</p></div></div><div class="row"><button class="ghost" data-act="eback">← Zurück zum Feierabend</button></div>`;return;}
   if(S.phase==='evening'&&raceDay()){const H=S.house,ok=S.cash>=H.price,b=(n,v,c,f=v/H.price,t='',id='')=>`<div class="rc-row"><b>${n}</b><div class="track" style="height:34px"><div ${id?`id="${id}" `:''}style="position:absolute;top:0;bottom:0;left:0;width:${clamp(f*100,0,100)}%;background:${c}"></div>${t?`<b class="rc-t">${t}</b>`:''}</div><span>${money(v)}</span></div>`;
@@ -1653,10 +1700,10 @@ function renderStage0(){
   if(S.phase==='evening'){
     const fri=S.day===4,nB=Object.keys(S.book||{}).length;
     const re=fri&&S.retry&&mustWin();
-    st.innerHTML=`<h2>${re?'Samstagnacht: Vor der Revanche':DAYS[S.day]+': Feierabend'}</h2><div id="ev-sum"${re?' hidden':''}><p>Heute: ${nSets(S.today.sold)} verkauft, <b>${money(S.today.earned)}</b> eingenommen.</p>${S.winSold?`<p>🪟 <b>Schaufenster:</b> Ein Laufkunde hat deinen ${TIERS[S.winSold.q]}-Satz gekauft: <b>+${money(S.winSold.v)}</b>.</p>`:''}</div>
+    st.innerHTML=`<h2>${re?'Samstagnacht: Vor der Revanche':DAYS[S.day]+': Feierabend'}</h2><div id="ev-sum"${re?' hidden':''}><p>Heute: ${nSets(S.today.sold)} verkauft, <b>${money(S.today.earned)}</b> eingenommen.</p>${S.winSold?`<p>🪟 <b>Schaufenster:</b> Ein Laufkunde hat deinen ${TIERS[S.winSold.q]}-Satz gekauft: <b>+${money(S.winSold.v)}</b>.</p>`:''}${crewReport()}</div>
     ${fri&&S.rentW===S.week?`<p><b>Miete bezahlt ✓.</b> Bau dir noch was, dann: ${re?'<b>Sonntag Revanche</b>':'Samstag Bounce-Off'}`:fri?`<p><b>Freitag! Miete fällig: ${money(rent())}.</b>${S.loan&&S.week>=S.loanWeek?` <span class="muted">(davon ${money(S.loan)} für Tante Gisela)</span>`:''} Danach: Samstag Bounce-Off um den Pimp-Cup.</p>`:satWarn()}${cupNeeds()}
     ${fri&&!bestSet()?`<div class="warnbox"><b>⚠️ Du hast keinen fertigen Satz im Lager.</b> Ohne Felgen kein Bounce-Off. Pops: „Wir treten an. Bau einen, Kind. Heute noch.“ ${SK.every(k=>S.parts.some(p=>p.slot===k))?'Bau noch schnell einen!':'Dir fehlen Teile für einen ganzen Satz.'}<div class="row" style="margin-top:8px">${SK.every(k=>S.parts.some(p=>p.slot===k))?`<button class="go" data-act="ebuild">🔧 Zur Werkbank</button>`:`<button class="go" data-act="ekeller">🧰 Pops' Keller: fehlende Teile (rostig, gratis)</button>`}</div></div>`:''}${fri?rentWarn():''}
-    <div id="ev-crew"><h3>Crew für ${fri?'den Bounce-Off':'morgen'} ${qh('crew')} <span class="muted" style="font-size:14px">Plätze ${nB}/${CREWMAX}</span></h3><div class="tipbox">${fri?`🏆 <b>Wer heute gebucht wird, hilft ${cupDay()} beim Bounce-Off und am Montag.</b> Die richtige Crew kontert Sterlings Trick!`:'📅 <b>Wer heute gebucht wird, arbeitet nur morgen.</b>'} Den Tageslohn zahlst du sofort.</div><div class="cards">${(S.avail||Object.keys(CREW)).map(k=>{const C=CREW[k],bk=S.book[k],busy=false;return `<div class="card${bk?' hl':''}" style="max-width:200px">${ART==='gemini'?figImg(k,busy?'idle':'hyped','fig hirefig'):`<div class="face" style="background:${C.col};width:44px;height:44px;font-size:18px">${C.ini}</div>`}<div class="nm">${C.name}</div><p class="muted">${C.desc}</p>${busy?`<p class="muted"><i>${busyOf(k)}.</i></p>`:bk?`<button class="sm" data-act="unbook" data-id="${k}">Gebucht ✓ · Absagen (+${money(bk)})</button>`:`<button class="sm" data-act="book" data-id="${k}" ${S.cash<wage(k)||nB>=CREWMAX?'disabled':''}>Buchen (${money(wage(k))})</button>`}</div>`;}).join('')}</div>${(()=>{const no=Object.keys(CREW).filter(k=>!(S.avail||Object.keys(CREW)).includes(k)&&(S.week>1||['cousine','promoter','airbrush','schrauberin'].includes(k)));return no.length?`<p class="muted" style="margin:6px 0 0">Keine Zeit: ${no.map(k=>`<b>${CREW[k].name}</b> ${busyOf(k)}`).join(' · ')}.</p>`:'';})()}</div>
+    <div id="ev-crew"><h3>Crew für ${fri?'den Bounce-Off':'morgen'} ${qh('crew')} <span class="muted" style="font-size:14px">Plätze ${nB}/${CREWMAX}</span></h3><div class="tipbox">${fri?`🏆 <b>Wer heute gebucht wird, hilft ${cupDay()} beim Bounce-Off und am Montag.</b> Die richtige Crew kontert Sterlings Trick!`:'📅 <b>Wer heute gebucht wird, arbeitet nur morgen.</b>'} Den Tageslohn zahlst du sofort.</div><div class="cards">${(S.avail||Object.keys(CREW)).map(k=>{const C=CREW[k],bk=S.book[k],busy=false;return `<div class="card${bk?' hl':''}" style="max-width:200px">${ART==='gemini'?figImg(k,busy?'idle':'hyped','fig hirefig'):`<div class="face" style="background:${C.col};width:44px;height:44px;font-size:18px">${C.ini}</div>`}<div class="nm">${C.name}</div><p class="muted">${C.desc}</p>${S.crewLast&&S.crewLast[k]?`<p class="lasttime">Letztes Mal: ${crewGot(k,S.crewLast[k])}</p>`:''}${busy?`<p class="muted"><i>${busyOf(k)}.</i></p>`:bk?`<button class="sm" data-act="unbook" data-id="${k}">Gebucht ✓ · Absagen (+${money(bk)})</button>`:`<button class="sm" data-act="book" data-id="${k}" ${S.cash<wage(k)||nB>=CREWMAX?'disabled':''}>Buchen (${money(wage(k))})</button>`}</div>`;}).join('')}</div>${(()=>{const no=Object.keys(CREW).filter(k=>!(S.avail||Object.keys(CREW)).includes(k)&&(S.week>1||['cousine','promoter','airbrush','schrauberin'].includes(k)));return no.length?`<p class="muted" style="margin:6px 0 0">Keine Zeit: ${no.map(k=>`<b>${CREW[k].name}</b> ${busyOf(k)}`).join(' · ')}.</p>`:'';})()}</div>
     <div id="ev-resp"><h3>Respekt einlösen ${qh('resp')} <span class="muted" style="font-size:14px">du hast ✊ ${S.respekt}</span></h3><p style="margin-top:0">Respekt macht Kunden reicher und Kisten besser. Du kannst ihn auch ausgeben:</p>
     <div class="cards">${RSHOP.map(r=>`<div class="card" style="max-width:200px"><b>${r.n}</b><p class="muted" style="font-size:14px;margin:4px 0">${r.t}</p><button class="sm" data-act="rshop" data-id="${r.k}" ${S.respekt<rcost(r)||(r.once&&S.perkNext&&S.perkNext[r.k])||(r.k==='kiste'&&S.pack)?'disabled':''}>${r.once&&S.perkNext&&S.perkNext[r.k]?'Gebucht ✓':`✊ ${rcost(r)}`}</button></div>`).join('')}</div></div>
     <div id="ev-batt"><h3>Hydraulik ${qh('batt')}</h3><p>Im Kofferraum: <b>${BATT[S.batt].n} Batterien</b>. Mehr Batterien = höhere Hops (+12 % pro Stufe). Die Hitze bleibt gleich: einfach nicht hämmern.</p>${S.batt<BATT.length-1?`<button class="sm" data-act="batt" ${S.cash<BATT[S.batt+1].cost?'disabled':''}>Auf ${BATT[S.batt+1].n} Batterien (${money(BATT[S.batt+1].cost)})</button>`:''}</div>
@@ -1667,12 +1714,12 @@ function renderStage0(){
   const c=S.customer,T=TYPES[c.type];
   if(c.step==='arrive'&&VIEW==='build'){
     st.innerHTML=`<div class="cstrip">${ART==='gemini'?custImg(c,'stripfig'):''}<div class="strip-txt"><h2 style="margin:0">Felge für ${c.name}</h2><p class="muted" style="margin:2px 0 0">Bau einen Satz an der Werkbank: <b>„Bauen &amp; montieren!“</b> setzt ihn direkt aufs Auto. Oder nimm einen fertigen aus dem Lager.</p>${S.day>=3&&S.day<=4&&S.sets.length===1?`<p style="margin:4px 0 0;color:#b3261e"><b>⚠️ Das ist dein letzter fertiger Satz.</b> Verkaufst du ihn, fehlt er dir Samstag beim Bounce-Off.</p>`:''}</div></div>
-    <div class="row"><button class="ghost" data-act="back">← Zurück zum Kunden</button><button class="ghost" data-act="away">${c.back?'🙅 Nochmal wegschicken (für immer, −1 ✊)':'🙅 Wegschicken: kommt morgen wieder'}</button></div>`;return;}
+    <div class="row"><button class="ghost" data-act="back">← Zurück zum Kunden</button><button class="ghost" data-act="away">${c.back?`🙅 Nochmal wegschicken (für immer${minQ(c)?'':', −1 ✊'})`:'🙅 Wegschicken: kommt morgen wieder'}</button></div>`;return;}
   const lv=c.carLv!=null?c.carLv:c.set?Math.max(c.q,c.oldLv):c.oldLv, rim=c.set?c.set.parts:null; // the car stays his car; only the rims change
-  const chips=c.m?c.m.c.map(x=>`<span class="chip ${x.ok?'ok':'no'}">${x.ok?'✓':'✗'} ${x.k}</span>`).join(' '):Object.entries(wishSlots(c.wish)).map(([k,v])=>{const h=ownCount(k,v);return `<span class="chip">${k==='cap'?'Spinner!':SLOTS[k][0]+': '+v} <b class="own ${h?'':'none'}">${h?`hast ${h}`:'fehlt'}</b></span>`;}).join(' ');
+  const chips=c.m?c.m.c.map(x=>`<span class="chip ${x.ok?'ok':'no'}">${x.ok?'✓':'✗'} ${x.k}</span>`).join(' '):minChip(c)+' '+Object.entries(wishSlots(c.wish)).map(([k,v])=>{const h=ownCount(k,v);return `<span class="chip">${k==='cap'?'Spinner!':SLOTS[k][0]+': '+v} <b class="own ${h?'':'none'}">${h?`hast ${h}`:'fehlt'}</b></span>`;}).join(' ');
   let h=`<div class="row" style="justify-content:space-between"><h2>Kunde ${S.served}/${custPerDay()}: ${c.name}${c.vip?' <span class="chip" style="background:var(--yel);font-size:16px">VIP</span>':''}${c.back?' <span class="chip backchip">🔁 kommt wieder</span>':''} ${c.step==='arrive'?qh('cust'):''}</h2><span class="muted">${T.name} · ${T.car}</span></div>
   <div class="scene${ART==='gemini'?' g':''}">${(()=>{const d=driveIn(c);c._drv=d?1:0;c._out=c.step==='left'?(LEFTC===c?2:(LEFTC=c,1)):0;return '';})()}${ART==='gemini'?custImg(c,'custfig '+(c._drv?'walkin':c._out===1?'walkout':c._out===2?'gone':custReactOnce(c))):''}<div class="carbox${c._drv?' drivein':c._out===1?' driveout':c._out===2?' gone':''}">${carArt(c.type,lv,rim,'ccar',c.paint,{vip:c.vip,acc:accOf(c)})}</div><div style="flex:1;min-width:220px"><div class="bubble"><span class="bmsg">${c.msg}</span><div class="notype" style="margin-top:6px">${chips}</div></div></div></div><p class="est${c.set&&c.m?'':' wallet'}">${c.set&&c.m?setTxt(c):budgetTxt(c)}</p>`;
-  if(c.step==='arrive'){const ok=S.sets.some(x=>matchInfo(x,c.wish).all);h+=`<p class="muted" style="margin:10px 0 0">${S.sets.length?`Im Lager: ${S.sets.length} ${S.sets.length===1?'Satz':'Sätze'}${ok?', einer passt genau!':'.'}`:(S.boxes.length?`Kein fertiger Satz, aber 📦 ${S.boxes.length} ${S.boxes.length===1?'Kiste wartet':'Kisten warten'} im Lager: aufmachen und bauen!`:'Kein fertiger Satz im Lager: du baust einen an der Werkbank.')}</p><div class="row"><button class="go big-next" data-act="fetch">🔧 Felge holen</button><button class="ghost" data-act="away">${c.back?'🙅 Nochmal wegschicken (für immer, −1 ✊)':'🙅 Wegschicken: kommt morgen wieder'}</button></div>`;st.innerHTML=h;return;}
+  if(c.step==='arrive'){const ok=S.sets.some(x=>matchInfo(x,c.wish).all);h+=`<p class="muted" style="margin:10px 0 0">${S.sets.length?`Im Lager: ${S.sets.length} ${S.sets.length===1?'Satz':'Sätze'}${ok?', einer passt genau!':'.'}`:(S.boxes.length?`Kein fertiger Satz, aber 📦 ${S.boxes.length} ${S.boxes.length===1?'Kiste wartet':'Kisten warten'} im Lager: aufmachen und bauen!`:'Kein fertiger Satz im Lager: du baust einen an der Werkbank.')}</p><div class="row"><button class="go big-next" data-act="fetch">🔧 Felge holen</button><button class="ghost" data-act="away">${c.back?`🙅 Nochmal wegschicken (für immer${minQ(c)?'':', −1 ✊'})`:'🙅 Wegschicken: kommt morgen wieder'}</button></div>`;st.innerHTML=h;return;}
   if(c.step==='spin'){
     if(c.spinRes){h+=`<h3>Hydraulik-Beat</h3><p class="big" style="font-size:19px">${c.spinRes}</p><div class="row"><button class="pk big-next" data-act="toHaggle">Weiter: Feilschen!</button></div>`;st.innerHTML=h;return;}
     h+=`<h3>Hydraulik-Beat ${qh('beat')}</h3><p class="muted" style="margin-top:0">Zeig ${c.fem?'ihr, wie ihre':'ihm, wie seine'} Felgen tanzen. Drück, wenn ein Kreis die <b>gelbe Linie</b> trifft. Der Pfeil sagt dir den Knopf: <b>▲ vorne hoch</b>, <b>▼ hinten hoch</b>, <b>💥 hüpfen</b>${KBD()?' (Pfeiltasten und Leertaste)':''}. Wildes Drücken kostet Punkte.</p>
@@ -1683,8 +1730,8 @@ function renderStage0(){
        Inserted after the car, before the bubble's box, which layout rules address as the scene's last child. */
     {const sc=st.querySelector('.scene'),ln=$('#blane'),cb=sc&&sc.querySelector('.carbox');if(sc&&ln&&cb){sc.classList.add('beat');sc.insertBefore(ln,cb.nextSibling);}}
     beatTest(c);return;}
-  if(c.step==='haggle'&&c.talk&&!c.talk.done){const T=c.talk,mp=talkMood(c);
-    const pills=[];if(T.round===3)pills.push('🎯 Letzte Runde: alles ×1,5');if(T.chain>=1&&T.hand&&T.hand.some(x=>x.kind==='wish'))pills.push(`🔗 Kette ${T.chain}: nächste Wahrheit bringt extra`);
+  if(c.step==='haggle'&&c.talk&&!c.talk.done){const T=c.talk,mp=talkMood(c);if(T.round>3&&!TALKBUSY){talkDone(c);return;} /* reload while the last card was playing */
+    const pills=[];if(T.weak)pills.push(`🩹 ${weakWhy(c)} Startet ${Math.round(WEAKDROP*T.weak*100)} % tiefer, weniger sichere Karten`);if(T.round===3)pills.push('🎯 Letzte Runde: alles ×1,5');if(T.chain>=1&&T.hand&&T.hand.some(x=>x.kind==='wish'))pills.push(`🔗 Kette ${T.chain}: nächste Wahrheit bringt extra`);
     if(T.boost)pills.push('📣 Nächster Spruch zählt ×2');if(T.trust)pills.push('🤝 Nächster Bluff +20 % Chance');
     if(!T.ask)T.ask=talkAsk(c); /* older saves */
     const cn=c.name,chat=(T.chat||[]).slice(-2).map(x=>`<div class="cl c"><b>${cn}:</b> ${x.q}</div><div class="cl y${x.fit===true?' fit':x.fit===false?' off':''}"><b>Du:</b> ${x.a}</div><div class="cl c r">${x.r}</div>`).join('');
@@ -1695,7 +1742,7 @@ function renderStage0(){
     <div class="talkcards">${talkHand(c).map((x,i)=>{const mods=talkMult(c,x).mods.concat(talkChain(c,x)?['🔗 Kette: extra']:[]);
       return `<button class="tk k-${x.kind}${talkProf(c,x).p<1?' gamble':''}" data-act="line" data-id="${i}"><div class="hd">${TALKKM[x.kind][0]} ${TALKKM[x.kind][1]}${x.kind==='wish'||x.kind==='lie'?' · '+x.tag:''}${askFits(c,x)?'<span class="fitb">↩ passt</span>':''}</div><div class="ln">${x.t}</div><div class="tk-fx">${talkFace(c,x)}</div><div class="rule">${TALKRULE[x.kind](x)}</div>${mods.length&&x.kind!=='calm'&&x.kind!=='hype'?`<div class="mods">${mods.map(y=>`<span>${y}</span>`).join('')}</div>`:''}</button>`;}).join('')}</div>
     ${T.log.length?`<details class="tlog"><summary>Verlauf</summary><ol>${T.log.map(x=>`<li>${x}</li>`).join('')}</ol></details>`:''}
-    <div class="row"><button class="ghost" data-act="tswap" ${T.swapped?'disabled':''}>🔄 Hand tauschen (−1 ❤️, einmal)</button><button class="ghost" data-act="talkdone">Genug geredet: Preis nennen</button></div>`;st.innerHTML=h;
+    <div class="row still"><button class="ghost" data-act="tswap" ${T.swapped||c.patience<=1?'disabled':''}>🔄 Hand tauschen (−1 ❤️, einmal)</button></div>`;st.innerHTML=h;
     /* deal-in for new cards only (fresh is cleared, so a re-render doesn't replay it) */
     if(T.fresh!=null){const cs=[...st.querySelectorAll('.tk')];(T.fresh==='all'?cs:[cs[T.fresh]]).forEach((x,k)=>x&&x.animate([{transform:'translate(70px,-30px) rotate(14deg) scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:380,delay:k*100,fill:'backwards',easing:'cubic-bezier(.2,1.4,.5,1)'}));T.fresh=null;}
     return;}
@@ -1709,8 +1756,9 @@ function renderStage0(){
   const bag=c.trade&&!c.bagSeen&&S.boxes.some(b=>b.id===c.trade)?`<div class="bag"><div class="bag-ic">${crateSVG('schrott',84)}</div><div><b>„${c.step==='left'?'Und den alten Schrott kannst du behalten!':'Die alten Dinger brauch ich nicht mehr. Für dich!'}“</b><div class="muted" style="font-size:15px">Ein Altsatz: 5 Teile, du suchst dir 2 aus.</div>
     <div class="row" style="gap:6px;margin-top:6px"><button class="pk" data-act="bagopen">Gleich aufmachen!</button><button class="ghost" data-act="bagkeep">Ins Lager</button></div></div></div>`:c.trade&&S.boxes.some(b=>b.id===c.trade)?`<p class="muted">📦 Der Altsatz von ${c.name} liegt im Lager.</p>`:'';
   const lim=c.max?` ${c.fem?'Sie':'Er'} hätte bis <b>${money(Math.floor(c.max/10)*10)}</b> gezahlt.`:''; /* the slider moves in 10s */
-  if(c.step==='done'){h+=`<h3>Verkauft!</h3><p>${c.respD>0?`Respekt +${c.respD}.`:''}${lim}</p>${bag}${c.bonus?`<p><b>„Ey, du bist cool. Nimm das auch noch.“</b> Bonus-Teil: ${SLOTS[c.bonus.slot][0]} (???)</p>`:''}`;}
+  if(c.step==='done'){h+=`<h3>Verkauft!</h3><p>${c.respD>0?`Respekt +${c.respD}.`:''}${lim}</p>${(c.plus||[]).length?`<p class="crewplus">${c.plus.map(([k,d])=>`<b class="good">+${money(d)}</b> ${CREW[k].name.split(' ').pop()}: ${{cousine:'Nachschlag',airbrush:'perfekte Farbe',boris:'Trinkgeld'}[k]}`).join(' · ')}</p>`:''}${bag}${c.bonus?`<p><b>„Ey, du bist cool. Nimm das auch noch.“</b> Bonus-Teil: ${SLOTS[c.bonus.slot][0]} (???)</p>`:''}`;}
   else if(c.willBack)h+=`<h3>Kommt morgen wieder.</h3><div class="tipbox">🔁 <b>${c.name} will morgen dasselbe, mit demselben Geld.</b> Bau ${c.fem?'ihr':'ihm'} bis dahin den passenden Satz.</div>`;
+  else if(c.gone&&c.free)h+=`<h3>Für immer weg.</h3><p>Kein Respekt verloren: ${c.fem?'Sie':'Er'} wollte mehr, als du da hattest.</p>`;
   else if(c.gone)h+=`<h3>Für immer weg.</h3><div class="warnbox">✊ <b>Zweimal weggeschickt: Respekt −1.</b> Das Viertel redet morgen darüber, und alle zahlen etwas weniger.</div>`;
   else h+=`<h3>Kunde weg.</h3><p>${c.set?'Der Satz ist zurück im Lager.':c.fem?'Sie fährt weiter auf ihren alten Felgen.':'Er fährt weiter auf seinen alten Felgen.'}${lim}</p>${bag}`;
   h+=`<button class="go" data-act="next">${S.served>=custPerDay()?'Feierabend':'Nächster Kunde'}</button>`;st.innerHTML=h;
@@ -1721,7 +1769,7 @@ function beatTest(c){
   const my=token,N=c.vip?16:12,BPM=TUNE.bpm,SPB=60/BPM,LEAD=4,q=c.q;
   const GAP=[1,1,1,1,1,.5,1,.5,.5,1,1,.5,1,.5,.5,1]; /* eighth-note grid: every arrow lands on the backing beat */
   const notes=[];let b=LEAD;for(let i=0;i<N;i++){notes.push({beat:b,k:i===N-1||i%6===5?'J':Math.random()<.5?'V':'H',j:null});b+=GAP[i%GAP.length];}
-  const endBeat=notes[N-1].beat+1.5,GOOD=.15+.01*Math.min(q,4)+(S.crew.boris?.05:0),PERF=S.crew.boris?.12:.09; /* Bass-Boris: wider windows */
+  const endBeat=notes[N-1].beat+1.5,GOOD=.15+.01*Math.min(q,4)+(S.crew.boris?.08:0),PERF=S.crew.boris?.14:.09; /* Bass-Boris: wider windows */
   /* The page clock drives the notes: the audio clock stays frozen while the browser blocks sound, and the beat must run anyway. */
   const clock=()=>performance.now()/1000;
   let t0=0,started=false,perf=0,good=0,miss=0,junk=0;
@@ -1749,7 +1797,7 @@ function beatTest(c){
     else if(r>=.45){mult=1;txt='Sauber im Takt.';say('pops',pick(POPS.spinGood));}
     else if(r>=.25){mult=.9;txt='Etwas aus dem Takt. Kunde zahlt etwas weniger.';say('pops',pick(POPS.spinGood));}
     else{mult=.75;c.patience=Math.max(1,c.patience-1);txt='Hydraulik-Salat! Kunde zahlt weniger, Geduld −1.';play('wobble');say('pops',pick(POPS.spinMiss));}
-    c.max=r10(c.base*mult);c.spinRes=`${txt} <span class="muted">(${perf} perfekt, ${good} gut, ${miss} verpasst${junk?`, ${junk}× daneben gedrückt`:''})</span>`;renderStage();};
+    c.hits=perf+good;c.max=r10(c.base*mult);c.spinRes=`${txt} <span class="muted">(${perf} perfekt, ${good} gut, ${miss} verpasst${junk?`, ${junk}× daneben gedrückt`:''})</span>`;renderStage();};
   $('#bgo').addEventListener('click',()=>{if(started)return;started=true;$('#bgo').parentElement.remove();const ctx=ac();t0=clock()+.2;
     lane.scrollIntoView({block:'nearest',behavior:'smooth'}); /* laptop: the lane above the car must be on screen when the notes start */
     if(BOT)notes.forEach(n=>{const r=Math.random(),late=r<BOT.skill*.65?0:r<BOT.skill?.12:null;if(late==null)return;
@@ -1949,7 +1997,7 @@ function renderBench(){
   const byMatch=canMount?[...S.sets].sort((a,b)=>matchInfo(b,c.wish).ratio-matchInfo(a,c.wish).ratio):S.sets;
   const sets=byMatch.map(s=>{const m=c&&c.step==='arrive'?matchInfo(s,c.wish):null;
     return `<div class="card lg ${m&&m.all?'hl':''}">${rimSVG(s.parts,52)}<div><div style="font-size:12px">${s.parts.stern.v} · ${s.parts.lippe.v} · ${s.parts.size.v} · ${s.parts.finish.v}${s.parts.cap.v==='Spinner'?' · Spinner':''}</div><div>${qLabel(s)}${m?` <span class="muted">· passt ${m.c.filter(x=>x.ok).length}/${m.c.length}</span> ${riskTxt(m)}`:''}</div>
-    <div class="row" style="justify-content:center;gap:4px;margin-top:4px">${canMount?`<button class="sm pk" data-act="mount" data-id="${s.id}">Montieren</button>`:''}${S.phase==='morning'&&!S.window&&setKnown(s)?`<button class="sm" data-act="win" data-id="${s.id}">🪟 Ins Schaufenster · ${money(winPrice(s.parts))}</button>`:''}<button class="sm ghost" data-act="dism" data-id="${s.id}">Zerlegen</button></div></div></div>`;}).join('')||'<span class="muted">Keine fertigen Sätze. Bau einen an der Werkbank!</span>';
+    <div class="row" style="justify-content:center;gap:4px;margin-top:4px">${canMount?tooPoor(S.customer,setQ(s))?`<span class="vipno">✋ Will ${TIERS[minQ(S.customer)]}</span>`:`<button class="sm pk" data-act="mount" data-id="${s.id}">Montieren</button>`:''}${S.phase==='morning'&&!S.window&&setKnown(s)?`<button class="sm" data-act="win" data-id="${s.id}">🪟 Ins Schaufenster · ${money(winPrice(s.parts))}</button>`:''}<button class="sm ghost" data-act="dism" data-id="${s.id}">Zerlegen</button></div></div></div>`;}).join('')||'<span class="muted">Keine fertigen Sätze. Bau einen an der Werkbank!</span>';
   /* an unopened crate must shout: wobbling crate, glow, a big button and what's inside */
   const boxes=S.boxes.map(b=>`<div class="card lg boxwait" data-act="box" data-id="${b.id}"><div class="lgbox">${crateSVG('schrott',58)}</div><div><b style="font-size:13px">📦 Kiste wartet!</b><div class="muted" style="font-size:14px">Altsatz von ${b.from}: 5 Teile, du nimmst 2</div><button class="pk" data-act="box" data-id="${b.id}">Aufmachen!</button></div></div>`).join('');
   const max=S.crew.schrauberin?4:2;
@@ -1960,7 +2008,7 @@ function renderBench(){
   const sp=selP[T];
   let tools='';if(sp){const lab=sp.tier===2?'Ice drauf':sp.tier===3?'Juwelen drauf':'Polieren';
     if(sp.tier>=max&&sp.tier<4)tools+=`<span class="muted" style="font-size:13px">Juwelen kann nur Ice Wrench Ivy</span>`;
-    if(T==='finish'&&S.crew.airbrush)tools+=`<button class="sm pk" data-act="paint" data-id="${sp.id}" ${S.cash<60?'disabled':''}>Umlackieren 60 $</button>`;}
+    if(T==='finish'&&S.crew.airbrush)tools+=`<button class="sm pk" data-act="paint" data-id="${sp.id}" >🎨 Umlackieren gratis</button>`;}
   const q=full?Math.min(...SK.map(k=>selP[k].tier)):null;
   /* What the customer at the counter wants, per slot (only while they wait for a set). */
   const W=canMount?wishSlots(c.wish):{};
@@ -1974,20 +2022,20 @@ function renderBench(){
     const up=on&&p.tier<max?`<button class="pc-up" data-act="polish" data-id="${p.id}:${p.tier}" ${S.cash<polishCost(p.tier)?'disabled':''}>⬆ ${p.tier===2?'Ice drauf':p.tier===3?'Juwelen':'Polieren'}<span class="pu2">→ ${TIERS[p.tier+1]}</span><span class="pu2">${money(polishCost(p.tier))}</span></button>`:'';
     return `<div class="pc ${on?'sel':''} ${wanted(p)?'w':''} ${BK.flash===p.id?'just':''}" data-act="pick" data-id="${p.id}">${wanted(p)?'<span class="wish">♥ Wunsch</span>':''}${rimSVG(prev({...selP,[T]:p}),58)}${p.v}<br><span class="tier" style="color:${TCOL[p.tier]}">${TIERS[p.tier]}</span>${p.hidden?'':hotTag(hot,p)}${up}${sell}</div>`;}).join('')||`<span class="muted">Keine ${SLOTS[T][0]}-Teile. Kauf welche beim Händler oder eine Schrottkiste.</span>`;
   /* rush order: only while a customer waits, only for a wished part you don't have, once per customer, at a markup */
-  const eil=canMount&&W[T]&&!eilUsed(c,T)&&!S.parts.some(p=>p.slot===T&&!p.hidden&&p.v===W[T])?`<div class="eil"><button data-act="eil" data-id="${T}" ${S.cash<eilCost()?'disabled':''}>🚚 Eilbestellung: ${T==='cap'?'Spinner':W[T]} (${TIERS[1]}) · ${money(eilCost())}</button><span class="muted">Der Kurier bringt’s sofort. Kostet doppelt, einmal pro Kunde.${S.cash<eilCost()?' <b>Zu wenig Geld.</b>':''}</span></div>`:'';
+  const eil=canMount&&W[T]&&!eilUsed(c,T)&&!S.parts.some(p=>p.slot===T&&!p.hidden&&p.v===W[T])?`<div class="eil"><button data-act="eil" data-id="${T}" ${S.cash<eilCost()?'disabled':''}>🚚 Eilbestellung: ${T==='cap'?'Spinner':W[T]} (${TIERS[1]}) · ${eilCost()?money(eilCost()):'gratis (Sigi)'}</button><span class="muted">Der Kurier bringt’s sofort. ${eilCost()?'Kostet doppelt, einmal':'Sigi zahlt nix. Einmal'} pro Kunde.${S.cash<eilCost()?' <b>Zu wenig Geld.</b>':''}</span></div>`:'';
   /* Pops' Keller: one free rusty part per day for a slot with no parts at all, so an empty wallet never blocks a customer,
      but the cellar is no free set factory. Same day key as ACT.keller. */
   const kelUsed=S.kellerD===S.week*10+S.day;
   const keller=canMount&&!list.length?(kelUsed?`<div class="eil keller"><span class="muted">🧰 Pops’ Keller ist für heute leer. Morgen liegt wieder was drin.</span></div>`:`<div class="eil keller"><button class="ghost" data-act="keller" data-id="${T}">🧰 Pops' Keller: rostiges ${SLOTS[T][0]}-Teil gratis</button><span class="muted">Schrott, und welche Sorte, weiß nur Pops. Einmal am Tag.</span></div>`):'';
   const fitNow=canMount&&full?matchInfo({parts:selP},c.wish):null;
-  const order=canMount?`<div class="bk-order"><div class="bo-say"><b>📋 ${c.name}:</b> „${c.msg.replace(/<[^>]+>/g,'')}“<div class="budg">${budgetTxt(c)}</div></div>${Object.entries(W).map(([k,v])=>{const sp=selP[k],ok=sp&&sp.v===v;return `<span class="chip ${sp?(ok?'ok':'no'):''}" data-act="tab" data-id="${k}">${sp?(ok?'✓':'✗'):'○'} ${k==='cap'?'Spinner!':SLOTS[k][0]+': '+v}</span>`;}).join('')}${fitNow?riskTxt(fitNow):''}</div>`:'';
+  const order=canMount?`<div class="bk-order"><div class="bo-say"><b>📋 ${c.name}:</b> „${c.msg.replace(/<[^>]+>/g,'')}“<div class="budg">${budgetTxt(c)}</div></div>${minChip(c)}${Object.entries(W).map(([k,v])=>{const sp=selP[k],ok=sp&&sp.v===v;return `<span class="chip ${sp?(ok?'ok':'no'):''}" data-act="tab" data-id="${k}">${sp?(ok?'✓':'✗'):'○'} ${k==='cap'?'Spinner!':SLOTS[k][0]+': '+v}</span>`;}).join('')}${fitNow?riskTxt(fitNow):''}</div>`:'';
   bn.innerHTML=`<div class="panel"><h3 style="margin-top:0">Lager ${qh('lager')} <span class="muted" style="font-size:15px">fertige Sätze</span>${S.boxes.length?` <span class="boxbadge">📦 ${S.boxes.length} ${S.boxes.length===1?'Kiste wartet':'Kisten warten'}</span>`:''}</h3><div class="lager-row">${sets}${boxes}</div></div>
   <div class="panel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Werkbank: Felgen-Baukasten ${qh('bench')}</h3></div>${order}
   <div class="bk" style="margin-top:10px"><div class="bk-prev ${full?'':'part-missing'}">${rimSVG(prev(selP),140).replace('<svg ',`<svg class="big${BK.flash?' bump':''}" `)}
     <div class="bk-slots">${SK.map(k=>`<span class="bk-slot ${selP[k]?'ok':''} ${k===T?'on':''}" data-act="tab" data-id="${k}"><span class="ck">✓</span> ${SLOTS[k][0]}</span>`).join('')}</div>
     <div style="font-size:13px;min-height:34px">${full?`Qualität: <b class="tier" style="color:${TCOL[q]}">${TIERS[q]}</b><br><b style="color:#b3261e">Das schlechteste Teil zählt!</b>`:`Noch <b>${open.length}</b> ${open.length===1?'Teil':'Teile'} offen`}</div>
     <div class="worth">${full&&!SK.some(k=>selP[k].hidden)?`Lose verkauft: <b>${money(SK.reduce((a,k)=>a+partSell(selP[k]),0))}</b><br>Als Satz im Schaufenster: <b>${money(winPrice(selP))}</b><br>${SK.reduce((a,k)=>a+partSell(selP[k]),0)>=winPrice(selP)?`<span style="color:#b3261e">Das schlechteste Teil zieht den Satz runter. Tausch es aus!</span>`:`<span class="muted">Ein passender Kunde zahlt mehr.</span>`}`:`<span class="muted">Wert: sobald alle 5 Teile ${full?'bekannt':'drin'} sind.</span>`}</div>
-    <button class="go" style="margin-top:8px;width:100%" data-act="build" ${full?'':'disabled'}>${full?(canMount?'Bauen & montieren!':'Satz bauen!'):`Satz ${5-open.length}/5`}</button>
+    <button class="go" style="margin-top:8px;width:100%" data-act="build" ${full&&!(canMount&&tooPoor(S.customer,Math.min(...SK.map(k=>selP[k].tier))))?'':'disabled'}>${full?(canMount?tooPoor(S.customer,Math.min(...SK.map(k=>selP[k].tier)))?`✋ Jedes Teil mindestens ${TIERS[minQ(S.customer)]}`:'Bauen & montieren!':'Satz bauen!'):`Satz ${5-open.length}/5`}</button>
     <div class="bk-tools">${tools}</div></div>
   <div><div class="bk-tabs">${SK.map(k=>{const n=S.parts.filter(p=>p.slot===k).length;return `<button class="bk-tab ${k===T?'on':''} ${selP[k]?'done':''} ${BK.bounce===k?'nexttab':''}" data-act="tab" data-id="${k}">${SLOTS[k][0]}<i>${n}</i></button>`;}).join('')}</div>
     <div class="bk-last"><span>${BK.last||'Tipp ein Teil an: es wandert sofort in die große Felge.'}</span></div>
@@ -2121,7 +2169,7 @@ function labBase(){const tips=S&&S.tips||{};uid=1;token++;keyAct=null;$('#modal'
   S.sets.push(labSet(null,LABO.q));genMarket();VIEW='scene';}
 function labRun(k){LABO.k=k;LABO.flow=false;labBase();const q=LABO.q;
   if(k.startsWith('s:')){S.acts={};S.haiMet=false;render();labStory(k.slice(2));labBar();return;}
-  if(['kunde','beat','talk','preis'].includes(k)){S.phase='customer';const c=S.customer=genCustomer(!!LABO.vip);const set=labSet(c.wish,q);S.sets.unshift(set);render();
+  if(['kunde','beat','talk','preis'].includes(k)){S.phase='customer';const c=S.customer=genCustomer(!!LABO.vip);if(!c.vip)c.purse=Math.min(c.purse,q);const set=labSet(c.wish,Math.max(q,minQ(c)));S.sets.unshift(set);render();
     if(k!=='kunde')ACT.mount(set.id);
     if(k==='talk'||k==='preis'){c.max=r10(c.base);c.spinRes='🧪 Lab: Beat übersprungen.';c.step='spin';ACT.toHaggle();}
     if(k==='preis')talkDone(c);}
@@ -2215,7 +2263,7 @@ if(TEXT){
     a.el.click();await settle();return view();};
   /* for algorithms: press a visible, enabled button by its data-act (and data-id), like a click */
   const press=async(a,id)=>{const el=[...document.querySelectorAll(`[data-act="${a}"]`)].find(e=>vis(e)&&!e.disabled&&(id==null||e.dataset.id===String(id)));if(!el)return null;el.click();await settle();return view();};
-  window.TXT={view:async()=>{await settle();return view(true);},press,wish:()=>S.customer?wishSlots(S.customer.wish):{},rentNow:()=>rent(),costMult:()=>costMult(), /* do() answers with the short screen (no side panels) to keep it cheap */do:act,actions:()=>acts().map(a=>a.label),hasPrice:()=>!!price(),
+  window.TXT={view:async()=>{await settle();return view(true);},press,wish:()=>S.customer?wishSlots(S.customer.wish):{},minQ:()=>minQ(S.customer),rentNow:()=>rent(),costMult:()=>costMult(), /* do() answers with the short screen (no side panels) to keep it cheap */do:act,actions:()=>acts().map(a=>a.label),hasPrice:()=>!!price(),
     get S(){return S;},
     newGame:async seed=>{if(seed!=null)VC.seed(seed);store.del?store.del(SAVE):localStorage.removeItem(SAVE);$('#modal').hidden=true;newGame();await settle();return view();},
     /* strategy(ctx) gets {view, actions, hasPrice, S} and returns an action (number, word or 'preis N'). Returns one summary row per run. */
@@ -2232,4 +2280,4 @@ if(TEXT){
 }
 /* Dev only: expose the game state to the browser console (handy for testing). Not in the built game. */
 if(import.meta.env.DEV){Object.defineProperty(window,'S',{get:()=>S,set:v=>{S=v;},configurable:true});
-  Object.assign(window,{ACT,labRun,BK,SK,PACKS,carArt,render,renderAll,openPack,credits,hai,deal,mkPart,genCustomer,todaysOrders,scene,modal,$});}
+  Object.assign(window,{ACT,labRun,BK,SK,PACKS,carArt,render,renderAll,openPack,credits,hai,deal,mkPart,genCustomer,todaysOrders,scene,modal,$,SLOTS,isSure,askFits,talkProf,talkBusy:()=>TALKBUSY});}

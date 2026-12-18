@@ -386,7 +386,7 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 /* beat: arrows instead of letters (▲ front up, ▼ back up); system font, the comic font has no arrow glyphs */
 .arw{font:900 20px/1 system-ui,sans-serif;-webkit-text-stroke:0}#bpad .arw{font-size:18px}
 /* Reklamation risk, returning customer, street gossip */
-.risk{color:#b3261e;font-weight:bold;white-space:nowrap}.bk-order .risk{display:inline-block;margin-left:6px}
+.risk{color:#b3261e;font-weight:bold;}.bk-order .risk{white-space:nowrap;display:inline-block;margin-left:6px}
 .backchip{background:#d7f5e3;font-size:14px}
 .gossip{margin:8px 0 4px;padding:8px 12px;border:3px solid var(--ink);border-radius:12px;background:#fff3d6;box-shadow:3px 3px 0 var(--ink);font-size:14px;line-height:1.45}
 .gossip .neg{color:#b3261e;margin-top:2px}.gossip .pos{color:#1b7a43;margin-top:2px}
@@ -555,3 +555,10 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 #dark.in{opacity:1}#dark.out{opacity:0}#dark>div{opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s}#dark.name>div{opacity:1;transform:none}
 #dark i{display:block;font-style:normal;font-size:52px;line-height:1.2}#dark b{display:block;font:normal clamp(38px,9vw,68px) 'Luckiest Guy',Impact;color:var(--yel);letter-spacing:1px}#dark span{display:block;font-size:20px;margin-top:4px}
 @media(prefers-reduced-motion:reduce){#dark,#dark>div{transition:none}}
+/* evening: what each crew member brought today */
+.crewrep{background:#e9f9ef;border:3px solid var(--ink);border-radius:12px;padding:8px 12px;margin:8px 0;display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center}.crewrep>b{flex-basis:100%;font-size:17px}
+.crewrep>div{display:flex;gap:8px;align-items:center;font-size:16px;line-height:1.3}.crewrep .crewpic{height:64px;width:auto}.crewrep small{font-size:14px;color:#555}.crewrep .good,.lasttime .good{color:#1f7a45}.lasttime{font-size:15px;margin:4px 0}
+.crewplus{font-size:16px;margin:4px 0}.crewplus .good{color:#1f7a45}
+.vipchip{background:var(--yel)!important;font-weight:bold}.vipno{font-weight:bold;font-size:15px;color:#b3261e}.viphint{background:#fff3c4}
+.okchip{background:#dff7e7!important}
+#stage>.row.still:last-child{position:static} /* swapping is a side option: it must not float over the cards */
