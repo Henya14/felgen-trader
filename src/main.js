@@ -46,10 +46,11 @@ const RENT=[250,750,900,1100,1300,1700,2300,3000]; /* week 2: the landlord tripl
 /* ?text balance knobs (bot runs only): &rent=250,350,... replaces the rent curve, &costg=.25 the weekly cost growth, &house=3000 the highest house price, &gap=600 what the race Monday has to earn */
 const TQ=TEXT?new URLSearchParams(location.search):null;if(TQ&&TQ.get('rent'))RENT.splice(0,RENT.length,...TQ.get('rent').split(',').map(Number));
 /* The dials of the balance. Players always get these values; only the text mode may turn them (?text&bal=pay:1.1,odds:.05), for tools/balance.
-   Factors (1 = as designed): pay = what customers bring, rent, polish, crate, dealer, wage, safe / gamble = what those cards win.
+   Factors (1 = as designed): pay = what customers bring, rent, polish, crate, dealer, wage, safe / gamble = what those cards win (gamble 1.1: Henrik wants a small edge for the brave;
+   the dataset says +.1 lifts the customer's limit by about 2 points and does not measurably change who wins).
    Absolute: window (share of a set's worth), odds (added to every gamble's chance), weak (start drop per missing wish), keke / kekep (Keke: extra on sales / added chance),
    mo (Mo: richer customers), gap (the house above your cash), popcorn (points off in the rematch), rival (points for Sterling in every Bounce-Off). */
-const BAL={pay:1,rent:1,polish:1,crate:1,dealer:1,wage:1,safe:1,gamble:1,window:.7,odds:0,weak:.05,keke:.1,kekep:.15,mo:.3,gap:480,popcorn:20,rival:0};
+const BAL={pay:1,rent:1,polish:1,crate:1,dealer:1,wage:1,safe:1,gamble:1.1,window:.7,odds:0,weak:.05,keke:.1,kekep:.15,mo:.3,gap:480,popcorn:20,rival:0};
 if(TQ&&TQ.get('bal'))TQ.get('bal').split(',').forEach(x=>{const [k,v]=x.split(':');if(k in BAL&&isFinite(+v))BAL[k]=+v;});
 if(BAL.rent!==1)RENT.forEach((r,i)=>RENT[i]=Math.round(r*BAL.rent/10)*10);
 const BUILDING=TQ&&+TQ.get('house')||3000; /* the most the house can cost */
