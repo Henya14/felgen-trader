@@ -518,7 +518,7 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 #beat,#bring{width:32px;height:32px}#bring{margin:-16px 0 0 -16px}
 .own-m{margin-bottom:5px}
 /* five figures in the raid scene: keep them in one row on a phone */
-@media(max-width:600px){.sc-figs:has(img:nth-child(5)){gap:2px}.sc-figs:has(img:nth-child(5)) img{height:21vw}}
+@media(max-width:600px){.sc-figs:has(>:nth-child(5)){gap:2px}.sc-figs:has(>:nth-child(5)) img{height:21vw}}
 /* lab: story timeline */
 .lab-opt.off{opacity:.4}
 .flow h3{margin:16px 0 6px}
@@ -547,3 +547,6 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 .street.party .crowd{height:25cqw;bottom:23cqw}.street.party .crowd .cf{margin:0 -3cqw}
 .street.party .fam,.street.party .sterl{height:31cqw;bottom:9cqw}.street.party .fam{left:0}.street.party .sterl{right:0}
 .street.party .sterl{z-index:5}@media(max-width:600px){.street.party .sterl .bub{top:-30%;right:45%}} /* his bubble stays in front of the car; on the phone above the cup on the hood */
+/* the Pimp-Cup with its holder in story pictures: Sterling has it under his arm, with Pops it stands on the floor */
+.hascup{position:relative;display:inline-block;line-height:0}.hascup .hc{position:absolute;z-index:2;height:44%;filter:drop-shadow(0 0 5px #ffd23f)}.hascup .hc svg{height:100%;width:auto}
+.hascup.sterling .hc{left:-14%;bottom:24%;rotate:-12deg}.hascup.pops .hc{right:-16%;bottom:0}
