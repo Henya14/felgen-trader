@@ -43,13 +43,14 @@ const GROW=.1,weekMult=()=>1+GROW*(S.week-1); /* how much richer customers (and 
 const ZONE=[.15,.15,.15,.15,.15]; // the same aim for every set: bad rims wobble, they are not harder to test
 const WOB=[9,6,3.5,2,1];
 const RENT=[250,350,500,800,1200,1700,2300,3000]; /* grows, but one bad week must not end the game */
-const BUILDING=6000; /* r4: 30 000 fell in week 3. After P3-P5 money is tighter: 50 000 was out of reach (bot runs ended weeks 1-6 at 4 000-7 000 $). 15 000 was still too far. Goal (Henrik): the house in 3-4 weeks. Bot (keep-2 crates) had 3 655 $ on Friday of week 3 and
-   4 390 $ in week 4, so 6 000 = a good player in week 3, an average one in week 4, and Akt 4 (60 %) starts in week 3. */
-const POLISH=[20,45,160,400];
-/* P3 tight money: wages, polishing and crates grow with the week like the customers' budgets do */
-/* ?text balance knobs (bot runs only): &rent=250,350,... replaces the rent curve, &costg=.1 the weekly cost growth */
+/* ?text balance knobs (bot runs only): &rent=250,350,... replaces the rent curve, &costg=.25 the weekly cost growth, &house=3000 the house price */
 const TQ=TEXT?new URLSearchParams(location.search):null;if(TQ&&TQ.get('rent'))RENT.splice(0,RENT.length,...TQ.get('rent').split(',').map(Number));
-const COSTG=TQ&&TQ.get('costg')?+TQ.get('costg'):.25;
+const BUILDING=TQ&&+TQ.get('house')||3000; /* Goal (Henrik, 2026-12-18): the house in week 2. 20 bot runs at 3 000 $: 16 in week 2 (mostly Wed-Fri), 4 in week 3.
+   2 500 often fell on Monday/Tuesday, right after Akt 3; 3 500 made week 2 only half the time; 6 000 took 4-6 weeks or never. */
+const POLISH=[20,45,160,400];
+/* Wages, polishing and crates grow with the week as fast as the customers' budgets (GROW). It was .25: costs outran income, and
+   0 of 10 bot runs bought the house in 6 weeks (Henrik, 2026-12-18: 10 %). */
+const COSTG=TQ&&TQ.get('costg')?+TQ.get('costg'):GROW;
 const costMult=()=>1+COSTG*(S.week-1);
 const polishCost=t=>r10(POLISH[t]*costMult());
 const wage=k=>r10(CREW[k].wage*costMult());
@@ -1983,7 +1984,7 @@ if(TEXT){
     a.el.click();await settle();return view();};
   /* for algorithms: press a visible, enabled button by its data-act (and data-id), like a click */
   const press=async(a,id)=>{const el=[...document.querySelectorAll(`[data-act="${a}"]`)].find(e=>vis(e)&&!e.disabled&&(id==null||e.dataset.id===String(id)));if(!el)return null;el.click();await settle();return view();};
-  window.TXT={view:async()=>{await settle();return view(true);},press,wish:()=>S.customer?wishSlots(S.customer.wish):{},rentNow:()=>rent(),building:BUILDING, /* do() answers with the short screen (no side panels) to keep it cheap */do:act,actions:()=>acts().map(a=>a.label),hasPrice:()=>!!price(),
+  window.TXT={view:async()=>{await settle();return view(true);},press,wish:()=>S.customer?wishSlots(S.customer.wish):{},rentNow:()=>rent(),building:BUILDING,costMult:()=>costMult(), /* do() answers with the short screen (no side panels) to keep it cheap */do:act,actions:()=>acts().map(a=>a.label),hasPrice:()=>!!price(),
     get S(){return S;},
     newGame:async seed=>{if(seed!=null)VC.seed(seed);store.del?store.del(SAVE):localStorage.removeItem(SAVE);$('#modal').hidden=true;newGame();await settle();return view();},
     /* strategy(ctx) gets {view, actions, hasPrice, S} and returns an action (number, word or 'preis N'). Returns one summary row per run. */

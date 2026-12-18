@@ -2,7 +2,7 @@
  * Dev only: in the browser console of http://127.0.0.1:8731/?slot=rb&text run
  *   await import('/tools/robot.js'); await TXT.run(ROBOT(),{games:3,seed:1,maxWeek:6})
  * It decides with the game state (it is a balance probe, not a player test) and acts only through visible buttons. */
-window.ROBOT=(opt={})=>{const SK=['stern','lippe','cap','finish','size'],PC=t=>Math.round([20,45][t]*(1+.25*(TXT.S.week-1))/10)*10;let priced=null,lastKey='',same=0;
+window.ROBOT=(opt={})=>{const SK=['stern','lippe','cap','finish','size'],PC=t=>Math.round([20,45][t]*TXT.costMult()/10)*10;let priced=null,lastKey='',same=0;
   const lab=(A,re)=>A.findIndex(a=>re.test(a))+1,has=q=>[...document.querySelectorAll(q)].some(e=>!e.disabled&&e.checkVisibility({visibilityProperty:true,opacityProperty:true}));
   return async({view,actions:A,hasPrice,S})=>{
     const key=S.phase+'|'+(S.customer&&S.customer.step)+'|'+view.length+'|'+S.cash;if(key===lastKey){if(++same>25){window.__stuck=view.slice(-1500);return 'stop';}}else{same=0;lastKey=key;}
@@ -17,7 +17,7 @@ window.ROBOT=(opt={})=>{const SK=['stern','lippe','cap','finish','size'],PC=t=>M
     const rentAmt=TXT.rentNow(),reserve=S.day>=3?rentAmt:rentAmt*.4;
     if(S.phase==='morning'){
       /* today's crate stock: a Mega when there's money, else Jumbo/Schrott while some slot has fewer than 2 parts */
-      const low=SK.some(k=>S.parts.filter(p=>p.slot===k).length<2),cm=1+.25*(S.week-1),buy=(k,min)=>{const i=(S.crates||[]).findIndex(x=>!x.sold&&x.k===k);
+      const low=SK.some(k=>S.parts.filter(p=>p.slot===k).length<2),cm=TXT.costMult(),buy=(k,min)=>{const i=(S.crates||[]).findIndex(x=>!x.sold&&x.k===k);
         return i>=0&&S.cash>reserve+min*cm&&has(`[data-act="crate"][data-id="${i}"]`)?{act:'crate',id:String(i)}:null;};
       const pickC=!S.pack&&((opt.mega!==false&&buy('mega',150))||(low&&(buy('jumbo',60)||buy('schrott',40))));if(pickC)return pickC;
       return {act:'open'};}
@@ -56,7 +56,7 @@ window.ROBOT=(opt={})=>{const SK=['stern','lippe','cap','finish','size'],PC=t=>M
       if(S.haiMet&&S.cash>=TXT.building&&has('[data-act="house"]:not([disabled])'))return {act:'house'};
       if(S.day===4&&S.rentW!==S.week)return {act:'rent'};
       /* crew for tomorrow (opt.crew=false: none): book in this order while the money stays above next rent's share */
-      if(opt.crew!==false){const nB=Object.keys(S.book||{}).length,cm=1+.25*(S.week-1);
+      if(opt.crew!==false){const nB=Object.keys(S.book||{}).length,cm=TXT.costMult();
         for(const [k,w] of [['promoter',80],['cousine',70]].concat(opt.ivy?[['schrauberin',90]]:[])){ /* only crew it can use: it never polishes above Sauber or repaints */
           if(nB<3&&!S.book[k]&&S.cash>rentAmt*.5+w*cm+150&&has(`[data-act="book"][data-id="${k}"]`))return {act:'book',id:k};}}
       if(S.day===4){
