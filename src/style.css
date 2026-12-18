@@ -477,3 +477,5 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 .moneyfly b{display:block;font-family:'Luckiest Guy',Impact;font-size:46px;line-height:1;-webkit-text-stroke:2.5px var(--ink);paint-order:stroke fill}
 .moneyfly small{display:inline-block;margin-top:4px;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:2px 8px;font-size:12px;font-weight:bold}
 @media(max-width:600px){.moneyfly b{font-size:36px}}
+/* Faces have different widths: a fixed box (customers: their widest pose, set inline) keeps the car, bubble and texts where they are */
+.custfig,.stripfig,.char .fig{object-fit:contain;object-position:50% 100%}.char .fig{aspect-ratio:.8}

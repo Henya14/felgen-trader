@@ -105,7 +105,7 @@ const ART='gemini'; // mixed style: Gemini art for people, code for cars, rims a
 const FIG={pops:'pops',cousine:'keke',promoter:'mo',airbrush:'cleo',schrauberin:'ivy',sterling:'sterling',spin:'spin',sigi:'sigi',hanna:'hanna',boris:'boris',lotte:'lotte',oemer:'oemer'};
 /* Poses per figure (Henrik's two Gemini sheets). A mood a figure has no picture for shows idle. */
 const BASEM='idle hyped sad smug shock angry talk think',NEWM='idle hyped sad smug shock talk think work';
-const FMOOD={sigi:NEWM,hanna:NEWM,boris:NEWM,lotte:NEWM,oemer:NEWM,pops:BASEM+' faint cry laugh',spin:BASEM+' laugh',keke:BASEM+' money',mo:BASEM+' yell',cleo:BASEM+' spray',ivy:BASEM+' polish',sterling:BASEM+' cash'};
+const FMOOD={sigi:NEWM,hanna:NEWM,boris:NEWM,lotte:NEWM,oemer:NEWM,pops:BASEM+' faint cry laugh',spin:BASEM+' laugh',keke:BASEM+' money',mo:BASEM+' yell',cleo:BASEM+' spray',ivy:BASEM+' polish',sterling:BASEM.replace(' think','')+' cash'};
 const FACE={};('cleo_angry R cleo_shock L cleo_spray R cleo_talk L cust_chantal R cust_chantal_happy R cust_chantal_laugh L cust_chantal_leave R cust_chantal_shock R cust_chantal_talk L '+
  'cust_dieter_angry R cust_dieter_laugh R cust_dieter_leave R cust_dieter_shock R cust_dieter_talk L cust_gisela_angry L cust_gisela_leave L cust_gisela_talk R cust_juergen_angry L cust_juergen_leave L cust_juergen_talk L '+
  'cust_olaf_leave L cust_olaf_talk L ivy_angry R ivy_idle R ivy_polish R ivy_talk L keke_angry R keke_money R keke_smug R keke_talk R mo_angry L mo_hyped R mo_idle R mo_shock L mo_smug R mo_talk L mo_yell R '+
@@ -122,9 +122,15 @@ for(const k in NEWFACE){if(NEWFACE[k])FACE[k]=NEWFACE[k];else delete FACE[k];}
 Object.assign(FACE,{pops_smug:'R',pops_cry:'R',pops_laugh:'R',pops_think:'R',boris_talk:'R',cust_baron_angry:'L',cust_baron_happy:'L',cust_benny_think:'L',cust_chantal_laugh:'R',cust_chantal_pleased:'R',cust_chantal_shock:'R',cust_dieter_laugh:'R',cust_dj_think:'L',cust_doris_angry:'L',cust_doris_happy:'R',cust_erik_angry:'L',cust_erik_talk:'R',cust_hubert_laugh:'L',cust_hubert_think:'L',cust_ilona_pleased:'R',cust_juergen_angry:'R',cust_juergen_think:'R',cust_kapitaen_skeptic:'L',cust_mario_think:'L',cust_mogul_skeptic:'R',cust_mogul_think:'R',cust_olaf_laugh:'L',cust_sabine_shock:'R',cust_sabine_skeptic:'L',cust_sultan_laugh:'L',cust_sultan_pleased:'L',cust_sultan_skeptic:'L',cust_sultan_talk:'R',cust_sultan_think:'L',cust_sven_angry:'R',cust_sven_happy:'R',cust_sven_shock:'R',cust_sven_skeptic:'R',cust_tanja_happy:'R',cust_tanja_pleased:'R',hanna_hyped:'R',hanna_idle:'R',hanna_talk:'R',keke_sad:'R',keke_shock:'R',mo_idle:'R',mo_think:'R',mo_yell:'R',oemer_sad:'R',sterling_smug:'L'});
 /* Mirror a picture when it looks away from where it should: figures on the left look right, figures on the right look left. */
 const mir=(src,want)=>{const f=FACE[src.slice(4,-5)];return want&&f&&f!==want?' mir':'';};
-function figSrc(who,mood='idle'){const f=FIG[who];return `art/${f}_${FMOOD[f].split(' ').includes(mood)?mood:'idle'}.webp`;}
+/* Faces change without a gap: every face of a figure loads as soon as the figure shows up (the pictures stay referenced, so they stay in memory),
+   and swapPic keeps the old face on screen until the new one is ready. Picture and mirror change in the same step. */
+const PICS=new Map(),pic=src=>{let p=PICS.get(src);if(!p){p=new Image();p.src=src;PICS.set(src,p);}return p;},picReady=src=>{const p=pic(src);return p.complete&&p.naturalWidth>0;};
+const WARMED=new Set(),warmPics=(f,srcs)=>{if(TEXT||WARMED.has(f))return;WARMED.add(f);srcs().forEach(pic);};
+function swapPic(el,src,flip,done){el._next=src;const go=()=>{if(el._next!==src)return; /* a newer face has been asked for */if(el.getAttribute('src')!==src)el.setAttribute('src',src);el.classList.toggle('mir',!!flip);done&&done();};
+  if(TEXT||el.getAttribute('src')===src||picReady(src))go();else pic(src).decode().then(go,go);}
+function figSrc(who,mood='idle'){const f=FIG[who];warmPics(f,()=>FMOOD[f].split(' ').map(m=>`art/${f}_${m}.webp`));return `art/${f}_${FMOOD[f].split(' ').includes(mood)?mood:'idle'}.webp`;}
 const SHOWN={};
-const figImg=(who,mood='idle',cls='fig',want)=>{let m='';if(cls==='fig'){if(SHOWN[who]!==undefined&&SHOWN[who]!==mood)m=' m-'+mood;SHOWN[who]=mood;}const src=figSrc(who,mood);return `<img class="${cls}${m}${mir(src,want)}" src="${src}" alt="">`;};
+const figImg=(who,mood='idle',cls='fig',want)=>{let m='';if(cls==='fig'){if(SHOWN[who]!==undefined&&SHOWN[who]!==mood)m=' m-'+mood;SHOWN[who]=mood;}const src=figSrc(who,mood);return `<img class="${cls}${m}${mir(src,want)}" src="${src}" alt="" decoding="sync">`;};
 const MOODS={morning:'idle',mountAll:'hyped',mountHalf:'smug',mountBad:'angry',spinPerfect:'hyped',spinGood:'smug',spinMiss:'sad',cheap:'angry',fair:'smug',greedy:'smug',leave:'sad',reveal:'hyped',ice:'hyped',jewel:'hyped'};
 const MOODTXT=[[/legt sich|Keller|Null Umsatz|Rost unter dem Rost|schämt|Schaukel|einfach nicht mehr da|\.\.\.$/,'sad'],[/weint|mein Kind|Ich lieb dich|Bremsenreiniger aus den Augen/,'cry'],[/HAHA|Hahaha|lach/,'laugh'],[/Weihnachten|Unterboden küssen/,'hyped'],[/STERLING LUX angerufen|Aussetzen\?!/,'shock'],[/GEFÜHL/,'angry'],[/Batterien|schätze/,'smug']];
 function moodOf(t){for(const k in MOODS)if(POPS[k]&&POPS[k].includes(t))return MOODS[k];for(const [re,m] of MOODTXT)if(re.test(t))return m;return 'talk';}
@@ -170,6 +176,16 @@ function custMood(c){if(c.step==='left')return 'leave';
   return c.step==='arrive'?(c.mood||'idle'):faceStep(c);}
 const NOLEAVE=new Set(['baron','doris','mogul','chrom','kapitaen','sultan']); /* new VIPs: no walking-away picture, they leave skeptical */
 const custSrc=c=>{const f=c.fig||CFIG[c.name]||CTYPE[c.type];let m=custMood(c);if(m==='idle')m='talk';if(m==='leave'&&NOLEAVE.has(f))m='skeptic';return `art/cust_${f}${m==='idle'?'':'_'+m}.webp`;};
+/* widest pose of each customer (width / height): the picture box keeps this shape, so a new face never moves the car or the bubble */
+const CUSTW={baron:.58,benny:.77,chantal:.64,chrom:.48,dieter:.84,dj:.63,doris:.56,erik:.69,gisela:.72,heinz:.76,hubert:.57,ilona:.59,juergen:.57,kapitaen:.63,mario:.92,mogul:.53,olaf:.63,rosi:.65,sabine:.68,sultan:.62,sven:.59,tanja:.6};
+const custFig=c=>c.fig||CFIG[c.name]||CTYPE[c.type];
+let CUSTPIC=null; /* the face on screen: {f, src, flip}. UI state, never saved */
+const custWant=c=>c.step==='left'?'L':'R';
+/* <img> for the customer: while a new face is still loading it starts with the one shown so far; custSwap() then brings in the new one */
+function custImg(c,cls){const f=custFig(c),src=custSrc(c);warmPics('cust_'+f,()=>[...FACES,'shock','think',...(NOLEAVE.has(f)?[]:['leave'])].map(m=>`art/cust_${f}_${m}.webp`));
+  const old=!TEXT&&CUSTPIC&&CUSTPIC.f===f&&!picReady(src)?CUSTPIC:{f,src,flip:!!mir(src,custWant(c))};CUSTPIC=old;
+  return `<img class="${cls}${old.flip?' mir':''}" src="${old.src}" style="aspect-ratio:${CUSTW[f]||.7}" alt="" decoding="sync">`;}
+function custSwap(el,c,src=custSrc(c)){const f=custFig(c),flip=!!mir(src,custWant(c));swapPic(el,src,flip,()=>{CUSTPIC={f,src,flip};});}
 let NEXTING=false; /* the leaving car is on screen; a second click must not skip a customer */
 /* The customer flow is a row of screens. VIEW only says whether the "Felge holen" screen is open while a
    customer waits; it is UI state, never saved, and falls back to the scene as soon as the step or customer changes. */
@@ -697,10 +713,7 @@ function scene(title,figs,lines,btns){
   modal(`<h2>${title}</h2><div class="sc-figs">${figs.map(([w,m],k)=>im(w,m,k)).join('')}</div><div id="scbody">${all}</div><p class="muted sc-hint" id="schint">Tippen = schneller</p>`,btns);
   $('#modal').classList.add('story');
   const my=++sctok,box=$('#mbox'),row=box.lastElementChild;row.style.visibility='hidden';
-  /* load the new face first, then swap picture and mirror in the same frame: flipping at once while the old picture
-     was still shown made figures jump around (shown mirrored for a moment, then the new picture) */
-  const setMood=(w,m)=>{const el=$('#scf-'+w);if(!el||cur[w]===m)return;cur[w]=m;const src=figSrc(FIGKEY[w]||w,m),flip=!!mir(src,look[w]),pre=new Image();pre.src=src;
-    const swap=()=>{if(cur[w]!==m)return;el.src=src;el.classList.toggle('mir',flip);};pre.decode?pre.decode().then(swap,swap):swap();};
+  const setMood=(w,m)=>{const el=$('#scf-'+w);if(!el||cur[w]===m)return;cur[w]=m;const src=figSrc(FIGKEY[w]||w,m);swapPic(el,src,mir(src,look[w]));};
   let i=0,timer=null,typing=null;
   const done=()=>{row.style.visibility='';const h=$('#schint');if(h)h.style.visibility='hidden';box.onclick=null;};
   const show=()=>{if(my!==sctok||$('#modal').hidden)return;clearTimeout(timer);
@@ -1293,7 +1306,7 @@ async function talkShow(c,el,o){const f=tFig(),chat=$('#stage .tchat'),T=c.talk,
   play('whoosh');await tsleep(480);
   if(o.p<1)await tRoll(o.p,o.u,chat?you:null);
   const ans=document.createElement('div');ans.className='cl c r';ans.textContent=x.r;
-  if(f.tagName==='IMG')f.src=f.src.replace(/cust_([a-z]+)(_[a-z]+)?\.webp/,(m0,n)=>`cust_${n}_${o.d<0?'angry':o.d>=.15?'laugh':o.d>0?'happy':'talk'}.webp`);
+  if(f.tagName==='IMG')custSwap(f,c,`art/cust_${custFig(c)}_${o.d<0?'angry':o.d>=.15?'laugh':o.d>0?'happy':'talk'}.webp`);
   f.animate(o.d>0||o.kind==='calm'||o.kind==='hype'?[{transform:'none'},{transform:'translateY(-30px) scale(1.08) rotate(-3deg)'},{transform:'translateY(4px) scale(.96)'},{transform:'none'}]
     :[{transform:'none'},{transform:'translateX(-14px) rotate(-3deg)'},{transform:'translateX(14px) rotate(3deg)'},{transform:'translateX(-9px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:520,easing:'ease-out'});
   if(chat){chat.appendChild(ans);ans.animate([{transformOrigin:'bottom left',transform:'scale(.3)',opacity:0},{transformOrigin:'bottom left',transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,1.4,.5,1)'});play('pop');
@@ -1365,7 +1378,7 @@ function morph(box,html){const t=document.createElement('div');t.innerHTML=html;
   if(nw.length!==old.length||nw.some((n,i)=>n.className!==old[i].className)){box.innerHTML=html;return;}
   nw.forEach((n,i)=>{const o=old[i];if(o.innerHTML===n.innerHTML)return;
     [...n.children].forEach((c,j)=>{const oc=o.children[j];if(!oc){o.appendChild(c.cloneNode(true));return;}
-      if(c.tagName==='IMG'&&oc.tagName==='IMG'){if(oc.getAttribute('src')!==c.getAttribute('src'))oc.setAttribute('src',c.getAttribute('src'));oc.className=c.className;return;}
+      if(c.tagName==='IMG'&&oc.tagName==='IMG'){const cls=c.className;swapPic(oc,c.getAttribute('src'),c.classList.contains('mir'),()=>{if(oc.className!==cls)oc.className=cls;});return;}
       if(oc.outerHTML!==c.outerHTML){const nc=c.cloneNode(true);if(nc.classList.contains('bub'))nc.classList.add('fresh');oc.replaceWith(nc);}});
     while(o.children.length>n.children.length)o.lastElementChild.remove();});}
 function renderSides(){
@@ -1488,7 +1501,7 @@ const TRIG=[
 let ACTN=0,TOURN=-1; /* clicks so far / click count when the last tour started */
 function maybeTour(){if(BOT||LAB)return; /* the lab is for people who know the game */setTimeout(()=>{if($('#tour')||!$('#modal').hidden||ACTN===TOURN)return;
   const t=TRIG.find(([k,f])=>!S.tips[k]&&f());if(t){TOURN=ACTN;tour(t[0]);}},500);}
-function renderStage(){renderStage0();{const c=S.customer,m=$('#stage .bmsg');if(c&&m)typeNew(m,'c:'+c.name);}maybeTour();}
+function renderStage(){renderStage0();{const c=S.customer,m=$('#stage .bmsg'),f=$('#stage .custfig,#stage .stripfig');if(c&&f)custSwap(f,c);if(c&&m)typeNew(m,'c:'+c.name);}maybeTour();}
 function renderStage0(){
   token++;keyHold=null;keyAct=null;stopWhir();const st=$('#stage');
   {const sk=S.week+'|'+S.day+'|'+S.phase+'|'+(S.customer&&S.customer.step||'')+'|'+S.served+'|'+VIEW+'|'+(S.bounce&&S.bounce.state||'');if(st.dataset.k!==sk){const first=!st.dataset.k;st.dataset.k=sk;
@@ -1525,12 +1538,12 @@ function renderStage0(){
   // customer
   const c=S.customer,T=TYPES[c.type];
   if(c.step==='arrive'&&VIEW==='build'){
-    st.innerHTML=`<div class="cstrip">${ART==='gemini'?`<img class="stripfig${mir(custSrc(c),'R')}" src="${custSrc(c)}" alt="">`:''}<div class="strip-txt"><h2 style="margin:0">Felge für ${c.name}</h2><p class="muted" style="margin:2px 0 0">Bau einen Satz an der Werkbank: <b>„Bauen &amp; montieren!“</b> setzt ihn direkt aufs Auto. Oder nimm einen fertigen aus dem Lager.</p>${S.day>=3&&S.day<=4&&S.sets.length===1?`<p style="margin:4px 0 0;color:#b3261e"><b>⚠️ Das ist dein letzter fertiger Satz.</b> Verkaufst du ihn, fehlt er dir Samstag beim Bounce-Off.</p>`:''}</div></div>
+    st.innerHTML=`<div class="cstrip">${ART==='gemini'?custImg(c,'stripfig'):''}<div class="strip-txt"><h2 style="margin:0">Felge für ${c.name}</h2><p class="muted" style="margin:2px 0 0">Bau einen Satz an der Werkbank: <b>„Bauen &amp; montieren!“</b> setzt ihn direkt aufs Auto. Oder nimm einen fertigen aus dem Lager.</p>${S.day>=3&&S.day<=4&&S.sets.length===1?`<p style="margin:4px 0 0;color:#b3261e"><b>⚠️ Das ist dein letzter fertiger Satz.</b> Verkaufst du ihn, fehlt er dir Samstag beim Bounce-Off.</p>`:''}</div></div>
     <div class="row"><button class="ghost" data-act="back">← Zurück zum Kunden</button><button class="ghost" data-act="away">${c.back?'🙅 Nochmal wegschicken (für immer, −1 ✊)':'🙅 Wegschicken: kommt morgen wieder'}</button></div>`;return;}
   const lv=c.carLv!=null?c.carLv:c.set?Math.max(c.q,c.oldLv):c.oldLv, rim=c.set?c.set.parts:null; // the car stays his car; only the rims change
   const chips=c.m?c.m.c.map(x=>`<span class="chip ${x.ok?'ok':'no'}">${x.ok?'✓':'✗'} ${x.k}</span>`).join(' '):Object.entries(wishSlots(c.wish)).map(([k,v])=>{const h=ownCount(k,v);return `<span class="chip">${k==='cap'?'Spinner!':SLOTS[k][0]+': '+v} <b class="own ${h?'':'none'}">${h?`hast ${h}`:'fehlt'}</b></span>`;}).join(' ');
   let h=`<div class="row" style="justify-content:space-between"><h2>Kunde ${S.served}/${custPerDay()}: ${c.name}${c.vip?' <span class="chip" style="background:var(--yel);font-size:16px">VIP</span>':''}${c.back?' <span class="chip backchip">🔁 kommt wieder</span>':''} ${c.step==='arrive'?qh('cust'):''}</h2><span class="muted">${T.name} · ${T.car}</span></div>
-  <div class="scene${ART==='gemini'?' g':''}">${(()=>{const d=driveIn(c);c._drv=d?1:0;c._out=c.step==='left'?(LEFTC===c?2:(LEFTC=c,1)):0;return '';})()}${ART==='gemini'?`<img class="custfig ${c._drv?'walkin':c._out===1?'walkout':c._out===2?'gone':custReactOnce(c)}${mir(custSrc(c),c.step==='left'?'L':'R')}" src="${custSrc(c)}" alt="">`:''}<div class="carbox${c._drv?' drivein':c._out===1?' driveout':c._out===2?' gone':''}">${carArt(c.type,lv,rim,'ccar',c.paint,{vip:c.vip,acc:accOf(c)})}</div><div style="flex:1;min-width:220px"><div class="bubble"><span class="bmsg">${c.msg}</span><div class="notype" style="margin-top:6px">${chips}</div></div></div></div><p class="est${c.set&&c.m?'':' wallet'}">${c.set&&c.m?setTxt(c):budgetTxt(c)}</p>`;
+  <div class="scene${ART==='gemini'?' g':''}">${(()=>{const d=driveIn(c);c._drv=d?1:0;c._out=c.step==='left'?(LEFTC===c?2:(LEFTC=c,1)):0;return '';})()}${ART==='gemini'?custImg(c,'custfig '+(c._drv?'walkin':c._out===1?'walkout':c._out===2?'gone':custReactOnce(c))):''}<div class="carbox${c._drv?' drivein':c._out===1?' driveout':c._out===2?' gone':''}">${carArt(c.type,lv,rim,'ccar',c.paint,{vip:c.vip,acc:accOf(c)})}</div><div style="flex:1;min-width:220px"><div class="bubble"><span class="bmsg">${c.msg}</span><div class="notype" style="margin-top:6px">${chips}</div></div></div></div><p class="est${c.set&&c.m?'':' wallet'}">${c.set&&c.m?setTxt(c):budgetTxt(c)}</p>`;
   if(c.step==='arrive'){const ok=S.sets.some(x=>matchInfo(x,c.wish).all);h+=`<p class="muted" style="margin:10px 0 0">${S.sets.length?`Im Lager: ${S.sets.length} ${S.sets.length===1?'Satz':'Sätze'}${ok?', einer passt genau!':'.'}`:(S.boxes.length?`Kein fertiger Satz, aber 📦 ${S.boxes.length} ${S.boxes.length===1?'Kiste wartet':'Kisten warten'} im Lager: aufmachen und bauen!`:'Kein fertiger Satz im Lager: du baust einen an der Werkbank.')}</p><div class="row"><button class="go big-next" data-act="fetch">🔧 Felge holen</button><button class="ghost" data-act="away">${c.back?'🙅 Nochmal wegschicken (für immer, −1 ✊)':'🙅 Wegschicken: kommt morgen wieder'}</button></div>`;st.innerHTML=h;return;}
   if(c.step==='spin'){
     if(c.spinRes){h+=`<h3>Hydraulik-Beat</h3><p class="big" style="font-size:19px">${c.spinRes}</p><div class="row"><button class="pk big-next" data-act="toHaggle">Weiter: Feilschen!</button></div>`;st.innerHTML=h;return;}
