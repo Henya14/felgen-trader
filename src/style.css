@@ -540,3 +540,5 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 .street.party .graf{top:9%}.street.party .graf.life{top:30%;left:20%;font-size:6.4cqw;color:#ffd23f;text-shadow:3px 3px 0 #2fbf71;transform:rotate(-3deg)}
 /* the crowd keeps its real proportions (flex squeezed everybody thin) and overlaps instead */
 .street.party .crowd{height:31cqw;padding:0}.street.party .crowd .cf{flex:none;margin:0 -4.3cqw}.street.party .pcup svg{width:12cqw}
+/* verdict: the car of whoever holds the cup now, cup on the hood */
+.cupcar{width:min(340px,80%);margin:22px auto 4px}

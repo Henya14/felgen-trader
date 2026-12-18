@@ -205,7 +205,7 @@ const PIV={hop:'24.1% 75.6%',V:'24.1% 75.6%',H:'75.9% 75.6%'};
 /* the pivot sits on the axle of this car shape (Donk 96, Og 102, Tuner 104 …), not on one fixed height for all */
 const pivAt=(el,k)=>{const sv=el.closest&&el.closest('svg')||el.querySelector&&el.querySelector('svg'),wy=sv&&+sv.dataset.wy;return wy?`${k==='H'?258:82}px ${wy}px`:PIV[k];};
 /* the family lowrider is always show-ready (paint, flames, neon, plate); how good your set is shows on the rims */
-const famCar=(q,rim)=>carSVG('og',Math.max(3,q),rim,'',S.paint||'lila',{fam:1,acc:'crown'});
+const famCar=(q,rim)=>carSVG('og',Math.max(3,q),rim,'',S.paint||'lila',{fam:1,acc:hoodAcc('you')});
 const LUXRIM=Object.fromEntries([['stern','Wire'],['lippe','Tief'],['cap','Spinner'],['finish','Gold'],['size','26"']].map(([slot,v])=>[slot,{slot,v,tier:3,hidden:false}]));
 const carArt=(type,lv,rim,id='',paint,ex)=>carSVG(type,lv,rim,id,paint,ex);
 /* ---------- sound: synthesized with Web Audio, no files. Starts on the first tap (browsers require a gesture). ---------- */
@@ -504,11 +504,14 @@ const wishBits=w=>[w.stern,w.size,w.finish,w.lippe?'Lippe '+w.lippe:null,w.spinn
 function spark(x,y,s,d,c='#fff'){return `<path class="tw" style="animation-delay:${d}s" d="M${x} ${y-s}L${x+s*.25} ${y-s*.25}L${x+s} ${y}L${x+s*.25} ${y+s*.25}L${x} ${y+s}L${x-s*.25} ${y+s*.25}L${x-s} ${y}L${x-s*.25} ${y-s*.25}Z" fill="${c}" stroke="#000" stroke-width=".4"/>`;}
 function gem(x,y,r,c){return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${c}" stroke="#000" stroke-width=".5"/><circle cx="${(x-r*.35).toFixed(1)}" cy="${(y-r*.35).toFixed(1)}" r="${(r*.35).toFixed(2)}" fill="#fff" opacity=".85"/>`;}
 /* Top-level cars wear one gold thing on the hood. Each customer always brings the same one (hash of the figure),
-   so the street gets variety: the Pimp-Cup chalice, a pimp cane, a golden apple, a golden bottle, a crown, a huge diamond, a big ruby. */
-const ACC=['cup','cane','apple','bottle','crown','diamond','ruby'];
+   so the street gets variety: a pimp cane, a golden apple, a golden bottle, a crown, a huge diamond, a big ruby. */
+const ACC=['cane','apple','bottle','crown','diamond','ruby'];
 /* the five VIPs each get their own; anyone else on a top car gets one by hash */
-const VIPACC={baron:'cane',chantal:'diamond',ilona:'ruby',gisela:'cup',doris:'bottle'};
+const VIPACC={baron:'cane',chantal:'diamond',ilona:'ruby',gisela:'crown',doris:'bottle'};
 const accOf=c=>{if(c&&VIPACC[c.fig])return VIPACC[c.fig];const k=String(c&&(c.fig||c.name)||'');let h=0;for(const ch of k)h=(h*31+ch.charCodeAt(0))>>>0;return ACC[h%ACC.length];};
+/* There is only one Pimp-Cup: it rides on the hood of whoever holds it (S.cup). The other one drives his own ornament:
+   we a golden rim, Sterling a golden shark. Customers never carry the cup. */
+const hoodAcc=who=>(S.cup==='you')===(who==='you')?'cup':who==='you'?'felge':'hai';
 const GOLD='fill="#ffd23f" stroke="#000" stroke-width="1.4"';
 function accSVG(k){switch(k){
   case 'cane':return `<path d="M289 60L299 38" stroke="#000" stroke-width="4.4" stroke-linecap="round"/><path d="M289 60L299 38" stroke="#ffd23f" stroke-width="2.4" stroke-linecap="round"/><path d="M299 38q3-6 8-3q3 3-1 6" fill="none" stroke="#000" stroke-width="4"/><path d="M299 38q3-6 8-3q3 3-1 6" fill="none" stroke="#ffd23f" stroke-width="2"/><circle cx="298" cy="41" r="2.2" fill="#fff" stroke="#000" stroke-width="1"/>`;
@@ -517,7 +520,9 @@ function accSVG(k){switch(k){
   case 'crown':return `<path d="M286 58L286 46L291 51L295.5 42L300 51L305 46L305 58Z" ${GOLD}/><circle cx="295.5" cy="54" r="1.8" fill="#ff3fa4" stroke="#000" stroke-width=".8"/><circle cx="289.5" cy="55" r="1.3" fill="#00e5ff"/><circle cx="301.5" cy="55" r="1.3" fill="#00e5ff"/>`;
   case 'diamond':return `<path d="M285 47L289 41H303L307 47L296 61Z" fill="#dff8ff" stroke="#000" stroke-width="1.4"/><path d="M285 47H307M289 41L292.5 47L296 41L299.5 47L303 41M292.5 47L296 61L299.5 47" fill="none" stroke="#5bc8e6" stroke-width="1"/><path d="M290 43l2 3" stroke="#fff" stroke-width="1.6"/>`;
   case 'ruby':return `<path d="M288 46L293 40H299L304 46L304 53L299 60H293L288 53Z" fill="#e0115f" stroke="#000" stroke-width="1.4"/><path d="M291.5 47L294 44H298L300.5 47V52L298 55H294L291.5 52Z" fill="#ff4d8d" stroke="#8a0a3a" stroke-width=".8"/><path d="M290.5 45.5l2.5-3" stroke="#fff" stroke-width="1.6"/>`;
-  default:return `<g transform="translate(287 41) scale(.48)">${cupSVG(30).replace(/<\/?svg[^>]*>/g,'')}</g>`;}}
+  case 'felge':return `<rect x="290" y="57" width="12" height="4" rx="1" ${GOLD}/><circle cx="296" cy="45" r="13" ${GOLD}/><circle cx="296" cy="45" r="9.2" fill="#3a2a00" stroke="#000" stroke-width="1"/>${[0,1,2,3,4].map(i=>`<path transform="rotate(${i*72} 296 45)" d="M294.2 45L293.4 36.2H298.6L297.8 45Z" fill="#ffd23f" stroke="#000" stroke-width=".7"/>`).join('')}<circle cx="296" cy="45" r="2.8" fill="#ff3fa4" stroke="#000" stroke-width="1"/><path d="M286 41q2-5 6-6.6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+  case 'hai':return `<rect x="289" y="57" width="13" height="4" rx="1" ${GOLD}/><path d="M295 58V50" stroke="#000" stroke-width="4"/><path d="M295 58V50" stroke="#ffd23f" stroke-width="2"/><path d="M274 34L281 43Q287 37 293 37L296 27L302 37.5Q312 39 318 46L308 47.5L315 50Q306 55 296 53L291 58L289 51.5Q284 50 281 47L273 54L276 44Z" ${GOLD} stroke-linejoin="round"/><path d="M308 47.5L309.5 50L311 48.2L312.5 50.2" fill="#fff" stroke="#000" stroke-width=".7"/><circle cx="307" cy="43" r="1.6" fill="#ff2b4e" stroke="#000" stroke-width=".7"/><path d="M298 42q-2 3 0 6M295 42q-2 3 0 6" stroke="#000" stroke-width=".9" fill="none"/>`;
+  default:return `<g transform="translate(280 26) scale(.76)">${cupSVG(30).replace(/<\/?svg[^>]*>/g,'')}</g>`;}}
 function cupSVG(px=34){return `<svg viewBox="0 0 40 50" width="${px}" height="${px*1.25}"><path d="M6 5H34Q34 26 20 28Q6 26 6 5Z" fill="#f4b400" stroke="#000" stroke-width="1.5"/><rect x="17.5" y="28" width="5" height="10" fill="#f4b400" stroke="#000" stroke-width="1.2"/><ellipse cx="20" cy="42" rx="11" ry="4" fill="#f4b400" stroke="#000" stroke-width="1.5"/>${gem(12,11,2.6,GEMS[0])}${gem(20,14,3,GEMS[1])}${gem(28,11,2.6,GEMS[2])}${gem(20,42,2,GEMS[3])}<rect x="6" y="4" width="28" height="3" fill="#eafaff" stroke="#000" stroke-width=".6"/>${spark(33,5,4,0)}${spark(8,30,3,.5)}</svg>`;}
 function rimInner(p){
   const R={'13"':27,'18"':33,'26"':40}[p.size.v], lip={'Flach':3,'Tief':6,'Bodenlos':9}[p.lippe.v];
@@ -633,9 +638,9 @@ function carSVG(type,lv,rim,id='',pj,ex){
   if(show){body+=`<path d="M34 72Q170 64 306 72" fill="none" stroke="#000" stroke-width="4.2"/><path d="M34 72Q170 64 306 72" fill="none" stroke="${show.a}" stroke-width="2.2"/><path d="M40 82Q170 88 300 82" fill="none" stroke="${show.b}" stroke-width="1.8" stroke-dasharray="10 5"/>`
     +`<rect x="306" y="75" width="31" height="12" rx="2" fill="#fff" stroke="#000" stroke-width="1.6"/><text x="321.5" y="84.4" font-size="9" font-weight="bold" text-anchor="middle" font-family="Impact,sans-serif" fill="#111">${show.t}</text>`
     +`<path d="M236 50q-5 10 1 17" fill="none" stroke="${show.a}" stroke-width="1.8"/>`+spark(64,60,7,.2)+spark(200,32,7,.9)+spark(300,66,6,1.5);
-    if(blk)body+=`<path d="M22 66L18 50L62 47L60 53L30 56L33 65Z" fill="#1d1d24" stroke="#000" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 51L61 48.5" stroke="${show.a}" stroke-width="2.4" stroke-linecap="round"/>`+accSVG('diamond')
+    if(blk)body+=`<path d="M22 66L18 50L62 47L60 53L30 56L33 65Z" fill="#1d1d24" stroke="#000" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 51L61 48.5" stroke="${show.a}" stroke-width="2.4" stroke-linecap="round"/>`+accSVG(hoodAcc('rival'))
       +[0,1,2].map(i=>`<text x="${118+i*62}" y="80" font-size="9" font-weight="bold" font-family="Impact,sans-serif" fill="${show.a}">$</text>`).join('');
-    else if(lv<4)body+=accSVG('crown');}
+    else if(lv<4)body+=accSVG(ex.acc);}
   const gc=blk?'#ff2b4e':PJ?PJ.c:lv>=4?'#ff3fa4':'#e040fb';
   const glow=lv>=3?`<ellipse class="glow" cx="170" cy="119" rx="150" ry="9" fill="${gc}"/>${vip?`<ellipse class="glow" cx="170" cy="121" rx="170" ry="13" fill="${gc==='#ff3fa4'?'#00e5ff':'#ff3fa4'}" opacity=".55" style="animation-delay:.6s"/>`:''}`:'';
   if(PJ&&PJ.flake) body+=spark(70,72,6,.1)+spark(150,70,5,.7)+spark(232,74,6,1.3)+spark(296,72,5,.4); /* flakes catch the light */
@@ -1927,7 +1932,7 @@ function verdict(st,B){
   <div class="big" style="font-size:20px">Du: ${B.ys}</div>${bar('vy','var(--grn)')}<div class="bfacts">${row(B.you)}</div>
   <div class="big" style="font-size:20px;margin-top:10px">Sterling Lux’ Crew: ${B.rs}</div>${bar('vr','var(--red)')}<div class="bfacts">${row(B.riv)}</div>${CHEATS.find(x=>x.k===B.cheat.k)?.r==='verdict'?trickCard(B):''}
   ${ART==='gemini'?figImg('sterling',B.win?'angry':'smug','mfig'):''}<h2 style="margin-top:14px;color:${B.win?'var(--grn)':'var(--red)'}">${B.win?(B.had?'TITEL VERTEIDIGT!':'DER PIMP-CUP GEHÖRT DIR!'):(B.had?'Der Cup ist weg.':'Sterling behält den Cup.')}</h2>
-  ${B.win?`<div style="text-align:center">${cupSVG(80)}</div><p style="text-align:center"><b>+${money(B.prize)}, Respekt +2.</b> Der Cup steht in deinem Schaufenster: VIP-Kunden kommen. ${mustWin()?'Die ganze Straße feiert. Und irgendwo in der Ferne: eine Sirene.':'Nächsten Samstag will Sterling ihn zurück.'}</p>`
+  <div class="cupcar">${B.win?famCar(4,(bestSet()||{}).parts):carArt('sterling',3,LUXRIM)}</div>${B.win?`<p style="text-align:center"><b>+${money(B.prize)}, Respekt +2.</b> Der Cup steht in deinem Schaufenster: VIP-Kunden kommen. ${mustWin()?'Die ganze Straße feiert. Und irgendwo in der Ferne: eine Sirene.':'Nächsten Samstag will Sterling ihn zurück.'}</p>`
     :mustWin()&&!S.retry?`<p>Die Straße lacht. Nicht mit dir. Sterling Lux kriegt keine Luft mehr vor Lachen. Jetzt kommt er <b>rüber zu dir</b>.</p>`:mustWin()?`<p>Die Straße lacht. Nicht mit dir. <b>Dein Respekt ist weg.</b> Pops schaut auf den Boden. Der Boden schaut weg.</p>`:`<p>${B.had?'Sterlings Crew trägt den Cup an deinem Schaufenster vorbei. Langsam. Mit Musik.':'Ohne Cup bleiben die VIP-Kunden weg.'} Mehr Bling, mehr Batterien, besserer Rhythmus.</p>`}
   <button class="go" data-act="newWeek">${mustWin()?'Weiter':'Neue Woche'}</button>`;
   setTimeout(()=>{const a=$('#vy'),b=$('#vr');if(a)a.style.width=(Math.max(0,B.ys)/mx*100)+'%';if(b)b.style.width=(B.rs/mx*100)+'%';},60);
