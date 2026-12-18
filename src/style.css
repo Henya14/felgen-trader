@@ -457,9 +457,6 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 .lab-tabs{display:flex;gap:6px;margin:6px 0 10px}.lab-tabs button{font-size:15px;padding:6px 14px}.lab-tabs button.on{background:var(--yel);box-shadow:inset 0 0 0 3px #000}
 #labtune{position:fixed;right:10px;bottom:10px;z-index:900;width:250px;background:#fffbe8;border:3px solid #000;border-radius:12px;padding:8px 10px;box-shadow:3px 3px 0 #000;font-size:13px;display:flex;flex-direction:column;gap:4px}
 #labtune label{display:flex;flex-direction:column}#labtune label span{float:right;font-weight:bold}#labtune input{width:100%}
-#swnext{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;margin-left:10px;font-size:34px;font-weight:bold;background:var(--yel);border:3px solid #000;border-radius:12px;box-shadow:3px 3px 0 #000}
-#swnext.pop{animation:swpop .25s ease-out}@keyframes swpop{from{transform:scale(1.4)}to{transform:scale(1)}}
-#swpad button.go{background:var(--yel);box-shadow:0 0 0 4px var(--pink),3px 3px 0 #000;transform:translateY(-3px)}
 #swmsg{margin-left:12px}
 .street.party{padding-top:36cqw;margin:6px 0 12px}
 .street.party .crowd{height:34cqw;bottom:17cqw;justify-content:center;padding:0 16% 0 18%}.street.party .crowd .cf{height:100%;width:auto;margin:0 -1.6cqw}
@@ -468,3 +465,15 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 .street.party .sterl{position:absolute;right:1%;bottom:1%;height:40cqw;z-index:3}.street.party .sterl .cf{height:100%;width:auto;animation:sterlrage .25s linear infinite alternate}
 @keyframes sterlrage{from{transform:translateX(-2px) rotate(-2deg)}to{transform:translateX(2px) rotate(2deg)}}
 .street.party .sterl .bub{position:absolute;right:75%;top:-2%;width:max-content;max-width:30cqw;background:#fff;border:2px solid #000;border-radius:10px;padding:3px 7px;font-weight:bold;font-size:clamp(11px,2.4cqw,15px);color:#c0122c}
+/* Switch-Battle: the beat ring, Sterling's combo and the call-out sit in one row under the car */
+#swinfo{margin:6px 0 10px;padding:8px 12px;min-height:3.2em;font-size:15px;background:#fff;border:2px solid var(--ink);border-radius:12px}
+#swinfo.hot{background:#fff7d6;border-width:3px;box-shadow:3px 3px 0 var(--ink);font-size:17px}
+.swrow{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px;flex-wrap:wrap}
+.swcombo{display:flex;gap:6px}.swcombo .chip{font-size:20px;padding:6px 12px;min-width:44px;justify-content:center}
+#swmsg{font-size:24px;min-width:170px}
+@media(max-width:600px){.swrow{gap:8px}.swcombo .chip{font-size:16px;padding:4px 8px;min-width:34px}#swmsg{font-size:19px;min-width:0;flex-basis:100%;text-align:center;min-height:1.3em}}
+/* Sprüche-Battle: the result pops out of the customer's answer bubble and flies into the customer */
+.moneyfly{position:fixed;z-index:60;pointer-events:none;text-align:center;white-space:nowrap}
+.moneyfly b{display:block;font-family:'Luckiest Guy',Impact;font-size:46px;line-height:1;-webkit-text-stroke:2.5px var(--ink);paint-order:stroke fill}
+.moneyfly small{display:inline-block;margin-top:4px;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:2px 8px;font-size:12px;font-weight:bold}
+@media(max-width:600px){.moneyfly b{font-size:36px}}

@@ -114,6 +114,9 @@ const FACE={};('cleo_angry R cleo_shock L cleo_spray R cleo_talk L cust_chantal 
 /* Henrik's second Gemini round (emotion sheets): which way each new picture gestures, measured when the sheets were cut. '' = straight ahead. */
 const NEWFACE={"boris_hyped":"L","boris_idle":"L","boris_sad":"L","boris_shock":"L","boris_smug":"L","boris_talk":"","boris_think":"L","boris_work":"R","cleo_hyped":"","cleo_idle":"L","cleo_sad":"R","cleo_shock":"L","cleo_smug":"L","cleo_spray":"R","cleo_talk":"L","cleo_think":"L","cust_baron_angry":"","cust_baron_happy":"","cust_baron_laugh":"R","cust_baron_pleased":"R","cust_baron_shock":"R","cust_baron_skeptic":"R","cust_baron_talk":"R","cust_baron_think":"R","cust_benny_angry":"","cust_benny_happy":"L","cust_benny_laugh":"L","cust_benny_pleased":"L","cust_benny_shock":"L","cust_benny_skeptic":"L","cust_benny_talk":"L","cust_benny_think":"","cust_chantal_angry":"L","cust_chantal_happy":"L","cust_chantal_laugh":"","cust_chantal_pleased":"","cust_chantal_shock":"","cust_chantal_skeptic":"L","cust_chantal_talk":"L","cust_chantal_think":"L","cust_chrom_angry":"L","cust_chrom_happy":"L","cust_chrom_laugh":"L","cust_chrom_pleased":"R","cust_chrom_shock":"R","cust_chrom_skeptic":"L","cust_chrom_talk":"R","cust_chrom_think":"L","cust_dieter_angry":"","cust_dieter_happy":"","cust_dieter_laugh":"","cust_dieter_pleased":"L","cust_dieter_shock":"L","cust_dieter_skeptic":"L","cust_dieter_talk":"L","cust_dieter_think":"L","cust_dj_angry":"","cust_dj_happy":"L","cust_dj_laugh":"R","cust_dj_pleased":"L","cust_dj_shock":"","cust_dj_skeptic":"R","cust_dj_talk":"L","cust_dj_think":"","cust_doris_angry":"","cust_doris_happy":"","cust_doris_laugh":"","cust_doris_pleased":"R","cust_doris_shock":"R","cust_doris_skeptic":"R","cust_doris_talk":"R","cust_doris_think":"R","cust_erik_angry":"","cust_erik_happy":"R","cust_erik_laugh":"R","cust_erik_pleased":"R","cust_erik_shock":"R","cust_erik_skeptic":"R","cust_erik_talk":"","cust_erik_think":"R","cust_gisela_angry":"","cust_gisela_happy":"","cust_gisela_laugh":"","cust_gisela_pleased":"R","cust_gisela_shock":"R","cust_gisela_skeptic":"R","cust_gisela_talk":"R","cust_gisela_think":"R","cust_heinz_angry":"","cust_heinz_happy":"L","cust_heinz_laugh":"R","cust_heinz_pleased":"","cust_heinz_shock":"L","cust_heinz_skeptic":"R","cust_heinz_talk":"L","cust_heinz_think":"R","cust_hubert_angry":"R","cust_hubert_happy":"R","cust_hubert_laugh":"","cust_hubert_pleased":"L","cust_hubert_shock":"L","cust_hubert_skeptic":"","cust_hubert_talk":"L","cust_hubert_think":"","cust_ilona_angry":"L","cust_ilona_happy":"L","cust_ilona_laugh":"L","cust_ilona_pleased":"","cust_ilona_shock":"L","cust_ilona_skeptic":"L","cust_ilona_talk":"L","cust_ilona_think":"L","cust_juergen_angry":"","cust_juergen_happy":"R","cust_juergen_laugh":"L","cust_juergen_pleased":"R","cust_juergen_shock":"L","cust_juergen_skeptic":"R","cust_juergen_talk":"L","cust_juergen_think":"","cust_kapitaen_angry":"","cust_kapitaen_happy":"R","cust_kapitaen_laugh":"","cust_kapitaen_pleased":"R","cust_kapitaen_shock":"R","cust_kapitaen_skeptic":"","cust_kapitaen_talk":"R","cust_kapitaen_think":"R","cust_mario_angry":"","cust_mario_happy":"L","cust_mario_laugh":"L","cust_mario_pleased":"L","cust_mario_shock":"L","cust_mario_skeptic":"L","cust_mario_talk":"L","cust_mario_think":"","cust_mogul_angry":"L","cust_mogul_happy":"L","cust_mogul_laugh":"L","cust_mogul_pleased":"R","cust_mogul_shock":"R","cust_mogul_skeptic":"","cust_mogul_talk":"L","cust_mogul_think":"","cust_olaf_angry":"","cust_olaf_happy":"L","cust_olaf_laugh":"","cust_olaf_pleased":"L","cust_olaf_shock":"L","cust_olaf_skeptic":"L","cust_olaf_talk":"L","cust_olaf_think":"L","cust_rosi_angry":"L","cust_rosi_happy":"L","cust_rosi_laugh":"L","cust_rosi_pleased":"L","cust_rosi_shock":"L","cust_rosi_skeptic":"L","cust_rosi_talk":"L","cust_rosi_think":"L","cust_sabine_angry":"R","cust_sabine_happy":"R","cust_sabine_laugh":"R","cust_sabine_pleased":"R","cust_sabine_shock":"","cust_sabine_skeptic":"","cust_sabine_talk":"L","cust_sabine_think":"R","cust_sultan_angry":"","cust_sultan_happy":"","cust_sultan_laugh":"","cust_sultan_pleased":"","cust_sultan_shock":"R","cust_sultan_skeptic":"","cust_sultan_talk":"","cust_sultan_think":"","cust_sven_angry":"","cust_sven_happy":"","cust_sven_laugh":"R","cust_sven_pleased":"R","cust_sven_shock":"","cust_sven_skeptic":"","cust_sven_talk":"R","cust_sven_think":"R","cust_tanja_angry":"R","cust_tanja_happy":"","cust_tanja_laugh":"R","cust_tanja_pleased":"","cust_tanja_shock":"L","cust_tanja_skeptic":"R","cust_tanja_talk":"L","cust_tanja_think":"R","hanna_hyped":"","hanna_idle":"","hanna_sad":"R","hanna_shock":"L","hanna_smug":"R","hanna_talk":"","hanna_think":"L","hanna_work":"R","ivy_hyped":"R","ivy_idle":"R","ivy_polish":"R","ivy_sad":"R","ivy_shock":"R","ivy_smug":"R","ivy_talk":"R","ivy_think":"L","keke_hyped":"","keke_idle":"L","keke_money":"L","keke_sad":"","keke_shock":"","keke_smug":"L","keke_talk":"L","keke_think":"L","lotte_hyped":"R","lotte_idle":"R","lotte_sad":"R","lotte_shock":"R","lotte_smug":"R","lotte_talk":"R","lotte_think":"R","lotte_work":"R","mo_hyped":"L","mo_idle":"","mo_sad":"R","mo_shock":"R","mo_smug":"R","mo_talk":"R","mo_think":"","mo_yell":"","oemer_hyped":"R","oemer_idle":"R","oemer_sad":"","oemer_shock":"R","oemer_smug":"R","oemer_talk":"R","oemer_think":"R","oemer_work":"R","pops_hyped":"R","pops_idle":"R","pops_laugh":"","pops_sad":"L","pops_shock":"R","pops_smug":"","pops_talk":"R","pops_think":"","sigi_hyped":"L","sigi_idle":"R","sigi_sad":"L","sigi_shock":"R","sigi_smug":"R","sigi_talk":"R","sigi_think":"L","sigi_work":"R","spin_hyped":"","spin_idle":"R","spin_laugh":"","spin_sad":"L","spin_shock":"R","spin_smug":"R","spin_talk":"L","spin_think":"L","sterling_angry":"","sterling_cash":"L","sterling_hyped":"R","sterling_idle":"R","sterling_sad":"L","sterling_shock":"L","sterling_smug":"","sterling_talk":""};
 for(const k in NEWFACE){if(NEWFACE[k])FACE[k]=NEWFACE[k];else delete FACE[k];}
+/* Pops' other faces look right like his idle one: without an entry they were never mirrored, so Pops turned around between lines */
+/* every face needs its direction, or a figure turns around when its mood changes; frontal pictures stay unlisted (they look the same mirrored) */
+Object.assign(FACE,{pops_smug:'R',pops_cry:'R',pops_laugh:'R',pops_think:'R',boris_talk:'R',cust_baron_angry:'L',cust_baron_happy:'L',cust_benny_think:'L',cust_chantal_laugh:'R',cust_chantal_pleased:'R',cust_chantal_shock:'R',cust_dieter_laugh:'R',cust_dj_think:'L',cust_doris_angry:'L',cust_doris_happy:'R',cust_erik_angry:'L',cust_erik_talk:'R',cust_hubert_laugh:'L',cust_hubert_think:'L',cust_ilona_pleased:'R',cust_juergen_angry:'R',cust_juergen_think:'R',cust_kapitaen_skeptic:'L',cust_mario_think:'L',cust_mogul_skeptic:'R',cust_mogul_think:'R',cust_olaf_laugh:'L',cust_sabine_shock:'R',cust_sabine_skeptic:'L',cust_sultan_laugh:'L',cust_sultan_pleased:'L',cust_sultan_skeptic:'L',cust_sultan_talk:'R',cust_sultan_think:'L',cust_sven_angry:'R',cust_sven_happy:'R',cust_sven_shock:'R',cust_sven_skeptic:'R',cust_tanja_happy:'R',cust_tanja_pleased:'R',hanna_hyped:'R',hanna_idle:'R',hanna_talk:'R',keke_sad:'R',keke_shock:'R',mo_idle:'R',mo_think:'R',mo_yell:'R',oemer_sad:'R',sterling_smug:'L'});
 /* Mirror a picture when it looks away from where it should: figures on the left look right, figures on the right look left. */
 const mir=(src,want)=>{const f=FACE[src.slice(4,-5)];return want&&f&&f!==want?' mir':'';};
 function figSrc(who,mood='idle'){const f=FIG[who];return `art/${f}_${FMOOD[f].split(' ').includes(mood)?mood:'idle'}.webp`;}
@@ -585,7 +588,7 @@ function carSVG(type,lv,rim,id='',pj,ex){
   const gc=PJ?PJ.c:lv>=4?'#ff3fa4':'#e040fb';
   const glow=lv>=3&&!blk?`<ellipse class="glow" cx="170" cy="119" rx="150" ry="9" fill="${gc}"/>${vip?`<ellipse class="glow" cx="170" cy="121" rx="170" ry="13" fill="${gc==='#ff3fa4'?'#00e5ff':'#ff3fa4'}" opacity=".55" style="animation-delay:.6s"/>`:''}`:'';
   if(PJ&&PJ.flake) body+=spark(70,72,6,.1)+spark(150,70,5,.7)+spark(232,74,6,1.3)+spark(296,72,5,.4); /* flakes catch the light */
-  return `<svg class="carsvg lv${blk?0:lv}" viewBox="0 0 340 135" data-wy="${SH.wy}" ${id?`id="${id}"`:''} style="width:100%;overflow:visible"><ellipse cx="170" cy="120" rx="158" ry="6" fill="#000" opacity=".18"/>${glow}${[82,258].map(x=>PISTON_CYL(x,SH.wy)).join('')}<g class="body">${[82,258].map(x=>PISTON_ROD(x,SH.wy)).join('')}${SH.lift?`<g transform="translate(0 ${SH.lift})">${body}</g>`:body}</g>${wheel(82,'wr')}${wheel(258,'wf')}</svg>`;
+  return `<svg class="carsvg lv${blk?0:lv}" viewBox="0 0 340 135" data-wy="${SH.wy}" ${id?`id="${id}"`:''} style="width:100%;overflow:visible"><ellipse cx="170" cy="120" rx="158" ry="6" fill="#000" opacity=".18"/>${glow}${[82,258].map((x,i)=>`<g class="cyl${i?'f':'r'}">${PISTON_CYL(x,SH.wy)}</g>`).join('')}<g class="body">${[82,258].map(x=>PISTON_ROD(x,SH.wy)).join('')}${SH.lift?`<g transform="translate(0 ${SH.lift})">${body}</g>`:body}</g>${wheel(82,'wr')}${wheel(258,'wf')}</svg>`;
 }
 const partLabel=p=>`${p.v} · <span class="tier" style="color:${p.hidden?'#555':TCOL[p.tier]}">${p.hidden?'???':TIERS[p.tier]}</span>`;
 /* What parts and sets are worth outside a haggle. The dealer buys loose parts back cheap (Pops' Keller parts: nothing);
@@ -691,7 +694,10 @@ function scene(title,figs,lines,btns){
   modal(`<h2>${title}</h2><div class="sc-figs">${figs.map(([w,m],k)=>im(w,m,k)).join('')}</div><div id="scbody">${all}</div><p class="muted sc-hint" id="schint">Tippen = schneller</p>`,btns);
   $('#modal').classList.add('story');
   const my=++sctok,box=$('#mbox'),row=box.lastElementChild;row.style.visibility='hidden';
-  const setMood=(w,m)=>{const el=$('#scf-'+w);if(!el||cur[w]===m)return;cur[w]=m;el.src=figSrc(FIGKEY[w]||w,m);el.classList.toggle('mir',!!mir(el.getAttribute('src'),look[w]));};
+  /* load the new face first, then swap picture and mirror in the same frame: flipping at once while the old picture
+     was still shown made figures jump around (shown mirrored for a moment, then the new picture) */
+  const setMood=(w,m)=>{const el=$('#scf-'+w);if(!el||cur[w]===m)return;cur[w]=m;const src=figSrc(FIGKEY[w]||w,m),flip=!!mir(src,look[w]),pre=new Image();pre.src=src;
+    const swap=()=>{if(cur[w]!==m)return;el.src=src;el.classList.toggle('mir',flip);};pre.decode?pre.decode().then(swap,swap):swap();};
   let i=0,timer=null,typing=null;
   const done=()=>{row.style.visibility='';const h=$('#schint');if(h)h.style.visibility='hidden';box.onclick=null;};
   const show=()=>{if(my!==sctok||$('#modal').hidden)return;clearTimeout(timer);
@@ -1256,35 +1262,46 @@ const tsleep=ms=>new Promise(r=>setTimeout(r,ms));
 const tFig=()=>$('#stage .custfig')||$('#stage .carbox')||$('#stage');
 /* clamped to the visible screen: when the cards are scrolled into view the customer can sit half under the top bar */
 function tAt(fx,fy){const r=tFig().getBoundingClientRect(),st=$('#stage').getBoundingClientRect();return [clamp(r.left+r.width*fx,st.left+130,st.right-130),clamp(r.top+r.height*fy,110,innerHeight*.55)];}
-function tRoll(p,u){return new Promise(res=>{const sc=($('#stage .carbox')||$('#stage .scene')||$('#stage')).getBoundingClientRect(),e=document.createElement('div');e.className='roller';
-  /* over the car, not over the speech bubble or the customer's face */
-  e.style.left=(sc.left+sc.width/2)+'px';e.style.top=clamp(sc.top+sc.height*.25,70,innerHeight*.45)+'px';
+/* the chance check: under your chat bubble when there is one (the talk), else over the car */
+function tRoll(p,u,at){return new Promise(res=>{const sc=(at||$('#stage .carbox')||$('#stage .scene')||$('#stage')).getBoundingClientRect(),e=document.createElement('div');e.className='roller';
+  e.style.left=(at?sc.right-170:sc.left+sc.width/2)+'px';e.style.top=(at?clamp(sc.bottom+8,70,innerHeight-90):clamp(sc.top+sc.height*.25,70,innerHeight*.45))+'px';
   e.innerHTML=`<div class="rl">Chance ${Math.round(p*100)} %</div><div class="rb"><i style="width:${p*100}%"></i><s></s></div>`;document.body.appendChild(e);
   const nd=e.querySelector('s'),fin=u*100;nd.animate([{left:'0%'},{left:'100%'},{left:'10%'},{left:'90%'},{left:fin+'%'}],{duration:1100,easing:'cubic-bezier(.3,.1,.3,1)',fill:'forwards'});
   let k=0;const tk=setInterval(()=>{if(++k>9)clearInterval(tk);play('tick');},110);
   setTimeout(()=>{clearInterval(tk);nd.style.left=fin+'%';e.classList.add(u<p?'win':'lose');play(u<p?'good':'bad');res();setTimeout(()=>e.remove(),900);},1150);});}
-function tFly(el){return new Promise(r=>{const a=el.getBoundingClientRect(),b=tFig().getBoundingClientRect();
-  const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height*.4-(a.top+a.height/2);el.style.position='relative';el.style.zIndex=40;
-  const an=el.animate([{transform:'none'},{transform:'translate(0,-36px) rotate(-6deg) scale(1.1)',offset:.3},{transform:`translate(${dx}px,${dy}px) rotate(16deg) scale(.25)`,opacity:.1}],{duration:520,easing:'cubic-bezier(.5,0,.8,.2)',fill:'forwards'});
-  an.onfinish=r;setTimeout(r,650); /* backstop: a paused animation must not freeze the talk */});}
-function tPop(big,small,col){const [x,y]=tAt(.5,.3),e=document.createElement('div');e.className='bigpop';e.style.left=x+'px';e.style.top=y+'px';
-  e.innerHTML=`<b style="color:${col}">${big}</b>${small?`<small>${small}</small>`:''}`;document.body.appendChild(e);setTimeout(()=>e.remove(),1700);}
 function tBurst(emo,n){const [x0,y0]=tAt(.5,.4);
   for(let k=0;k<n;k++){const s=document.createElement('span');s.className='tburst';s.textContent=emo[k%emo.length];s.style.left=x0+'px';s.style.top=y0+'px';document.body.appendChild(s);
     const a=Math.random()*Math.PI*2,r=60+Math.random()*80;s.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*r}px),calc(-50% + ${Math.sin(a)*r-30}px)) scale(1.1) rotate(${(Math.random()-.5)*90}deg)`,opacity:0}],{duration:800+Math.random()*300,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>s.remove();}}
-async function talkShow(c,el,o){const f=tFig();
-  document.querySelectorAll('#stage .tk').forEach(x=>{if(x!==el)x.style.opacity=.55;});
-  if(o.p<1){el&&el.animate([{transform:'none'},{transform:'translateY(-14px) scale(1.05)'}],{duration:200,fill:'forwards'});await tRoll(o.p,o.u);}
-  play('whoosh');if(el)await tFly(el);
+/* the result pops out of the customer's answer bubble, hangs there a moment, then flies into the customer */
+function tMoney(from,big,small,col){return new Promise(r=>{const a=from.getBoundingClientRect(),e=document.createElement('div');e.className='moneyfly';
+  e.innerHTML=`<b style="color:${col}">${big}</b>${small?`<small>${small}</small>`:''}`;e.style.left=Math.min(a.right+10,innerWidth-120)+'px';e.style.top=(a.top+a.height/2)+'px';document.body.appendChild(e);
+  const [fx,fy]=tAt(.5,.35),dx=fx-parseFloat(e.style.left),dy=fy-parseFloat(e.style.top);
+  e.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:0},{transform:'translate(-50%,-80%) scale(1.25)',opacity:1,offset:.25},{transform:'translate(-50%,-80%) scale(1)',opacity:1,offset:.6},
+    {transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.45)`,opacity:.9}],{duration:1500,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});
+  setTimeout(()=>{e.remove();r();},1500);});}
+/* the talk as a chat: your card becomes your bubble, the check rolls under it, the customer answers in a bubble,
+   and what you won or lost pops out of that answer and flies to the customer */
+async function talkShow(c,el,o){const f=tFig(),chat=$('#stage .tchat'),T=c.talk,x=T.chat[T.chat.length-1];
+  document.querySelectorAll('#stage .tk').forEach(k=>{if(k!==el)k.style.opacity=.55;});
+  const you=document.createElement('div');you.className='cl y'+(x.fit===true?' fit':x.fit===false?' off':'');you.innerHTML=`<b>Du:</b> ${x.a}`;
+  if(chat){chat.appendChild(you);
+    if(el){const a=el.getBoundingClientRect(),b=you.getBoundingClientRect();el.style.opacity=0;
+      you.animate([{transformOrigin:'top left',transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${Math.min(2,a.width/b.width).toFixed(2)})`,opacity:.5},{transformOrigin:'top left',transform:'none',opacity:1}],{duration:450,easing:'cubic-bezier(.2,.9,.3,1.15)'});}}
+  play('whoosh');await tsleep(480);
+  if(o.p<1)await tRoll(o.p,o.u,chat?you:null);
+  const ans=document.createElement('div');ans.className='cl c r';ans.textContent=x.r;
   if(f.tagName==='IMG')f.src=f.src.replace(/cust_([a-z]+)(_[a-z]+)?\.webp/,(m0,n)=>`cust_${n}_${o.d<0?'angry':o.d>=.15?'laugh':o.d>0?'happy':'talk'}.webp`);
   f.animate(o.d>0||o.kind==='calm'||o.kind==='hype'?[{transform:'none'},{transform:'translateY(-30px) scale(1.08) rotate(-3deg)'},{transform:'translateY(4px) scale(.96)'},{transform:'none'}]
     :[{transform:'none'},{transform:'translateX(-14px) rotate(-3deg)'},{transform:'translateX(14px) rotate(3deg)'},{transform:'translateX(-9px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:520,easing:'ease-out'});
-  if(o.kind==='calm'){tPop('+1 ❤️','Geduld zurück','#e0218a');tBurst(['❤️'],6);play('good');}
-  else if(o.kind==='hype'){tPop('×2!','nächster Spruch zählt doppelt','#ff9f1c');tBurst(['📣','⚡'],8);play('cheer');}
-  else{tPop(o.atFloor?'−1 ❤️':usd(o.dd),[o.how,...o.mods,o.cb&&o.won?'🔗 Kette':''].filter(Boolean).join(' · '),o.d>0?'#2fbf71':'#ff4d4d');
-    tBurst(o.d>0?['💵','💸','✨']:['💢','😤'],o.d>0?Math.min(16,4+Math.round(o.d*60)):8);play(o.d>0?'cash':'bad');
+  if(chat){chat.appendChild(ans);ans.animate([{transformOrigin:'bottom left',transform:'scale(.3)',opacity:0},{transformOrigin:'bottom left',transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,1.4,.5,1)'});play('pop');
+    await new Promise(r=>typeIn(ans,20,r));await tsleep(250);}
+  const from=chat?ans:f,small=[o.how,...o.mods,o.cb&&o.won?'🔗 Kette':''].filter(Boolean).join(' · ');
+  if(o.kind==='calm'){await tMoney(from,'+1 ❤️','Geduld zurück','#e0218a');tBurst(['❤️'],6);play('good');}
+  else if(o.kind==='hype'){await tMoney(from,'×2!','nächster Spruch zählt doppelt','#ff9f1c');tBurst(['📣','⚡'],8);play('cheer');}
+  else{const up=o.d>0;play(up?'cash':'bad');await tMoney(from,o.atFloor?'−1 ❤️':usd(o.dd),small,up?'#2fbf71':'#ff4d4d');
+    tBurst(up?['💵','💸','✨']:['💢','😤'],up?Math.min(16,4+Math.round(o.d*60)):8);if(up)play('cash');
     if(o.d<=-.1)$('#stage').animate([{transform:'none'},{transform:'translate(-7px,2px)'},{transform:'translate(7px,-2px)'},{transform:'translate(-4px,1px)'},{transform:'none'}],{duration:300});}
-  await tsleep(900);}
+  await tsleep(600);}
 function talkDone(c){c.talk.done=true;{const lo=c.max*rnd(.72,.95);c.kLo=r10(lo);c.kHi=r10(lo+c.max*rnd(.25,.35));} /* Keke's range holds the real limit, but not in the middle */
   c.pLo=Math.max(10,r10(c.max*rnd(.55,.8)));c.pHi=Math.max(c.pLo+10,r10(c.max*rnd(1.05,1.3)));c.est=r10((c.pLo+c.pHi)/2); /* Pops: wide range around the limit; Keke: narrow */
   if(S.crew.cousine)say('cousine',`Psst: der zahlt jetzt zwischen ${money(c.kLo)} und ${money(c.kHi)}.`,'talk');else say('pops',`Ich schätze, der zahlt irgendwas zwischen ${money(c.pLo)} und ${money(c.pHi)}. Eher in der Mitte. Glaub ich.`);
@@ -1597,9 +1614,13 @@ function beatTest(c){
       /* the beat game's own song: drums, a G-funk bass line in G minor and a whistle lead, all on the arrows' eighth-note grid */
       const BASS=[98,0,98,116.5,0,130.8,146.8,0, 87.3,0,87.3,98,0,116.5,130.8,0],LEAD=[587.3,0,0,0,698.5,0,587.3,0, 523.3,0,0,0,466.2,0,523.3,0];
       for(let i=0;i<Math.ceil(endBeat)*2;i++){const at=.2+i*SPB/2;onBus('drums',()=>{if(i%4===0||i%8===5)SFX.kick(at);if(i%4===2)SFX.clap(at);SFX.hat(at);});
-        const bf=BASS[i%16];if(bf)onBus('bass',()=>SFX.bass(bf,at,SPB*.45));const lf=LEAD[i%16];if(i>=8&&lf&&i%2===0)onBus('lead',()=>SFX.whistle(lf,at,SPB*.9));}}});
+        const bf=BASS[i%16];if(bf)onBus('bass',()=>SFX.bass(bf,at,SPB*.45));const lf=LEAD[i%16];if(i>=8&&lf&&i%2===0)onBus('lead',()=>SFX.whistle(lf,at,SPB*.9));}}
+    loop();});
   let lastB=-1;
-  (function loop(){if(my!==token)return;
+  /* runs only once the beat is started: an idle frame loop before the click did nothing, and kept the ?text clock busy for minutes */
+  function loop(){if(my!==token)return;
+    if(TEXT){const beat=(clock()-t0)/SPB; /* ?text: nobody sees the lane; count misses and end on time, but draw nothing (drawing was 1 ms per frame) */
+      for(const n of notes)if(!n.j&&n.beat-beat<-.3){n.j='m';miss++;}if(beat>endBeat){finish();return;}requestAnimationFrame(loop);return;}
     if(started){const beat=(clock()-t0)/SPB,W=lane.clientWidth-60,SPAN=lane.clientWidth<520?2:4;let h=''; /* narrow lane: 2 beats on screen, so eighth notes stay apart */
       if(beat>=0&&Math.floor(beat)>lastB){lastB=Math.floor(beat);const bl=lane.querySelector('.bline');
         bl&&bl.animate([{boxShadow:'0 0 14px 4px #ffd23f'},{boxShadow:'none'}],{duration:220});lane.animate([{borderColor:'#ff3fa4'},{borderColor:''}],{duration:200});
@@ -1607,7 +1628,7 @@ function beatTest(c){
       for(const n of notes){const d=n.beat-beat;if(!n.j&&d<-.3){n.j='m';miss++;judgeEl.textContent='verpasst';}
         if(d>-.4&&d<SPAN&&!n.j)h+=`<i class="bnote ${n.k}" style="left:${40+d*W/SPAN-18}px">${n.k==='V'?'<b class="arw">▲</b>':n.k==='H'?'<b class="arw">▼</b>':'💥'}${kb&&n.k==='J'?'<kbd>␣</kbd>':''}</i>`;}
       notesEl.innerHTML=h;if(beat>endBeat){finish();return;}}
-    requestAnimationFrame(loop);})();
+    requestAnimationFrame(loop);}
 }
 /* ---------- Bounce-Off: the fight for the Pimp-Cup (Wanderpokal) ---------- */
 const HOPM=[.8,.9,1,1.08,1.16];
@@ -1657,7 +1678,7 @@ function hopRound(st,B,best,q,cheat){
   <div id="hopctl" style="margin-top:10px"><button class="hold" id="pumpb" disabled>🎤 Sterling ist dran: schau, wann er pumpt</button></div>`;
   const W=2*Math.PI*1.05,K=W*W,Cd=.35,m=HOPM[q]*(1+.12*S.batt)*hopBonus(best),perPump=15,cool=(B.cheat.k==='oil'&&!B.countered)?10:14,my=token,fxe=$('#hfx'),myCar=$('#hc').innerHTML;let car,fws,demo=true,dT=0,wow=false;
   const hz=$('#hzone'),hn=$('#hneedle');let amp=0;
-  const setCar=h=>{$('#hc').innerHTML=h;car=$('#hc .body');fws=document.querySelectorAll('#hc .wf');car.style.transformOrigin=pivAt(car,'V');};
+  const setCar=h=>{$('#hc').innerHTML=h;car=$('#hc .body');fws=document.querySelectorAll('#hc .wf,#hc .cylf'); /* the front cylinder stands on the front axle: it rises with the wheel, or it stays on the street like a barrel */car.style.transformOrigin=pivAt(car,'V');};
   setCar(carSVG('sterling',3,null));
   const endDemo=()=>{if(!demo)return;demo=false;setCar(myCar);y=0;v=0;peak=0;const pb=$('#pumpb');pb.disabled=false;pb.textContent='PUMPEN!'+kb(' (Leertaste)');const tb=$('#hturn');tb.className='turnbar you';tb.textContent='👉 JETZT DU! Pumpen, wenn der Zeiger im Grünen ist';pow('#hc','JETZT DU!',{size:34,fy:0});play('fanfare');};
   let y=0,v=0,heat=0,t=12,running=false,over=false,last=performance.now(),fxT=0,peak=0,botT=0;
@@ -1689,41 +1710,38 @@ function hopRound(st,B,best,q,cheat){
     $('#hbar').style.height=Math.min(100,hh/90*100)+'%';$('#hbest').style.bottom=Math.min(100,B.best/90*100)+'%';
     const hf=$('#heatf');hf.style.width=Math.min(100,heat)+'%';hf.style.background=heat>70?'#ff4d4d':'#ffb300';
     if(fxT>0){fxT-=dt;if(fxT<=0)fxe.textContent='';}
+    if(over&&Math.abs(y)<.5&&Math.abs(v)<2&&fxT<=0)return; /* round over and the car at rest: stop the frames (the ?text clock waits for them) */
     requestAnimationFrame(loop);})(last);
 }
 /* Round 2: Sterling's car shows a combo, you copy it from memory, then 5 seconds of freestyle on the beat. */
 function switchRound(st,B,best,q){
-  st.innerHTML=`<h2>Runde 2: SWITCH-BATTLE</h2><p class="muted" id="swinfo">Sterlings Crew zeigt eine Kombo. Merk sie dir!</p>
-  <div class="row" style="gap:6px;margin:8px 0">${B.combo.map((m,i)=>`<span class="chip" id="sw${i}" style="font-size:20px;padding:6px 12px;min-width:44px;justify-content:center">?</span>`).join('')}</div>
+  st.innerHTML=`<h2>Runde 2: SWITCH-BATTLE</h2><p id="swinfo"><b>Sterling ist dran.</b> Seine Kombo erscheint unten neben dem Takt-Kreis. Merk sie dir!</p>
   <div class="street" style="max-width:440px;margin:0 auto;padding-top:70px">${streetDeco(B,'switch')}<div id="swcar" class="noanim carlayer">${carArt('sterling',3,null)}</div></div>
-  <div class="row" style="justify-content:center;margin-top:8px"><span class="beatwrap"><span id="beat"></span><span id="bring"></span></span><span id="swnext" hidden></span><span id="swmsg" class="big" style="font-size:24px;min-width:200px"></span></div>
+  <div class="swrow"><span class="beatwrap"><span id="beat"></span><span id="bring"></span></span><span class="swcombo">${B.combo.map((m,i)=>`<span class="chip" id="sw${i}">?</span>`).join('')}</span><span id="swmsg" class="big"></span></div>
   <div class="row" style="justify-content:center;margin-top:10px" id="swpad">${['L','V','H','R'].map(m=>`<button data-mv="${m}" style="font-size:20px;min-width:110px" disabled>${MV[m][1]} ${MV[m][0]}</button>`).join('')}</div>
   <div id="swctl" style="margin-top:12px"></div>`;
   const BEAT=.6,my=token,sc=$('#swcar'),pads=[...document.querySelectorAll('#swpad button')];
   let phase='show',idx=0,t0=0;
-  /* freestyle targets: one arrow per beat, shown next to the ring one beat early and lit on its button.
-     tgt[k] belongs to beat k; a press counts for the nearest beat, once per beat (hit) */
-  const ARR=['L','V','H','R'],tgt=[],hit=new Set();
-  const showT=k=>{const n=$('#swnext'),m=tgt[k];if(!n||!m)return;n.hidden=false;n.textContent=MV[m][1];n.classList.remove('pop');void n.offsetWidth;n.classList.add('pop');pads.forEach(b=>b.classList.toggle('go',b.dataset.mv===m));};
+  /* freestyle: any arrow on the beat scores (Henrik: the lit target arrow was confusing). A press counts for the nearest beat, once per beat (hit) */
+  const ARR=['L','V','H','R'],hit=new Set();
   const msg=s=>{$('#swmsg').textContent=s;};
   const flash=()=>{const b=$('#beat');if(!b)return;b.style.background='var(--pink)';setTimeout(()=>{b.style.background='#fff';},130);};
   /* the ring starts big one beat early and lands on the dot exactly on the beat: press when they meet */
   const ring=()=>{const r=$('#bring');if(!r)return;r.style.animation='none';void r.offsetWidth;r.style.animation=`bring ${BEAT}s linear`;};
   B.combo.forEach((m,i)=>setTimeout(()=>{if(my!==token)return;const c=$('#sw'+i);c.textContent=MV[m][1];c.classList.add('ok');carMove(sc,m);flash();play('kick');play('pssh');msg(MV[m][0].toUpperCase()+'!');},(i+1)*BEAT*1000));
   setTimeout(()=>{if(my!==token)return;B.combo.forEach((m,i)=>{const c=$('#sw'+i);c.textContent='?';c.classList.remove('ok');});
-    sc.innerHTML=carArt('og',q,best.parts,'',S.paint||'lila');$('#swinfo').innerHTML='<b>Du bist dran!</b> Nachmachen mit den Pfeiltasten oder Knöpfen.';msg('');phase='input';pads.forEach(b=>b.disabled=false);
+    sc.innerHTML=carArt('og',q,best.parts,'',S.paint||'lila');$('#swinfo').innerHTML='<b>Du bist dran!</b> Mach Sterlings Kombo nach: Pfeiltasten oder Knöpfe.';msg('');phase='input';pads.forEach(b=>b.disabled=false);
     if(BOT)B.combo.forEach((m,i)=>setTimeout(()=>{if(my===token&&phase==='input')press(Math.random()<BOT.skill?m:pick(['L','V','H','R'].filter(x=>x!==m)));},400+i*450));},(B.combo.length+2)*BEAT*1000);
   /* four beats of count-in (3, 2, 1, LOS!) so the freestyle never starts by surprise */
-  const countIn=()=>{const blind=B.cheat.k==='speaker'&&!B.countered;$('#swinfo').innerHTML='<b>Gleich: FREESTYLE!</b> 5 Sekunden lang: neben dem Ring leuchtet ein <b>Pfeil</b>. Drück genau diesen, wenn der <b>Ring auf den Punkt trifft</b>. Richtiger Pfeil im Takt = +3 Punkte. Falscher Pfeil, zu früh oder zu spät zählt nicht.';
-    ['3','2','1','LOS!'].forEach((n,i)=>setTimeout(()=>{if(my!==token)return;msg(n);if(!blind||i<3){flash();play('kick');if(i<3)ring();}if(i===3){tgt[0]=pick(ARR);showT(0);if(!blind)ring();}},i*BEAT*1000));
+  const countIn=()=>{const blind=B.cheat.k==='speaker'&&!B.countered;$('#swinfo').innerHTML='<b>Gleich: FREESTYLE! 5 Sekunden tanzen.</b> Drück <b>irgendeinen Pfeil</b>, immer wenn der <b>Ring auf den Kreis trifft</b>. Jeder Treffer im Takt = Punkte. Zu früh oder zu spät zählt nicht.';$('#swinfo').classList.add('hot');
+    ['3','2','1','LOS!'].forEach((n,i)=>setTimeout(()=>{if(my!==token)return;msg(n);if(!blind||i<3){flash();play('kick');if(i<3)ring();}if(i===3&&!blind)ring();},i*BEAT*1000));
     setTimeout(()=>{if(my===token)freestyle();},4*BEAT*1000);};
   const freestyle=()=>{phase='free';t0=performance.now();const blind=B.cheat.k==='speaker'&&!B.countered;
-    $('#swinfo').innerHTML=blind?'<b>FREESTYLE:</b> kein Beat! Sterling hat den Lautsprecher sabotiert. Nach Gefühl drücken. <span id="swt"></span>':'<b>FREESTYLE:</b> den <b>leuchtenden Pfeil</b> drücken, wenn der Ring den Punkt trifft! <span id="swt"></span>';
-    let k=0;const tick=()=>{if(my!==token||phase!=='free')return;if(!blind){flash();ring();play('kick');play('hat',BEAT/2);}if(BOT&&Math.random()<BOT.skill)press(tgt[k]||pick(ARR));
-      /* the next arrow appears just after this beat's window closes, so a slightly late press still sees its own arrow */
-      const nk=k+1;tgt[nk]=pick(ARR);setTimeout(()=>{if(my===token&&phase==='free')showT(nk);},140);{const sw=$('#swt');if(sw)sw.textContent=`noch ${Math.max(0,Math.ceil(5-k*BEAT))} s`;}k++;setTimeout(tick,Math.max(0,t0+k*BEAT*1000-performance.now()));};tick();
-    setTimeout(()=>{if(my!==token)return;phase='done';keyAct=null;pads.forEach(b=>{b.disabled=true;b.classList.remove('go');});msg('');{const n=$('#swnext');if(n)n.hidden=true;}
-      $('#swctl').innerHTML=`<p class="big" style="font-size:20px">Kombo ${B.correct}/${B.combo.length} · Freestyle ${B.free}× im Takt</p>${B.free?'':'<p class="muted">Kein Treffer im Freestyle: drück den leuchtenden Pfeil genau dann, wenn der Ring auf den Punkt trifft.</p>'}<button class="pk" data-act="bVerdict">Weiter: Urteil der Straße!</button>`;},5000);};
+    $('#swinfo').innerHTML=blind?'<b>FREESTYLE:</b> kein Beat! Sterling hat den Lautsprecher sabotiert. Nach Gefühl drücken. <span id="swt"></span>':'<b>FREESTYLE:</b> irgendein Pfeil, wenn der Ring den Kreis trifft! <span id="swt"></span>';
+    let k=0;const tick=()=>{if(my!==token||phase!=='free')return;if(!blind){flash();ring();play('kick');play('hat',BEAT/2);}if(BOT&&Math.random()<BOT.skill)press(pick(ARR));
+      {const sw=$('#swt');if(sw)sw.textContent=`noch ${Math.max(0,Math.ceil(5-k*BEAT))} s`;}k++;setTimeout(tick,Math.max(0,t0+k*BEAT*1000-performance.now()));};tick();
+    setTimeout(()=>{if(my!==token)return;phase='done';keyAct=null;pads.forEach(b=>{b.disabled=true;});msg('');$('#swinfo').classList.remove('hot');
+      $('#swctl').innerHTML=`<p class="big" style="font-size:20px">Kombo ${B.correct}/${B.combo.length} · Freestyle ${B.free}× im Takt</p>${B.free?'':'<p class="muted">Kein Treffer im Freestyle: drück einen Pfeil genau dann, wenn der Ring auf den Kreis trifft.</p>'}<button class="pk" data-act="bVerdict">Weiter: Urteil der Straße!</button>`;},5000);};
   const press=m=>{
     if(phase==='input'){const ok=B.combo[idx]===m,c=$('#sw'+idx);c.textContent=MV[B.combo[idx]][1];c.classList.add(ok?'ok':'no');
       if(ok){B.correct++;carMove(sc,m);play('pssh');msg('SAUBER!');}else{play('bad');msg('FALSCH!');}
@@ -1731,7 +1749,6 @@ function switchRound(st,B,best,q){
     else if(phase==='free'){const e=(performance.now()-t0)/1000,p=e%BEAT,d=Math.min(p,BEAT-p),bi=Math.floor(e/BEAT)+(p<BEAT/2?0:1);
       if(d>=.13){msg(p<BEAT/2?'zu spät':'zu früh');return;}
       if(hit.has(bi))return; /* one score per beat: mashing two arrows on one beat counts once */
-      if(tgt[bi]&&tgt[bi]!==m){hit.add(bi);play('bad');msg('falscher Pfeil');return;}
       hit.add(bi);B.free++;carMove(sc,m);play('pssh');pow('#swcar','HOP!',{size:26,fy:.1});msg('ON BEAT! ×'+B.free);}};
   pads.forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(!b.disabled)press(b.dataset.mv);}));
   keyAct=e=>{const m=Object.keys(MV).find(k=>MV[k][2]===e.code);if(!m)return false;if(!e.repeat)press(m);return true;};
@@ -1913,10 +1930,15 @@ if(TEXT){
     return own.slice(0,160);};
   const sig=()=>acts().map(a=>a.label).join('|')+(price()?'|P':'');
   /* run the clock until the game waits for the player again: no mini-game frame pending and the same actions for 1.5 s */
-  const settle=async()=>{let last='',same=0;const r0=VC.real.now();for(let t=0;t<240000&&VC.real.now()-r0<8000;t+=50){ /* backstop: never more than 8 s real time per step */VC.advance(50);await yieldNow();
+  /* fast mode: between clock steps only let promises run (a microtask); hand the page back to the browser once per 200 ms of real time
+     (each hand-back can be slowed down by the browser when nobody touches the page, so fewer is faster).
+     A real yield per step let the browser paint every mini-game frame, which made a 6-week bot run take minutes. */
+  let lastYield=0;const step=async()=>{if(VC.real.now()-lastYield>200){await yieldNow();lastYield=VC.real.now();}else await null;};
+  const settle=async()=>{let last='',same=0;const r0=VC.real.now();for(let t=0;t<240000&&VC.real.now()-r0<8000;t+=50){ /* backstop: never more than 8 s real time per step */VC.advance(50);await step();
       if(t%250!==200)continue; /* reading the screen is the slow part: look every 250 ms of game time */
-      const s=sig(),opening=S.pack&&S.pack.open.length<S.pack.parts.length; /* a crate still turns its cards one by one */
-      if(s&&s===last&&!VC.busy()&&!opening){if((same+=250)>=1500)return;}else same=0;last=s;}};
+      if(VC.busy()||(S.pack&&S.pack.open.length<S.pack.parts.length)){same=0;last='';continue;} /* a mini-game frame is pending or a crate still turns its cards: not waiting yet, skip the read */
+      const s=sig();
+      if(s&&s===last){if((same+=250)>=1500)return;}else same=0;last=s;}};
   /* what you own, on every screen (the same things the Werkbank, Lager, Schaufenster and crew panel show) */
   const pt=p=>`${p.v} (${TIERS[p.tier]})`;
   const setTxt=st=>SK.map(k=>pt(st.parts[k])).join(' / ');
