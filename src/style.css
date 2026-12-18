@@ -562,3 +562,6 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 .vipchip{background:var(--yel)!important;font-weight:bold}.vipno{font-weight:bold;font-size:15px;color:#b3261e}.viphint{background:#fff3c4}
 .okchip{background:#dff7e7!important}
 #stage>.row.still:last-child{position:static} /* swapping is a side option: it must not float over the cards */
+/* block party: hop the car with keys, buttons or a tap on the picture */
+.street.party{cursor:pointer}.partypad{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.partypad button{touch-action:manipulation}.partypad small{font-size:15px;opacity:.75}.partypad #pcount{font-size:18px;min-width:9em}
+@media(max-width:600px){.partypad .pk{flex:1 1 100%;font-size:22px;padding:14px}.partypad .ghost{flex:1 1 40%}.partypad small{display:none}}
