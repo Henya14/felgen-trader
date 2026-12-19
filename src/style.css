@@ -108,7 +108,19 @@ button.go{background:var(--grn);color:#fff}button.bad{background:var(--red);colo
 .chip{display:inline-flex;align-items:center;gap:4px;border:2px solid var(--ink);border-radius:8px;padding:2px 6px;background:#fff;font-size:14px;margin:2px 0}
 .chip.ok{background:#c9f5d6}.chip.no{background:#ffd1d1;text-decoration:line-through}
 .tier{font-weight:bold}
-.bp.picked .bp-front{outline:4px solid #2fbf71;outline-offset:2px}.bp-tick{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);background:#2fbf71;color:#fff;border:2px solid var(--ink);border-radius:9px;padding:0 7px;font:bold 11px system-ui;display:none}.bp.picked .bp-tick{display:block}
+.bp.picked .bp-front{outline:5px solid #2fbf71;outline-offset:1px}
+/* crate: "pick N" is the headline, with one empty place per part you may keep; every open card has a tick circle */
+.bp-goal{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--yel);border:3px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);padding:8px 12px;margin:4px 3px 12px 0;text-align:left}
+.bp-say b{display:block;font:normal 26px/1.15 'Luckiest Guy',Impact,sans-serif;letter-spacing:.6px}.bp-say span{display:block;font-size:15px;line-height:1.3;margin-top:2px}
+.bp-slots{display:flex;gap:8px;flex:none}.bp-slot{width:54px;height:54px;border:3px dashed var(--ink);border-radius:12px;background:rgba(255,255,255,.55);display:grid;place-items:center;font:normal 26px/1 'Luckiest Guy',Impact,sans-serif;color:rgba(22,22,22,.45)}
+.bp-slot.on{border-style:solid;background:#fff;box-shadow:0 0 0 3px #2fbf71;animation:slotin .28s cubic-bezier(.2,1.6,.4,1)}@keyframes slotin{from{transform:scale(.6)}}
+.bp-tick{position:absolute;top:-9px;right:-7px;z-index:2;width:28px;height:28px;border:3px solid var(--ink);border-radius:50%;background:#fff;color:#fff;display:none;place-items:center;font:bold 17px/1 system-ui;pointer-events:none}
+.bp.open .bp-tick{display:grid}.bp-row.gift .bp-tick{display:none}.bp.picked .bp-tick{background:#2fbf71}
+.bp-row.choose:not(.full) .bp:not(.picked) .bp-tick{animation:tickask 1.2s ease-in-out infinite}@keyframes tickask{50%{box-shadow:0 0 0 6px rgba(47,191,113,.55)}}
+.bp-row .bp{transition:opacity .2s}.bp-row.full .bp:not(.picked){opacity:.5}
+#bptake{min-width:250px;min-height:48px;font-size:21px}#bptake.wait{background:#fff;color:var(--ink);border-style:dashed;box-shadow:none}
+@media(max-width:600px){.bp-goal{padding:7px 9px;gap:8px}.bp-say b{font-size:21px}.bp-say span{font-size:14px}.bp-slots{gap:5px}.bp-slot{width:44px;height:44px}.bp-slot svg{width:34px;height:34px}.bp-goal.many{flex-direction:column;align-items:flex-start;gap:6px}}
+@media(prefers-reduced-motion:reduce){.bp-slot.on,.bp-row .bp-tick{animation:none!important}}
 .bp-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 4px}
 .bp{width:98px;height:168px;perspective:600px;cursor:pointer;position:relative}
 .bp-stage{position:relative;min-height:180px}.bp.hidden-card{opacity:0}
@@ -143,7 +155,7 @@ button.go{background:var(--grn);color:#fff}button.bad{background:var(--red);colo
 .tourdim{position:fixed;inset:0;z-index:63;background:rgba(18,8,30,.66);pointer-events:none}
 #tour{position:fixed;left:50%;z-index:66;transform:translateX(-50%);width:min(580px,calc(100vw - 20px));display:flex;gap:12px;align-items:flex-end;background:#fffbe8;border:4px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);padding:12px 14px;transition:top .3s}
 #tour img{height:120px;width:auto;flex:none}#tour p{margin:4px 0 10px;font-size:18px;line-height:1.4}#tour>div{flex:1}#tour b{font-size:15px}
-.tour-hi{animation:tourgrow 1.2s ease-in-out infinite}@keyframes tourgrow{50%{transform:scale(var(--tg,1.05))}}
+.tour-hi{animation:tourgrow 1.2s ease-in-out infinite;transform-origin:center!important}@keyframes tourgrow{50%{transform:scale(var(--tg,1.05))}}
 @media(max-width:600px){#tour img{height:76px}#tour p{font-size:15px}}
 @media (prefers-reduced-motion:reduce){.tour-hi{animation:none}#tourspot{transition:none}}
 .crl{margin:4px 0 10px;padding-left:18px;font-size:14px;line-height:1.45}.crl li{margin:2px 0}.crl a{color:#7a1fd1}
@@ -671,3 +683,9 @@ svg.ico{display:inline-block;flex:none;width:1.3em;height:1.3em;vertical-align:-
 #title .t-tap{align-self:center;font-family:'Luckiest Guy',Impact,sans-serif;font-size:17px;color:var(--yel);-webkit-text-stroke:3px #000;paint-order:stroke fill;animation:fadein .4s 1s both}
 /* wishes: one pink badge, the same as beside the workbench rows (.bkw) */
 .chip.wish{border-color:#ff3fa4;background:#fff5fb;border-radius:9px;font-weight:bold;text-decoration:none}.chip.wish.ok{border-color:#1f9e4f;background:#e6f8ec}.chip.wish.no{border-color:#b3261e;background:#fdeaea}
+/* beat: one panel says what comes next; while dancing it becomes one line plus the buttons, at the same height so nothing jumps */
+.bready{margin:10px 3px 14px 0;padding:10px 14px 14px;background:#fff6d6;border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink)}.bready.ok{background:#c9f5d9}
+.bready h3{margin:0 0 4px;font-size:24px}.bready .bsay{font-size:18px;margin:4px 0 10px}.bready .bhow{font-size:16px}.bready .bhow li{background:#fff}.bready .row{align-items:center;margin-top:12px}
+.bnow{margin:10px 0;padding:8px 14px;border:3px solid var(--ink);border-radius:12px;background:#ffd7ec;font-size:17px}.bnow.prac{background:#bfe9ff}.bnow b{font:normal 20px 'Luckiest Guy',Impact,sans-serif;margin-right:6px}
+@media(max-width:600px){.bready{padding:8px 10px 12px}.bready h3{font-size:20px}.bready .bsay{font-size:16px;margin:2px 0 8px}.bready .bhow{font-size:15px}.bready .row button{flex:1 1 100%}.bnow{font-size:15px;padding:6px 10px;margin:8px 0}#stage:has(.bready)>.wishrow,#stage:has(.bready)>.est{display:none}}
+#bjudge.count{font-size:56px;top:84px}
