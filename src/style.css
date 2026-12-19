@@ -647,5 +647,6 @@ button.mp{font-family:inherit;font-weight:normal;color:var(--ink);text-align:lef
 .pracbar{margin:8px 0;padding:8px 14px;border:3px solid var(--ink);border-radius:12px;background:#bfe9ff;font-size:18px}.pracbar b{font:22px 'Luckiest Guy',Impact,sans-serif;margin-right:6px}
 .pracbar.res{background:#fff3c4}.pracbar.ok{background:#c9f5d9}.bhow[hidden],.turnbar[hidden]{display:none}
 @media(max-width:600px){.bag{padding:8px 10px;gap:4px 10px}.bag-t{flex:1 1 150px}.bag-t b{font-size:23px}.bag-t span{font-size:16px}.bag-ic svg{width:70px;height:auto}.bag-b{width:100%}.bag-b .pk{flex:1;font-size:22px}.pracbar{font-size:16px;padding:6px 10px}.pracbar b{font-size:18px}}
-@media(max-width:600px){#stage:has(.bprac)>h2{display:none}#stage:has(#hopreal){display:flex;flex-direction:column}#stage:has(#hopreal)>.bhow{order:9}} /* phone: car and pump button first, the steps below */
-#pracctl .row{margin-bottom:12px}#hopreal{margin-top:10px}
+@media(max-width:600px){#stage:has(.bprac)>h2{display:none}#stage:has(.bprac):has(#hst){display:flex;flex-direction:column}#stage:has(.bprac):has(#hst)>.bhow{order:9}} /* phone: car and pump button first, the steps below */
+.pracbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;margin:10px 0 14px}.pb-t{flex:1 1 260px}.pb-b{display:flex;gap:12px}.pb-b button{font-size:20px;padding:12px 18px}
+@media(max-width:600px){.pb-t{flex-basis:100%}.pb-b{width:100%}.pb-b button{flex:1;font-size:17px;padding:12px 6px}}

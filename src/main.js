@@ -461,6 +461,8 @@ const raceDay=()=>!!S.house&&S.week===S.house.w&&S.day===0;
    Only Ivy polishes up to Bling, so she has time every evening while the cup is with us. On race day VIPs take Sauber: that day was planned
    before anybody could book Ivy for it. One rule (minQ) for chips, buttons and actions. Customers from older saves have no purse: they take everything. */
 const VIPPAY=1.8,PURSE=[1,1.4,2],PURSETXT=['💰 knapp','💰💰 normal','💰💰💰 dick'];
+/* The car tells the wallet: rust bucket = tight, clean car = normal, tuned car = fat (VIPs: 4). Same order as PURSE. */
+const CARLV=[[0],[1,2],[3]],CARTXT=['Rostlaube','Gepflegtes Auto','Getuntes Auto'];
 const rollPurse=()=>{const r=Math.random();return S.week===1?(S.day===0?(r<.6?0:1):r<.5?0:r<.92?1:2):r<.4?0:r<.82?1:2;}; /* the first day knows no fat wallets: there is nothing to serve them with yet */
 const minQ=c=>!c?0:c.vip?(raceDay()?2:3):c.purse||0,tooPoor=(c,q)=>q<minQ(c);
 /* morning: the VIP of the day, while there is still time to polish */
@@ -486,7 +488,7 @@ function todaysOrders(){const k=S.week+'-'+S.day;if(S.orders&&S.orders.k===k)ret
   const at=list[0]&&list[0].vip?1:0,back=(S.back||[]).slice(0,list.length-at);S.back=[];list.splice(at,back.length,...back);
   S.orders={k,list};return S.orders.list;}
 /* Budget in words, plus what a matching clean set would roughly bring (base x 1.44 for all wishes met at "Sauber"). */
-const budgetTxt=c=>{const ref=c.ref||TYPES[c.type].budget*weekMult(),r=c.budget/ref,w=c.purse!=null?PURSETXT[c.purse]:r>1.5?PURSETXT[2]:r<.95?PURSETXT[0]:PURSETXT[1];return `Geldbeutel: <b>${w}</b> · ein passender Satz in <i>${TIERS[Math.max(2,minQ(c))]}</i> bringt etwa ${money(r10(c.budget*1.44*QMULT[Math.max(2,minQ(c))]))}`;};
+const budgetTxt=c=>{const ref=c.ref||TYPES[c.type].budget*weekMult(),r=c.budget/ref,w=c.purse!=null?PURSETXT[c.purse]:r>1.5?PURSETXT[2]:r<.95?PURSETXT[0]:PURSETXT[1];return `${c.vip?'🚗 VIP-Schlitten, ':c.purse!=null?`🚗 ${CARTXT[c.purse]}, `:''}Geldbeutel: <b>${w}</b> · ein passender Satz in <i>${TIERS[Math.max(2,minQ(c))]}</i> bringt etwa ${money(r10(c.budget*1.44*QMULT[Math.max(2,minQ(c))]))}`;};
 /* After mounting: what this set is worth to this customer, before beat and talk change it. */
 const warnTxt=c=>`${claimP(c.m)?` <b class="risk">⚠️ ${Math.round(claimP(c.m)*100)} % Risiko, dass ${c.fem?'sie':'er'} morgen reklamiert. Und ${c.fem?'sie':'er'} erzählt’s rum: morgen zahlen alle etwas weniger.</b>`:''}`;
 const setTxt=c=>{const ok=c.m.c.filter(x=>x.ok).length;return `Dieser Satz (passt ${ok}/${c.m.c.length}, ${TIERS[c.q]}) bringt ohne Show um die <b>${money(c.baseHint||r10(c.base))}</b>, mit gutem Beat und Sprüchen bis etwa <b>${money(r10((c.baseHint||c.base)*1.6))}</b>.${warnTxt(c)}`;};
@@ -913,7 +915,7 @@ function genCustomer(vip){
   const old={};SK.forEach(k=>old[k]=mkPart(k,null,0,false));
   if(day1()&&!vip)Object.assign(wish,{stern:'Wire',size:'13"',finish:'Chrom',lippe:null,spinner:false}); /* the very first customer wants the set that is already in the Lager: the first sale simply works */
   const name=ART==='gemini'?who.name:vip?pick(VIPS):pick(NAMES);
-  return {purse,ref:T.budget*weekMult(),carLv:vip?4:pick([0,0,1,1,2,3]),paint:pick(Object.keys(PAINTS)),vip:!!vip,fem:!!who.fem,name,fig:who.f,type:tk,wish,budget:b,patience:3,step:'arrive',set:null,old,oldLv:Math.random()<.5?0:1,msg:who.hi||(vip?'Ich hab gehört, hier steht der Pimp-Cup. Ich kauf nur bei Champions. Geld spielt keine Rolle.':T.hi)};
+  return {purse,ref:T.budget*weekMult(),carLv:vip?4:pick(CARLV[purse]),paint:pick(Object.keys(PAINTS)),vip:!!vip,fem:!!who.fem,name,fig:who.f,type:tk,wish,budget:b,patience:3,step:'arrive',set:null,old,oldLv:Math.random()<.5?0:1,msg:who.hi||(vip?'Ich hab gehört, hier steht der Pimp-Cup. Ich kauf nur bei Champions. Geld spielt keine Rolle.':T.hi)};
 }
 const wishSlots=w=>{const o={stern:w.stern};if(w.lippe)o.lippe=w.lippe;o.size=w.size;o.finish=w.finish;if(w.spinner)o.cap='Spinner';return o;};
 function matchInfo(set,w){const c=[{k:'Stern: '+w.stern,ok:set.parts.stern.v===w.stern},{k:'Größe: '+w.size,ok:set.parts.size.v===w.size},{k:'Finish: '+w.finish,ok:set.parts.finish.v===w.finish}];
@@ -1663,6 +1665,7 @@ const TS={
  lager:['.lager-row','Hier stehen deine fertigen Sätze.'],
  shop:['#left .shop','Hier steht der Pimp-Cup, wenn du ihn gewinnst. Dann kommen reiche VIP-Kunden.'],
  open:['[data-act=open]','Ein Satz Felgen ist schon fertig. <b>Mach den Laden auf!</b>'],
+ car:['.duo .carbox','Schau aufs Auto! <b>Rostlaube: wenig Geld. Schickes Auto: viel Geld</b>, aber dann müssen auch die Teile gut sein.'],
  bubble:['.dcust','Das will der Kunde. Je mehr passt, desto mehr zahlt er. <b>„Egal“ heißt: Nimm, was du willst.</b>'],
  fetch:['[data-act=fetch]','Hier geht’s zu deinen Felgen.'],
  away:['#stage [data-act=away]','Passt gar nichts? Schick ihn weg, er kommt morgen wieder. Aber nur einmal.'],
@@ -1696,7 +1699,7 @@ const TS={
 const TOURS={
  tour1:{s:['hud','open'],also:['morning']},
  tue:{s:['market','teile']},
- tour2:{s:['bubble','fetch'],also:['arrive']},
+ tour2:{s:['bubble','car','fetch'],also:['arrive']},
  tour3:{s:['order','bk','build']},
  risk:{s:['risk']},back:{s:['back']},gossip:{s:['gossip']},
  eil:{s:['eil']},keller:{s:['keller']},
@@ -1709,7 +1712,7 @@ const TOURS={
  bounce:{s:['bcheat']}};
 /* "?" buttons: which steps a part of the page replays */
 const QH={vibes:['vibes'],market:['market'],lager:['lager','lagerc','risk'],bench:['bk','order','risk','eil','keller','build'],shop:['shop'],teile:['teile'],gossip:['gossip'],
- cust:['back','bubble','fetch','away'],beat:['blane','bpad','bgo'],talk:['thead','tcards','tswap'],price:['price','offer'],
+ cust:['back','bubble','car','fetch','away'],beat:['blane','bpad','bgo'],talk:['thead','tcards','tswap'],price:['price','offer'],
  crew:['crew'],resp:['resp'],batt:['batt'],bounce:['bstreet','bcheat','bstart']};
 const qh=k=>`<button class="qh" data-act="qh" data-id="${k}" title="Pops, erklär mal">?</button>`;
 const vis=sel=>{const e=document.querySelector(sel);return !!e&&e.getClientRects().length>0;};
@@ -1821,6 +1824,7 @@ function renderStage0(){
   if(c.step==='arrive'&&VIEW==='build'){
     st.innerHTML=`<div class="cstrip">${ART==='gemini'?custImg(c,'stripfig'):''}<div class="strip-txt"><h2 style="margin:0">Felge für ${c.name}</h2><p class="muted" style="margin:2px 0 0">${S.sets.length?'Nimm den fertigen Satz oder tipp':'Tipp'} in jeder Zeile ein Teil an. ♥ = das will er.</p></div></div>
     <div class="row"><button class="ghost" data-act="back">← Zurück zum Kunden</button><button class="ghost" data-act="away">${c.back?`🙅 Nochmal wegschicken (für immer${minQ(c)?'':', −1 ✊'})`:'🙅 Wegschicken: kommt morgen wieder'}</button></div>`;return;}
+  if(!c.vip&&c.purse!=null&&c.carLv!=null&&!CARLV[c.purse].includes(c.carLv))c.carLv=CARLV[c.purse][0]; /* customers rolled before the car told the wallet, and lab customers with a lowered purse */
   const lv=c.carLv!=null?c.carLv:c.set?Math.max(c.q,c.oldLv):c.oldLv, rim=c.set?c.set.parts:null; // the car stays his car; only the rims change
   const any=SK.filter(k=>!wishSlots(c.wish)[k]).map(k=>` <span class="chip any">${SLOTS[k][0]}: egal</span>`).join('');
   const chips=c.m?c.m.c.map(x=>`<span class="chip ${x.ok?'ok':'no'}">${x.ok?'✓':'✗'} ${x.k}</span>`).join(' '):minChip(c)+' '+Object.entries(wishSlots(c.wish)).map(([k,v])=>{const h=ownCount(k,v);return `<span class="chip">${k==='cap'?'Spinner!':SLOTS[k][0]+': '+v} <b class="own ${h?'':'none'}">${h?`hast ${h}`:'fehlt'}</b></span>`;}).join(' ')+any;
@@ -1830,11 +1834,11 @@ function renderStage0(){
   if(c.step==='spin'){
     if(c.spinRes){h+=`<h3>Hydraulik-Beat</h3><div class="bres">${c.spinRes}</div>${TEXT||BOT?'<div class="row"><button class="pk" data-act="toHaggle">Weiter: Feilschen!</button></div>':''}`;st.innerHTML=h;if(!(TEXT||BOT))beatOver(c);return;}
     const pr=learn('beat');
-    h+=`${pr?pracBar('beat'):''}<h3>Hydraulik-Beat ${qh('beat')} <span class="blv" title="Tempo"${pr?' hidden':''}>${'🔥'.repeat(beatL()+1)}<i>${'🔥'.repeat(BLVL.length-1-beatL())}</i></span></h3>
+    h+=`${pr?pracBar('beat',`<button class="${PRAC&&PRAC.ok?'ghost':'go'}" id="bgo">${PRAC?'🔁 Nochmal üben':'▶ Üben'}</button>`):''}<h3>Hydraulik-Beat ${qh('beat')} <span class="blv" title="Tempo"${pr?' hidden':''}>${'🔥'.repeat(beatL()+1)}<i>${'🔥'.repeat(BLVL.length-1-beatL())}</i></span></h3>
     <div class="beatlane" id="blane"><i class="bline"></i><div id="bnotes"></div></div><span id="bjudge"></span>
     <ol class="bhow"><li><b>Lass ${c.fem?'ihr':'sein'} Auto tanzen!</b> Die Zeichen laufen nach links.</li><li>Trifft eins die <b>gelbe Linie</b>, drück <b>genau dann</b> den Knopf mit demselben Zeichen.</li><li>${pr?'Erst <b>üben</b>, dann in echt. Da gibt’s für gute Treffer <b>mehr Geld</b>.':`Ab <b>80 % Treffern</b> zahlt ${c.fem?'sie':'er'} mehr. Daneben drücken kostet Punkte.`}</li></ol>
     <div class="row" id="bpad">${BPADS()}</div>
-    <div class="row bstart">${pr?pracBtns('beat',`<button class="${PRAC&&PRAC.ok?'ghost':'go'} big-next" id="bgo">${PRAC?'🔁 Nochmal üben':'▶ Üben'}</button>`):'<button class="go big-next" id="bgo">▶ Beat starten</button><button class="ghost" data-act="bskip">⏩ Überspringen (kein Bonus)</button>'}</div>`;st.innerHTML=h;
+    ${pr?'':'<div class="row bstart"><button class="go big-next" id="bgo">▶ Beat starten</button><button class="ghost" data-act="bskip">⏩ Überspringen (kein Bonus)</button></div>'}`;st.innerHTML=h;
     /* the lane hangs in the sky of the stage, right above the dancing car, so eyes stay on one spot */
     {const sc=st.querySelector('.duo'),ln=$('#blane');if(sc&&ln)sc.append(ln,$('#bjudge'));}
     beatTest(c,pr);return;}
@@ -1890,9 +1894,10 @@ const beatL=()=>clamp(S.beatL??(S.stats&&S.stats.sold?1:0),0,BLVL.length-1);
 const LEARN=['beat','hop','switch'];
 const learn=k=>!BOT&&!S.tips['p_'+k]&&(!LAB||!!LABO.ueb);
 let PRAC=null; /* result of the last practice round: {k, txt, ok} */
-const pracBtns=(k,again)=>{const p=PRAC&&PRAC.k===k?PRAC:null;return `${again}<button class="${p&&p.ok?'go':p?'pk':'ghost'} big-next" data-act="real" data-id="${k}">${p?'🔥 Jetzt in echt!':'Ohne Übung starten'}</button>`;};
-/* one bar, one place: first it says that nothing counts, after a round it holds the result, so nothing below it moves */
-const pracBar=k=>{const p=PRAC&&PRAC.k===k?PRAC:null;return `<div class="pracbar${k==='beat'?'':' bprac'}${p?p.ok?' ok':' res':''}">${p?p.txt:'🎓 <b>Übung</b> Hier zählt nichts. Üb, so oft du willst!'}</div>`;};
+const pracBtns=(k,again)=>{const p=PRAC&&PRAC.k===k?PRAC:null;return `${again}<button class="${p&&p.ok?'go':p?'pk':'ghost'}" data-act="real" data-id="${k}">${p?'🔥 Jetzt in echt!':'Ohne Übung starten'}</button>`;};
+/* one bar, one place in all three games: left it says that nothing counts (after a round: the result), right are the buttons,
+   away from the ones you play with. btn = the practice button of this game. */
+const pracBar=(k,btn)=>{const p=PRAC&&PRAC.k===k?PRAC:null;return `<div class="pracbar${k==='beat'?'':' bprac'}${p?p.ok?' ok':' res':''}"><div class="pb-t">${p?p.txt:'🎓 <b>Übung</b> Hier zählt nichts. Üb, so oft du willst!'}</div><div class="pb-b">${pracBtns(k,btn||'')}</div></div>`;};
 const PRACBEAT={n:8,tempo:.85,half:0,perf:.08,good:.16};
 function beatTest(c,prac){
   const my=token,lv=beatL(),LV=prac?PRACBEAT:BLVL[lv],N=LV.n+(c.vip&&!prac?4:0),BPM=TUNE.bpm*LV.tempo,SPB=60/BPM,LEAD=4,q=c.q;
@@ -2031,13 +2036,13 @@ function hopRound(st,B,best,q,prac){const oil=B.cheat.k==='oil'&&!B.countered;
   <div style="position:relative;width:46px;height:230px;border:3px solid var(--ink);border-radius:8px;background:#fff;overflow:hidden"><div id="hbar" style="position:absolute;bottom:0;left:0;right:0;background:var(--pink);height:0"></div><div id="hbest" style="position:absolute;left:0;right:0;height:4px;background:#d99a00;bottom:0"></div><div style="position:absolute;left:0;right:0;height:4px;background:var(--red);bottom:${(B.rivalHop/90*100).toFixed(1)}%"></div></div>
   <div style="min-width:160px"><div class="big" style="font-size:20px"${prac?' hidden':''}>Zeit <span id="ht">12.0</span> s</div><div class="big" style="font-size:20px"><span id="hh" hidden>0</span>Du <span id="hb">0</span> Zoll</div><div class="big" style="font-size:20px;color:var(--red)">Sterling ${B.rivalHop} Zoll</div><div class="hleg" style="margin-top:6px">🔥 Voll = <b>Schlauch platzt!</b></div><div class="track" style="height:16px"><div id="heatf" style="position:absolute;top:0;bottom:0;left:0;width:0;background:#ffb300"></div></div></div></div>
   <div class="swingm"><div class="swl"><span>▼ Front unten</span><span>Front oben ▲</span></div><div class="swtrack"><i id="hzone"></i><b id="hneedle"></b></div></div>
-  <div id="hopctl" style="margin-top:10px">${prac?`<button class="hold" id="pumpb">PUMPEN!${kb(' (Leertaste)')}</button>`:'<button class="hold" id="pumpb" disabled>🎤 Sterling ist dran: schau, wann er pumpt</button>'}</div>${prac?`<div class="row" id="hopreal">${pracBtns('hop','')}</div>`:''}`;
+  <div id="hopctl" style="margin-top:10px">${prac?`<button class="hold" id="pumpb">PUMPEN!${kb(' (Leertaste)')}</button>`:'<button class="hold" id="pumpb" disabled>🎤 Sterling ist dran: schau, wann er pumpt</button>'}</div>`;
   const W=2*Math.PI*1.05,K=W*W,Cd=.35,m=HOPM[q]*(1+.12*S.batt)*hopBonus(best),perPump=15,cool=oil?10:14,my=token,fxe=$('#hfx'),myCar=$('#hc').innerHTML;let car,fws,demo=!prac,dT=0,wow=false;
   const hz=$('#hzone'),hn=$('#hneedle');let amp=0;
   const setCar=h=>{$('#hc').innerHTML=h;car=$('#hc .body');fws=document.querySelectorAll('#hc .wf,#hc .cylf'); /* the front cylinder stands on the front axle: it rises with the wheel, or it stays on the street like a barrel */car.style.transformOrigin=pivAt(car,'V');};
   setCar(prac?myCar:carSVG('sterling',3,LUXRIM));
   /* practice: the line above the car says what just happened, and the real button lights up once you beat Sterling's line */
-  const tell=(t,ok)=>{const b=$('#hturn');b.innerHTML=t;if(ok){const g=$('#hopreal button');g.className='go big-next';g.textContent='🔥 Jetzt in echt!';}};
+  const tell=(t,ok)=>{const b=$('#hturn');b.innerHTML=t;if(ok){const g=$('.pracbar button');g.className='go';g.textContent='🔥 Jetzt in echt!';}};
   /* Sterling's turn is over: he climbs out of the car into the crowd, and only now the oil lands on your lane */
   const endDemo=()=>{if(!demo)return;demo=false;$('#hst').classList.remove('rivturn');$('#hoptrick')?.classList.add('on');if(oil)pow('#hst .oil','PLATSCH!',{size:34,fy:0,delay:900,color:'#b98cff'});setCar(myCar);y=0;v=0;peak=0;const pb=$('#pumpb');pb.disabled=false;pb.textContent='PUMPEN!'+kb(' (Leertaste)');const tb=$('#hturn');tb.className='turnbar you';tb.textContent='👉 DU! Drück, wenn der Zeiger im Grünen ist';pow('#hc','JETZT DU!',{size:34,fy:0});play('fanfare');};
   let y=0,v=0,heat=0,t=12,running=false,over=false,last=performance.now(),fxT=0,peak=0,botIn=false,botT=-1;
@@ -2078,7 +2083,7 @@ function hopRound(st,B,best,q,prac){const oil=B.cheat.k==='oil'&&!B.countered;
 }
 /* Round 2: Sterling's car shows a combo, you copy it from memory, then 5 seconds of freestyle on the beat. */
 function switchRound(st,B,best,q,prac){const again=PRAC&&PRAC.k==='switch';
-  st.innerHTML=`<h2>Runde 2: NACHTANZEN</h2>${prac?pracBar('switch')+`<ol class="bhow"${again?' hidden':''}><li>Sterling zeigt dir Moves. <b>Merk sie dir!</b></li><li>Drück <b>dieselben Moves</b> in derselben Reihenfolge.</li><li>Dann im Takt: <b>irgendein Pfeil</b>, wenn der Ring den Kreis trifft.</li></ol><div id="pracctl">${again?'':`<div class="row">${pracBtns('switch','<button class="go big-next" id="swgo">▶ Üben</button>')}</div>`}</div>`:bScore(B,1,1)}${SND.on?'':'<button class="pk" id="swsnd" data-act="snd">🔇 Ton an: hier gibt ein Metronom den Takt vor</button>'}<div id="swinfo" class="turnbar riv"${prac&&!again?' hidden':''}>👀 Merk dir Sterlings Moves!</div>
+  st.innerHTML=`<h2>Runde 2: NACHTANZEN</h2>${prac?pracBar('switch','<button class="go" id="swgo">▶ Üben</button>')+`<ol class="bhow"${again?' hidden':''}><li>Sterling zeigt dir Moves. <b>Merk sie dir!</b></li><li>Drück <b>dieselben Moves</b> in derselben Reihenfolge.</li><li>Dann im Takt: <b>irgendein Pfeil</b>, wenn der Ring den Kreis trifft.</li></ol>`:bScore(B,1,1)}${SND.on?'':'<button class="pk" id="swsnd" data-act="snd">🔇 Ton an: hier gibt ein Metronom den Takt vor</button>'}<div id="swinfo" class="turnbar riv"${prac&&!again?' hidden':''}>👀 Merk dir Sterlings Moves!</div>
   ${B.cheat.k==='speaker'?trickCard(B):''}<div class="street rivturn" id="swst" style="max-width:440px;margin:0 auto;padding-top:70px">${streetDeco(B,'switch')}<div id="swcar" class="noanim carlayer">${carArt('sterling',3,LUXRIM)}</div></div>
   <div class="swrow"><span class="beatwrap"><span id="beat"></span><span id="bring"></span></span><span class="swcombo">${B.combo.map((m,i)=>`<span class="chip" id="sw${i}">?</span>`).join('')}</span><span id="swmsg" class="big"></span></div>
   <div class="row" style="justify-content:center;margin-top:10px" id="swpad">${['L','V','H','R'].map(m=>`<button data-mv="${m}" style="font-size:20px;min-width:110px" disabled>${MV[m][1]} ${MV[m][0]}</button>`).join('')}</div>
@@ -2097,7 +2102,7 @@ function switchRound(st,B,best,q,prac){const again=PRAC&&PRAC.k==='switch';
     $('#swst').classList.remove('rivturn');sc.innerHTML=famCar(q,best.parts);$('#swinfo').className='turnbar you';$('#swinfo').innerHTML='👉 DU! Drück dieselben Moves';msg('');phase='input';pads.forEach(b=>b.disabled=false);
     if(BOT)B.combo.forEach((m,i)=>setTimeout(()=>{if(my===token&&phase==='input')press(Math.random()<BOT.skill?m:pick(['L','V','H','R'].filter(x=>x!==m)));},400+i*450));},(B.combo.length+2)*BEAT*1000);};
   /* the first practice round waits for a click, so there is time to read */
-  if(prac&&!again)$('#swgo').addEventListener('click',()=>{$('#pracctl').innerHTML='';$('#stage .bhow').hidden=true;$('#swinfo').hidden=false;show();});else show();
+  if(prac&&!again)$('#swgo').addEventListener('click',()=>{$('.pb-b').style.visibility='hidden';$('#stage .bhow').hidden=true;$('#swinfo').hidden=false;show();});else{if(prac)$('.pb-b').style.visibility='hidden';show();}
   /* four beats of count-in (3, 2, 1, LOS!) so the freestyle never starts by surprise */
   const countIn=()=>{const blind=B.cheat.k==='speaker'&&!B.countered;$('#swinfo').innerHTML=blind?'🔇 Kein Ton! Drück irgendeinen Pfeil, <b>zähl den Takt im Kopf</b>':'🎵 Jetzt im Takt! Drück <b>irgendeinen Pfeil</b>, wenn der Ring den Kreis trifft';$('#swinfo').classList.add('hot');
     const c0=performance.now();play('metro',BEAT,Math.floor(5/BEAT)+1,blind);
@@ -2109,7 +2114,7 @@ function switchRound(st,B,best,q,prac){const again=PRAC&&PRAC.k==='switch';
       {const sw=$('#swt');if(sw)sw.textContent=`noch ${Math.max(0,Math.ceil(5-k*BEAT))} s`;}k++;setTimeout(tick,Math.max(0,t0+k*BEAT*1000-performance.now()));};tick();
     setTimeout(()=>{if(my!==token)return;phase='done';keyAct=null;pads.forEach(b=>{b.disabled=true;});msg('');$('#swinfo').hidden=true;
       if(prac){const ok=B.correct>=2&&B.free>=3;PRAC={k:'switch',ok,txt:`<b>${B.correct} von ${B.combo.length} Moves richtig, ${B.free}× im Takt!</b> ${ok?'Du hast den Dreh raus.':B.free<3?'Drück genau dann, wenn der Ring den Kreis trifft.':'Sag die Moves leise mit, dann merkst du sie dir.'}`};
-        $('.pracbar').outerHTML=pracBar('switch');$('#pracctl').innerHTML=`<div class="row">${pracBtns('switch',`<button class="${ok?'ghost':'go'} big-next" data-act="pagain">🔁 Nochmal üben</button>`)}</div>`;$('#pracctl').scrollIntoView({block:'center',behavior:'smooth'});return;}
+        $('.pracbar').outerHTML=pracBar('switch',`<button class="${ok?'ghost':'go'}" data-act="pagain">🔁 Nochmal üben</button>`);$('.pracbar').scrollIntoView({block:'center',behavior:'smooth'});return;}
       $('#bscore').outerHTML=bScore(B,1,2);
       $('#swctl').innerHTML=`<p class="big" style="font-size:20px">Moves ${B.correct}/${B.combo.length} richtig · ${B.free}× im Takt</p>${B.free?'':'<p class="muted">Im Takt heißt: genau dann drücken, wenn der Ring den Kreis trifft.</p>'}<button class="pk" data-act="bVerdict">Weiter: Urteil der Straße!</button>`;},5000);};
   const press=m=>{
