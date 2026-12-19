@@ -658,11 +658,12 @@ svg.ico{display:inline-block;flex:none;width:1.3em;height:1.3em;vertical-align:-
 #title .t-snd{position:absolute;top:12px;right:14px;display:flex;gap:8px}#title .t-snd button{position:relative;font-size:18px;width:46px;height:44px;padding:0}
 #title .t-snd button.off::after{content:'';position:absolute;left:50%;top:50%;width:62%;height:3px;border-radius:2px;background:#e0182d;box-shadow:0 0 0 1.5px #fff;transform:translate(-50%,-50%) rotate(-40deg)}
 #title .t-road{flex:none;display:flex;justify-content:center;align-items:flex-end;gap:12px;padding:0 8px 10px;background:linear-gradient(transparent 62%,#000 62%,#000 calc(62% + 3px),#3b3b46 calc(62% + 3px))}
-#title .t-road img{height:clamp(110px,24vh,210px);width:auto}#title .t-car{width:min(300px,44vw,42vh)}#title .t-car svg{display:block;width:100%;height:auto}
+/* real proportions: --h is how tall a person is, the car is about three times as long */
+#title .t-road{--h:min(24vh,210px,21vw)}#title .t-road img{height:var(--h);width:auto;flex:none}#title .t-car{width:calc(var(--h)*3);flex:none;position:relative;z-index:1}#title .t-car svg{display:block;width:100%;height:auto}
 @media(prefers-reduced-motion:reduce){#title .t-car *{animation:none!important}}
 /* laptop with little height: buttons beside the name */
 @media(min-width:800px) and (max-height:760px){#title .t-in{display:grid;grid-template-columns:auto 360px;column-gap:56px;justify-content:center;align-content:center}#title .t-sub{grid-column:1;margin:0}#title h1{align-self:end}#title .t-btns{grid-column:2;grid-row:1/span 2}}
-@media(max-width:600px){#title .t-road{gap:0;padding:0 4px 10px}#title .t-road img{height:min(24vh,34vw)}#title .t-car{width:52vw;flex:none}}
+@media(max-width:600px){#title .t-road{--h:min(24vh,28vw);gap:0;padding:0 0 10px}#title .t-road img{margin:0 calc(var(--h)*-.4) calc(var(--h)*.12)}} /* phone: the two stand behind the car's ends */
 /* pause menu (☰ in the game): same column of buttons as the main menu */
 #modal #mbox.pausebox{width:min(380px,100%);overflow:auto}#mbox.pausebox .mscroll{flex:none;overflow:visible;padding:20px 16px 0;text-align:center;border:0}#mbox.pausebox h2{font-size:40px;margin:0;color:var(--pink);-webkit-text-stroke:3px #000;paint-order:stroke fill;text-shadow:3px 3px 0 #00e5ff;transform:rotate(-3deg)}
 #modal #mbox.pausebox>.row:last-child{position:static;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0!important;padding:18px 20px 22px;border:0;background:none}
