@@ -1183,7 +1183,7 @@ const ACT={
     const p=mkPart(k,pick(SLOTS[k][1]),0,false);p.keller=true;S.parts.push(p);S.sel[k]=p.id;BK.flash=p.id;
     play('bonk1');say('pops','Hier, aus meinem Keller. Nicht fragen, woher. Und nicht anfassen ohne Handschuhe.');renderAll();},
   /* Each of these takes the item out of its old place before anything else, so a double click can't sell or move it twice. */
-  sellpart(id){if(S.phase!=='morning'||Date.now()-(BK.pickT||0)<600)return;BK.pickT=Date.now(); /* a double click must not sell the next part that slides under the mouse */const i=S.parts.findIndex(x=>x.id==id);if(i<0)return;const p=S.parts[i],v=partSell(p);if(!v||p.hidden)return;
+  sellpart(id){if(S.phase!=='morning'||Date.now()-(BK.pickT||0)<600)return;BK.pickT=Date.now(); /* a double click must not sell the next part that slides under the mouse */const i=S.parts.findIndex(x=>x.id==id);if(i<0)return;const p=S.parts[i],v=partSell(p);if(!v)return;
     S.parts.splice(i,1);if(S.sel[p.slot]===p.id)S.sel[p.slot]=null;S.cash+=v;pow('#bench',`+${v} $`,{size:26,color:'#2fbf71'});play('cash');renderAll();},
   back(){VIEW='scene';render();scrollTo({top:0,behavior:'smooth'});},
   eil(k){const c=S.customer;if(S.phase!=='customer'||!c||c.step!=='arrive'||eilUsed(c,k))return;const v=wishSlots(c.wish)[k],cost=eilCost();if(!v||S.cash<cost)return;
@@ -1596,7 +1596,7 @@ function deal(price,isCounter){const c=S.customer;c.price=price;const f=price/c.
   if(S.crew.cousine&&f<=.7&&!isCounter)say('cousine','Du VERSCHENKST das?! Ich hätte das Doppelte rausgeholt!','angry');else if(S.crew.cousine)S.moods.cousine='money';
   pow('.custfig','KA-CHING!',{size:42});pow('#hud span','+'+money(all),{color:'#2fbf71',fy:1.4,size:28,delay:250});play('cash');if(d)pow('.custfig','✊ +'+d,{color:'#ffd23f',size:34,fy:.55,delay:700});
   if(!kel)leaveBag(c,price); /* every buyer leaves his old rims; free Keller parts don't buy an Altsatz */
-  if(Math.random()<clamp(.05+S.respekt*.02,0,.3)){const p=mkPart(pick(SK),null,rollTier(.2),true);S.parts.push(p);c.bonus=p;}
+  if(Math.random()<clamp(.05+S.respekt*.02,0,.3)){const p=mkPart(pick(SK),null,rollTier(.2),false);S.parts.push(p);c.bonus=p;}
   c.step='done';c.respD=d;renderAll();}
 
 /* ---------- meter (spin test + bounce) ---------- */

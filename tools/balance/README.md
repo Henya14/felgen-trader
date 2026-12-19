@@ -7,3 +7,4 @@
 - Try one setting by hand: `?text&bal=gamble:1.2,odds:.05`. Normal players always get the built-in values.
 
 Rows belong to the game as it was when they were played (2026-12-18). After a bigger rule change, collect a new file instead of adding to this one.
+- **Too pessimistic:** these games were played before 2026-12-19, when the robot read amounts from 1.000 $ up wrong and sold its best rims for 10 $. Collect a new file before drawing conclusions from them.

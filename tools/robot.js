@@ -113,3 +113,6 @@ window.ROBOT=(opt={})=>{opt={...(TACTICS[opt.tactic]||{}),...opt};let haggled=''
 /* the evening build view has to be left before paying rent */
 window.ROBOT=(r=>opt=>{const f=r(opt),vis=q=>[...document.querySelectorAll(q)].some(e=>!e.disabled&&e.checkVisibility({visibilityProperty:true,opacityProperty:true}));
   return async ctx=>ctx.S.phase==='evening'&&(ctx.S.day!==4||ctx.S.rentW!==ctx.S.week)&&document.querySelector('#modal').hidden&&vis('[data-act="eback"]')?{act:'eback'}:f(ctx);})(window.ROBOT);
+/* the game writes 1.250 $: without its thousands dots, or the robot reads '1 $' and sells its best rims for 10 $ */
+window.ROBOT=(r=>opt=>{const f=r(opt),plain=s=>s.replace(/(\d)\.(?=\d{3}(?!\d))/g,'$1');
+  return ctx=>f({...ctx,view:plain(ctx.view),actions:ctx.actions.map(plain)});})(window.ROBOT);
