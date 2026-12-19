@@ -155,8 +155,9 @@ button.go{background:var(--grn);color:#fff}button.bad{background:var(--red);colo
 .custfig.gone,.carbox.gone{visibility:hidden}
 .custfig.walkin{animation:walkin .4s .4s ease-out both}@keyframes walkin{from{opacity:0;transform:translateX(-70px)}}
 @media (prefers-reduced-motion:reduce){.carbox.drivein,.carbox.drivein .rot,.custfig.walkin{animation:none}}
-.bag{display:flex;gap:12px;align-items:center;background:#fff6d6;border:3px solid var(--ink);border-radius:14px;padding:10px 12px;margin:8px 0 12px;box-shadow:3px 3px 0 var(--ink);animation:bagin .5s cubic-bezier(.2,1.4,.4,1)}
-.bag-ic{flex:none;animation:bagbob 1.6s ease-in-out infinite}@keyframes bagin{from{transform:translateX(-40px);opacity:0}}@keyframes bagbob{50%{transform:translateY(-4px) rotate(-3deg)}}
+.bag{display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;background:var(--yel);border:4px solid var(--ink);border-radius:16px;padding:10px 16px;margin:4px 0 14px;box-shadow:4px 4px 0 var(--ink);animation:bagin .5s cubic-bezier(.2,1.4,.4,1)}
+.bag-t{flex:1 1 220px}.bag-t b{display:block;font:30px/1.05 'Luckiest Guy',Impact,sans-serif}.bag-t span{font-size:18px}.bag-b{display:flex;align-items:center;gap:10px}.bag-b .pk{font-size:24px;padding:14px 20px}
+button.bag-ic{text-box:normal;line-height:0;flex:none;background:none;border:0;box-shadow:none;padding:0;animation:bagbob 1.6s ease-in-out infinite}@keyframes bagin{from{transform:translateX(-40px);opacity:0}}@keyframes bagbob{50%{transform:translateY(-4px) rotate(-3deg)}}
 @media (prefers-reduced-motion:reduce){.bag,.bag-ic{animation:none}}
 .orders{display:grid;gap:6px;margin:4px 0 8px}.orders.vibes{display:flex;flex-wrap:wrap;gap:6px}.vibe{display:inline-block;padding:4px 10px;border:2px solid var(--ink);border-radius:20px;background:#fff;font-size:15px}.vibe.hot{background:#fff0d6;border-color:#e08a00;font-weight:bold}.order{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:5px 8px;font-size:13px}.order .chip{font-size:12px;margin:1px}
 .lager-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.lager-row>.card.lg{flex:0 0 235px}
@@ -577,7 +578,7 @@ body:has(.cta){padding-bottom:84px}
 @media(max-width:600px){.how.three{grid-template-columns:repeat(3,1fr);gap:6px}.how.three i{font-size:32px}.how.three b{font-size:15px}.how.three span{font-size:13px}.how.three>div{padding:8px 4px}.bsteps span{font-size:13px;padding:2px 6px}.bpts{font-size:22px}}
 .bpct{font:30px 'Luckiest Guy',Impact,sans-serif;margin-right:6px}
 /* phone: in a Bounce-Off round the button you play with is always under the thumb */
-@media(max-width:950px){body:has(.bscore) #left,body:has(.bgoal) #left{display:none}}
+@media(max-width:950px){body:has(.bscore) #left,body:has(.bgoal) #left,body:has(.bprac) #left{display:none}}
 @media(max-width:600px){#stage:has(.bscore)>h2{display:none}.bscore{padding:4px 8px;margin:0 0 6px}.bpts{font-size:20px;margin-top:2px}.turnbar{font-size:18px;padding:5px 8px}
   #hst{padding-top:110px!important}#swst{padding-top:40px!important}
   #hopctl,#swpad{position:sticky;bottom:8px;z-index:5;background:var(--paper);padding:6px 0}#pumpb{width:100%;min-height:64px}}
@@ -641,3 +642,10 @@ button.mp{font-family:inherit;font-weight:normal;color:var(--ink);text-align:lef
 @media(max-width:600px){.bhow{grid-template-columns:1fr;gap:4px;font-size:14px;margin:4px 0 8px}.bhow li{padding:4px 8px 4px 34px}.bhow li:before{left:6px;top:4px;width:20px;height:20px;font-size:13px}.tsay{font-size:14px;margin-bottom:5px}.leg{margin-left:0}.leg i{font-size:12px}.hapline{font-size:16px}.beatlane{height:60px}.bnote{top:5px}#bjudge{font-size:22px;top:76px}}
 @media(min-width:951px){.duo{height:clamp(265px,33vh,390px);--fh:min(56%,220px)}.dcust{max-width:52%}.dyou{max-width:38%}}
 @media(max-width:600px){#stage:has(#bpad){display:flex;flex-direction:column}#stage:has(#bpad)>.bhow{order:9}#stage:has(#bpad)>.wishrow,#stage:has(#bpad)>.est,.leg{display:none}.tsay{margin-bottom:4px}} /* phone: the beat buttons right under the car, the explanation below them */
+
+/* practice rounds: one blue band says that nothing counts */
+.pracbar{margin:8px 0;padding:8px 14px;border:3px solid var(--ink);border-radius:12px;background:#bfe9ff;font-size:18px}.pracbar b{font:22px 'Luckiest Guy',Impact,sans-serif;margin-right:6px}
+.pracbar.res{background:#fff3c4}.pracbar.ok{background:#c9f5d9}.bhow[hidden],.turnbar[hidden]{display:none}
+@media(max-width:600px){.bag{padding:8px 10px;gap:4px 10px}.bag-t{flex:1 1 150px}.bag-t b{font-size:23px}.bag-t span{font-size:16px}.bag-ic svg{width:70px;height:auto}.bag-b{width:100%}.bag-b .pk{flex:1;font-size:22px}.pracbar{font-size:16px;padding:6px 10px}.pracbar b{font-size:18px}}
+@media(max-width:600px){#stage:has(.bprac)>h2{display:none}#stage:has(#hopreal){display:flex;flex-direction:column}#stage:has(#hopreal)>.bhow{order:9}} /* phone: car and pump button first, the steps below */
+#pracctl .row{margin-bottom:12px}#hopreal{margin-top:10px}

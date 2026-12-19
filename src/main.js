@@ -414,7 +414,7 @@ function loadGame(){try{const d=JSON.parse((store.get(SAVE)||'null').replaceAll(
 
 /* ---------- state ---------- */
 let S, uid=1, token=0, keyHold=null, keyAct=null;
-function newGame(){SEEN.clear();
+function newGame(){SEEN.clear();PRAC=null;
   uid=1;
   S={rv:2,cash:250,respekt:0,week:1,day:0,phase:'intro',served:0,parts:[],sets:[],boxes:[],market:[],
      crew:{cousine:false,promoter:false,airbrush:false,schrauberin:false},customer:null,sel:{},moods:{},
@@ -1274,6 +1274,8 @@ const ACT={
   bStart(){if(S.phase!=='bounce'||!S.bounce||S.bounce.state!=='ready')return; /* double click: one fee, one start */
     if(S.cash>=50)S.cash-=50;else say('pops','Die 50 $ leg ich aus. Aber du hüpfst, als ging’s um mein Leben.');S.bounce.state='hop';render();},
   bSwitch(){S.bounce.state='switch';render();},
+  real(k){if(!LEARN.includes(k)||S.tips['p_'+k])return;S.tips['p_'+k]=true;PRAC=null;beatHush();render();}, /* practice is over: the same screen comes up again, and now it counts */
+  pagain(){if(S.phase==='bounce')renderStage();},
   bVerdict(){bVerdict();},
   bSkip(){if((S.week===1||mustWin())&&bestSet())return; /* both Bounce-Offs are part of the story */if(S.phase!=='bounce'||!S.bounce||S.bounce.state==='skip')return;S.bounce.had=S.cup==='you';S.bounce.state='skip';
     if(S.cup==='you'){S.cup='rival';say('pops','Kampflos?! Den CUP?! *legt sich auf den Boden der Werkstatt*');}else say('pops','Aussetzen?! In meiner Familie wird GEHÜPFT.');render();},
@@ -1680,7 +1682,7 @@ const TS={
  tswap:['[data-act=tswap]','Schlechte Karten? Einmal tauschen, kostet 1 ❤️.'],
  price:['#hg','Dreh am Ring oder tipp den Preis ein. Zu hoch kostet 1 ❤️ Geduld.'],
  offer:['[data-act=offer]','Ist die Geduld leer, fährt er weg.'],
- bag:['.bag','Seine alten Felgen, geschenkt! Such dir 2 Teile aus.'],
+ bag:['.bag','Ein Geschenk! <b>Mach die Kiste auf</b> und behalt 2 Teile.'],
  evsum:['#ev-sum','Feierabend! Das hast du heute verdient.'],
  crew:['#ev-crew','Buch dir Hilfe für morgen. Jeder kostet Lohn und bringt einen Vorteil.'],
  resp:['#ev-resp','Glückliche Kunden bringen dir Respekt. Hier kannst du ihn eintauschen.'],
@@ -1747,7 +1749,7 @@ const TRIG=[
  ['tour3',()=>S.phase==='customer'&&S.customer?.step==='arrive'&&VIEW==='build'],
  ['gossip',()=>vis('#gossip')],['back',()=>vis('.backchip')],['risk',()=>vis('.risk')],
  ['eil',()=>vis('.eil:not(.keller)')],['keller',()=>vis('.eil.keller')],
- ['beat',()=>vis('#bgo')],['talk',()=>vis('.talkcards')],['price',()=>vis('#price')],['bag',()=>vis('.bag')],
+ ['talk',()=>vis('.talkcards')],['price',()=>vis('#price')],['bag',()=>vis('.bag')],
  ['evening',()=>S.phase==='evening'&&vis('#ev-sum')&&S.day!==4],['crew1',()=>S.phase==='evening'&&!day1()&&S.day!==4&&vis('#ev-crew')],['friday',()=>vis('[data-act=rent]')],
  ['bounce',()=>vis('[data-act=bStart]')]];
 let ACTN=0,TOURN=-1; /* clicks so far / click count when the last tour started */
@@ -1827,14 +1829,15 @@ function renderStage0(){
   if(c.step==='arrive'){const ok=S.sets.some(x=>matchInfo(x,c.wish).all);h+=`${ok?'<p style="margin:10px 0 0"><b>✅ Ein fertiger Satz passt genau!</b></p>':''}<div class="row"><button class="go big-next" data-act="fetch">🔧 Felge holen</button><button class="ghost" data-act="away">${c.back?`🙅 Nochmal wegschicken (für immer${minQ(c)?'':', −1 ✊'})`:'🙅 Wegschicken: kommt morgen wieder'}</button></div>`;st.innerHTML=h;return;}
   if(c.step==='spin'){
     if(c.spinRes){h+=`<h3>Hydraulik-Beat</h3><div class="bres">${c.spinRes}</div>${TEXT||BOT?'<div class="row"><button class="pk" data-act="toHaggle">Weiter: Feilschen!</button></div>':''}`;st.innerHTML=h;if(!(TEXT||BOT))beatOver(c);return;}
-    h+=`<h3>Hydraulik-Beat ${qh('beat')} <span class="blv" title="Tempo">${'🔥'.repeat(beatL()+1)}<i>${'🔥'.repeat(BLVL.length-1-beatL())}</i></span></h3>
+    const pr=learn('beat');
+    h+=`${pr?pracBar('beat'):''}<h3>Hydraulik-Beat ${qh('beat')} <span class="blv" title="Tempo"${pr?' hidden':''}>${'🔥'.repeat(beatL()+1)}<i>${'🔥'.repeat(BLVL.length-1-beatL())}</i></span></h3>
     <div class="beatlane" id="blane"><i class="bline"></i><div id="bnotes"></div></div><span id="bjudge"></span>
-    <ol class="bhow"><li><b>Lass ${c.fem?'ihr':'sein'} Auto tanzen!</b> Die Zeichen laufen nach links.</li><li>Trifft eins die <b>gelbe Linie</b>, drück <b>genau dann</b> den Knopf mit demselben Zeichen.</li><li>Ab <b>80 % Treffern</b> zahlt ${c.fem?'sie':'er'} mehr. Daneben drücken kostet Punkte.</li></ol>
+    <ol class="bhow"><li><b>Lass ${c.fem?'ihr':'sein'} Auto tanzen!</b> Die Zeichen laufen nach links.</li><li>Trifft eins die <b>gelbe Linie</b>, drück <b>genau dann</b> den Knopf mit demselben Zeichen.</li><li>${pr?'Erst <b>üben</b>, dann in echt. Da gibt’s für gute Treffer <b>mehr Geld</b>.':`Ab <b>80 % Treffern</b> zahlt ${c.fem?'sie':'er'} mehr. Daneben drücken kostet Punkte.`}</li></ol>
     <div class="row" id="bpad">${BPADS()}</div>
-    <div class="row bstart"><button class="go big-next" id="bgo">▶ Beat starten</button><button class="ghost" data-act="bskip">⏩ Überspringen (kein Bonus)</button></div>`;st.innerHTML=h;
+    <div class="row bstart">${pr?pracBtns('beat',`<button class="${PRAC&&PRAC.ok?'ghost':'go'} big-next" id="bgo">${PRAC?'🔁 Nochmal üben':'▶ Üben'}</button>`):'<button class="go big-next" id="bgo">▶ Beat starten</button><button class="ghost" data-act="bskip">⏩ Überspringen (kein Bonus)</button>'}</div>`;st.innerHTML=h;
     /* the lane hangs in the sky of the stage, right above the dancing car, so eyes stay on one spot */
     {const sc=st.querySelector('.duo'),ln=$('#blane');if(sc&&ln)sc.append(ln,$('#bjudge'));}
-    beatTest(c);return;}
+    beatTest(c,pr);return;}
   if(c.step==='haggle'&&c.talk&&!c.talk.done){const T=c.talk,mp=talkMood(c);if(T.round>3&&!TALKBUSY&&!T.show){talkDone(c);return;} /* reload while the last card was playing */
     const pills=[];if(T.weak)pills.push(`🩹 ${weakWhy(c)} Darum weniger sichere Karten`);if(T.round===3)pills.push('🎯 Letzte Runde: alles zählt mehr');if(T.chain>=1&&T.hand&&T.hand.some(x=>x.kind==='wish'))pills.push(`🔗 Kette ${T.chain}: nächste Wahrheit bringt extra`);
     if(T.boost)pills.push('📣 Nächster Spruch zählt doppelt');if(T.trust)pills.push('🤝 Nächster Bluff +20 % Chance');
@@ -1861,16 +1864,18 @@ function renderStage0(){
         <button class="djb plus" data-dj="10" aria-label="10 Dollar mehr"><i></i></button></div>
       <div class="ppads"><button class="pk" data-act="offer">Preis ansagen!</button>${c.counter?`<button class="go" data-act="counter">Deal für ${money(c.counter)}</button>`:''}</div></div>`;st.innerHTML=h;djDraw();return;}
   // done or left
-  const bag=c.trade&&!c.bagSeen&&S.boxes.some(b=>b.id===c.trade)?`<div class="bag"><div class="bag-ic">${crateSVG('schrott',84)}</div><div><b>„${c.step==='left'?'Und den alten Schrott kannst du behalten!':'Die alten Dinger brauch ich nicht mehr. Für dich!'}“</b><div class="muted" style="font-size:15px">Ein Altsatz: 5 Teile, du suchst dir 2 aus.</div>
-    <div class="row" style="gap:6px;margin-top:6px"><button class="pk" data-act="bagopen">Gleich aufmachen!</button><button class="ghost" data-act="bagkeep">Ins Lager</button></div></div></div>`:c.trade&&S.boxes.some(b=>b.id===c.trade)?`<p class="muted">📦 Der Altsatz von ${c.name} liegt im Lager.</p>`:'';
+  /* the free box comes right under the headline, before the bill: at the bottom players clicked past it */
+  const gift=c.trade&&S.boxes.some(b=>b.id===c.trade),open=gift&&!c.bagSeen;
+  const bag=open?`<div class="bag"><button class="bag-ic" data-act="bagopen" aria-label="Kiste aufmachen">${crateSVG('schrott',96)}</button><div class="bag-t"><b>Gratis-Kiste für dich!</b><span>5 Teile drin, 2 darfst du behalten.</span></div>
+    <div class="bag-b"><button class="pk" data-act="bagopen">📦 Aufmachen!</button><button class="ghost sm" data-act="bagkeep">Später</button></div></div>`:gift?'<p class="muted">📦 Die Gratis-Kiste wartet im Lager auf dich.</p>':'';
   const lim=c.max?` ${c.fem?'Sie':'Er'} hätte bis <b>${money(Math.floor(c.max/10)*10)}</b> gezahlt.`:''; /* the slider moves in 10s */
-  if(c.step==='done'){h+=`<h3>Verkauft${c.price!=null?` für ${money(c.price)}`:''}!</h3>${happyLine(c)}<div class="bills">${bill(c)}${receipt(c)||`<p>${lim}</p>`}</div>${(c.plus||[]).length?`<p class="crewplus">${c.plus.map(([k,d])=>`<b class="good">+${money(d)}</b> ${CREW[k].name.split(' ').pop()}: ${{cousine:'Nachschlag',airbrush:'perfekte Farbe',boris:'Trinkgeld'}[k]}`).join(' · ')}</p>`:''}${bag}${c.bonus?`<p><b>„Ey, du bist cool. Nimm das auch noch.“</b> Bonus-Teil: ${SLOTS[c.bonus.slot][0]} (???)</p>`:''}`;}
+  if(c.step==='done'){h+=`<h3>Verkauft${c.price!=null?` für ${money(c.price)}`:''}!</h3>${bag}${happyLine(c)}<div class="bills">${bill(c)}${receipt(c)||`<p>${lim}</p>`}</div>${(c.plus||[]).length?`<p class="crewplus">${c.plus.map(([k,d])=>`<b class="good">+${money(d)}</b> ${CREW[k].name.split(' ').pop()}: ${{cousine:'Nachschlag',airbrush:'perfekte Farbe',boris:'Trinkgeld'}[k]}`).join(' · ')}</p>`:''}${c.bonus?`<p><b>„Ey, du bist cool. Nimm das auch noch.“</b> Bonus-Teil: ${SLOTS[c.bonus.slot][0]} (???)</p>`:''}`;}
   else if(c.willBack)h+=`<h3>Kommt morgen wieder.</h3><div class="tipbox">🔁 <b>${c.name} will morgen dasselbe, mit demselben Geld.</b> Bau ${c.fem?'ihr':'ihm'} bis dahin den passenden Satz.</div>`;
   else if(c.gone&&c.free)h+=`<h3>Für immer weg.</h3><p>Kein Respekt verloren: ${c.fem?'Sie':'Er'} wollte mehr, als du da hattest.</p>`;
   else if(c.gone)h+=`<h3>Für immer weg.</h3><div class="warnbox">✊ <b>Zweimal weggeschickt: Respekt −1.</b> Das Viertel redet morgen darüber, und alle zahlen etwas weniger.</div>`;
   else h+=`<h3>Kunde weg.</h3><p>${c.set?'Der Satz ist zurück im Lager.':c.fem?'Sie fährt weiter auf ihren alten Felgen.':'Er fährt weiter auf seinen alten Felgen.'}${c.talk?` Die Geduld war aufgebraucht: <b>Respekt −1</b>.`:lim}</p>${receipt(c)}${bag}`;
   /* the button sits beside the headline, in the page: at the bottom it floated over the bill */
-  h=h.replace(/<h3>((?:Verkauft|Kommt morgen|Für immer|Kunde weg).*?)<\/h3>/,(_,t)=>`<div class="donehead"><h3>${t}</h3><button class="go" data-act="next">${S.served>=custPerDay()?'Feierabend':'Nächster Kunde'}</button></div>`);st.innerHTML=h;
+  h=h.replace(/<h3>((?:Verkauft|Kommt morgen|Für immer|Kunde weg).*?)<\/h3>/,(_,t)=>`<div class="donehead"><h3>${t}</h3><button class="${open?'ghost':'go'}" data-act="next">${S.served>=custPerDay()?'Feierabend':'Nächster Kunde'}</button></div>`);st.innerHTML=h;
 }
 /* Spin step: the customer's car dances to a beat. Arrows run to the yellow line; each hit moves the car (front up,
    back down, hop). The hit rate sets the price factor exactly as the old spin test did (c.max from c.base). */
@@ -1879,8 +1884,18 @@ function renderStage0(){
 const BLVL=[{n:12,tempo:1,half:.3,perf:.065,good:.13,top:1.2},{n:14,tempo:1.08,half:.4,perf:.05,good:.105,top:1.225},{n:16,tempo:1.16,half:.5,perf:.04,good:.088,top:1.25},
   {n:18,tempo:1.24,half:.6,perf:.033,good:.075,top:1.275},{n:20,tempo:1.32,half:.65,perf:.027,good:.065,top:1.3}];
 const beatL=()=>clamp(S.beatL??(S.stats&&S.stats.sold?1:0),0,BLVL.length-1);
-function beatTest(c){
-  const my=token,lv=beatL(),LV=BLVL[lv],N=LV.n+(c.vip?4:0),BPM=TUNE.bpm*LV.tempo,SPB=60/BPM,LEAD=4,q=c.q;
+/* ---------- practice ----------
+   The first time a minigame comes up it is played as practice: nothing counts, as often as you like, until you press "Jetzt in echt!".
+   The flag is set only by that button, so a reload during practice leads back to practice. Practice never writes to the customer or S.bounce. */
+const LEARN=['beat','hop','switch'];
+const learn=k=>!BOT&&!S.tips['p_'+k]&&(!LAB||!!LABO.ueb);
+let PRAC=null; /* result of the last practice round: {k, txt, ok} */
+const pracBtns=(k,again)=>{const p=PRAC&&PRAC.k===k?PRAC:null;return `${again}<button class="${p&&p.ok?'go':p?'pk':'ghost'} big-next" data-act="real" data-id="${k}">${p?'🔥 Jetzt in echt!':'Ohne Übung starten'}</button>`;};
+/* one bar, one place: first it says that nothing counts, after a round it holds the result, so nothing below it moves */
+const pracBar=k=>{const p=PRAC&&PRAC.k===k?PRAC:null;return `<div class="pracbar${k==='beat'?'':' bprac'}${p?p.ok?' ok':' res':''}">${p?p.txt:'🎓 <b>Übung</b> Hier zählt nichts. Üb, so oft du willst!'}</div>`;};
+const PRACBEAT={n:8,tempo:.85,half:0,perf:.08,good:.16};
+function beatTest(c,prac){
+  const my=token,lv=beatL(),LV=prac?PRACBEAT:BLVL[lv],N=LV.n+(c.vip&&!prac?4:0),BPM=TUNE.bpm*LV.tempo,SPB=60/BPM,LEAD=4,q=c.q;
   const notes=[];let b=LEAD,run=0;for(let i=0;i<N;i++){notes.push({beat:b,k:i===N-1||i%6===5?'J':Math.random()<.5?'V':'H',j:null});const h=run<(lv<2?1:lv<4?3:5)&&Math.random()<LV.half;run=h?run+1:0;b+=h?.5:1;} /* eighth-note grid: every arrow lands on the backing beat; the rhythm is new every time */
   const endBeat=notes[N-1].beat+1.5,GOOD=LV.good+.005*Math.min(q,4)+(S.crew.boris?.04:0),PERF=LV.perf+(S.crew.boris?.04:0); /* Bass-Boris: wider windows */
   /* The page clock drives the notes: the audio clock stays frozen while the browser blocks sound, and the beat must run anyway. */
@@ -1907,7 +1922,9 @@ function beatTest(c){
   document.querySelectorAll('#bpad [data-bm]').forEach(bt=>bt.addEventListener('pointerdown',e=>{e.preventDefault();judge(bt.dataset.bm);}));
   keyAct=e=>{const k={ArrowUp:'V',KeyW:'V',ArrowDown:'H',KeyS:'H',Space:'J'}[e.code];if(!k)return false;if(!e.repeat)judge(k);return true;};
   const finish=()=>{{const bd=car&&car.querySelector('.body');if(bd){bd._mv=(bd._mv||0)+1;bd.style.transform='none';bd.getAnimations().forEach(a=>a.cancel());}} /* no pose stays on the car */
-    const r=Math.max(0,(perf*2+good-junk*1.5)/(N*2));c.spinR=r;let mult,txt;
+    const r=Math.max(0,(perf*2+good-junk*1.5)/(N*2));
+    if(prac){const ok=r>=.5;PRAC={k:'beat',ok,txt:`<b>${perf+good} von ${N} getroffen!</b> ${ok?'Du hast den Dreh raus. In echt ist es ein bisschen schneller.':junk>2?'Nicht wild drücken: Warte, bis das Zeichen auf der gelben Linie ist.':'Drück genau dann, wenn das Zeichen auf der gelben Linie ist.'}`};play(ok?'good':'click');renderStage();return;}
+    c.spinR=r;let mult,txt;
     S.beatL=clamp(lv+(r>=.8?1:r<.45?-1:0),0,BLVL.length-1);
     if(r>=.8){mult=LV.top;c.patience++;txt='Die Straße tanzt mit! Kunde zahlt mehr, Geduld +1.';play('good');say('pops',pick(POPS.spinPerfect));}
     else if(r>=.45){mult=1;txt='Sauber im Takt.';say('pops',pick(POPS.spinGood));}
@@ -1993,30 +2010,34 @@ function renderBounce(st){
   allParts(best).forEach(p=>p.hidden=false);const q=setQ(best);
   if(B.state==='ready'){st.innerHTML=`<h2>${S.retry&&mustWin()?'Sonntag: REVANCHE':'Samstag: BOUNCE-OFF'} um den Pimp-Cup ${qh('bounce')}</h2>
     ${mustWin()?`<div class="warnbox" style="background:#ffd9d9;font-size:17px"><b>${S.retry?'Letzte Chance!':'Heute musst du gewinnen!'}</b> Verlierst du, ist dein Respekt weg und das Spiel vorbei.${popcorn()?`<br>🍿 Sterling nimmt dich nicht ernst: Er hat fettige Popcorn-Finger. <b>Er hüpft tiefer und kriegt ${POPCORN.pts} Punkte weniger.</b>`:''}</div>`:''}
-    <p class="bgoal">${holder?'Sterling will den Cup zurück.':'Hol dir den Cup von Sterling Lux!'} <b>Wer mehr Punkte hat, gewinnt.</b></p>
+    <p class="bgoal">${holder?'Sterling will den Cup zurück.':'Hol dir den Cup von Sterling Lux!'} <b>Wer mehr Punkte hat, gewinnt.</b>${learn('hop')?' Vor jeder Runde darfst du <b>in Ruhe üben</b>.':''}</p>
     <div class="how three"><div><i>⬆️</i><b>1. Hüpfen</b><span>Höher als Sterling!</span></div><div><i>🕹️</i><b>2. Nachtanzen</b><span>Moves merken, dann im Takt drücken</span></div><div><i>👏</i><b>3. Urteil</b><span>Extra-Punkte für Felgen und Crew</span></div></div>
     <div class="bfacts"><span>🏆 Gewinnen: <b>${money(250*S.week)} + Cup</b></span>${mustWin()?'':`<span>😬 Verlieren: <b>${holder?'Cup weg':'nur 50 $ weg'}</b></span>`}<span>🛞 Dein Auto: ${qLabel(best)}, ${BATT[S.batt].n} Batterien${hopBonus(best)>1?`, Hop +${Math.round((hopBonus(best)-1)*100)} %`:''}</span></div>
     <div class="bcheat">${trickCard(B)}</div>
     <div class="street" style="max-width:480px;margin:10px auto;padding-top:90px">${streetDeco(B,'ready')}<div class="carlayer">${famCar(q,best.parts)}</div></div>
     <div class="cta"><button class="go" data-act="bStart">${S.cash>=50?'Antreten! (50 $)':'Antreten! (Pops legt die 50 $ aus)'}</button>${S.week>1&&!mustWin()?`<button class="ghost" data-act="bSkip">${holder?'Cup kampflos abgeben':'Aussetzen'}</button>`:''}</div>`;return;}
-  if(B.state==='hop')return hopRound(st,B,best,q);
-  if(B.state==='switch')return switchRound(st,B,best,q);
+  /* practice plays on a copy without Sterling's trick: the real round starts untouched, with its own moves */
+  const pb=o=>({...B,cheat:{k:''},countered:false,best:0,burst:false,correct:0,free:0,...o});
+  if(B.state==='hop')return learn('hop')?hopRound(st,pb(),best,q,true):hopRound(st,B,best,q);
+  if(B.state==='switch')return learn('switch')?switchRound(st,pb({combo:Array.from({length:3},()=>pick(Object.keys(MV)))}),best,q,true):switchRound(st,B,best,q);
   return verdict(st,B);
 }
 /* Round 1: rock the car up like a swing. Pump while the front is down; early pumps kill the swing; mashing overheats the hose. */
 /* COME: a missed hop (at least this share of Sterling's) can still be won back by a strong switch round, see comeback() */
 const COME=.4;
-function hopRound(st,B,best,q){const oil=B.cheat.k==='oil'&&!B.countered;
-  st.innerHTML=`<h2>Runde 1: HÜPFEN</h2>${bScore(B,0,0)}<div id="hturn" class="turnbar riv">👀 Erst Sterling. Schau, wann er pumpt!</div>${B.cheat.k==='oil'?trickCard(B,'hoptrick'):''}
-  <div class="row" style="align-items:flex-end;gap:20px"><div class="street rivturn" id="hst" style="flex:1;min-width:240px;max-width:440px;padding-top:170px">${streetDeco(B,'hop')}<div id="hc" class="noanim carlayer">${famCar(q,best.parts)}</div><div id="hfx" class="big" style="position:absolute;top:34px;left:40%;font-size:30px;color:var(--yel);-webkit-text-stroke:1.5px #000;paint-order:stroke fill;z-index:3"></div></div>
+function hopRound(st,B,best,q,prac){const oil=B.cheat.k==='oil'&&!B.countered;
+  st.innerHTML=`<h2>Runde 1: HÜPFEN</h2>${prac?pracBar('hop')+`<ol class="bhow"><li>Drück <b>PUMPEN</b>, wenn der Zeiger im <b>Grünen</b> ist.</li><li>Triffst du, schaukelt dein Auto <b>immer höher</b>. Ziel: über die <b>rote Linie</b>.</li><li><b>Nicht hämmern!</b> Ist der 🔥-Balken voll, platzt der Schlauch.</li></ol><div id="hturn" class="turnbar you">👉 Probier’s aus: Drück, wenn der Zeiger im Grünen ist</div>`:bScore(B,0,0)+'<div id="hturn" class="turnbar riv">👀 Erst Sterling. Schau, wann er pumpt!</div>'}${B.cheat.k==='oil'?trickCard(B,'hoptrick'):''}
+  <div class="row" style="align-items:flex-end;gap:20px"><div class="street${prac?'':' rivturn'}" id="hst" style="flex:1;min-width:240px;max-width:440px;padding-top:170px">${streetDeco(B,'hop')}<div id="hc" class="noanim carlayer">${famCar(q,best.parts)}</div><div id="hfx" class="big" style="position:absolute;top:34px;left:40%;font-size:30px;color:var(--yel);-webkit-text-stroke:1.5px #000;paint-order:stroke fill;z-index:3"></div></div>
   <div style="position:relative;width:46px;height:230px;border:3px solid var(--ink);border-radius:8px;background:#fff;overflow:hidden"><div id="hbar" style="position:absolute;bottom:0;left:0;right:0;background:var(--pink);height:0"></div><div id="hbest" style="position:absolute;left:0;right:0;height:4px;background:#d99a00;bottom:0"></div><div style="position:absolute;left:0;right:0;height:4px;background:var(--red);bottom:${(B.rivalHop/90*100).toFixed(1)}%"></div></div>
-  <div style="min-width:160px"><div class="big" style="font-size:20px">Zeit <span id="ht">12.0</span> s</div><div class="big" style="font-size:20px"><span id="hh" hidden>0</span>Du <span id="hb">0</span> Zoll</div><div class="big" style="font-size:20px;color:var(--red)">Sterling ${B.rivalHop} Zoll</div><div class="hleg" style="margin-top:6px">🔥 Voll = <b>Schlauch platzt!</b></div><div class="track" style="height:16px"><div id="heatf" style="position:absolute;top:0;bottom:0;left:0;width:0;background:#ffb300"></div></div></div></div>
+  <div style="min-width:160px"><div class="big" style="font-size:20px"${prac?' hidden':''}>Zeit <span id="ht">12.0</span> s</div><div class="big" style="font-size:20px"><span id="hh" hidden>0</span>Du <span id="hb">0</span> Zoll</div><div class="big" style="font-size:20px;color:var(--red)">Sterling ${B.rivalHop} Zoll</div><div class="hleg" style="margin-top:6px">🔥 Voll = <b>Schlauch platzt!</b></div><div class="track" style="height:16px"><div id="heatf" style="position:absolute;top:0;bottom:0;left:0;width:0;background:#ffb300"></div></div></div></div>
   <div class="swingm"><div class="swl"><span>▼ Front unten</span><span>Front oben ▲</span></div><div class="swtrack"><i id="hzone"></i><b id="hneedle"></b></div></div>
-  <div id="hopctl" style="margin-top:10px"><button class="hold" id="pumpb" disabled>🎤 Sterling ist dran: schau, wann er pumpt</button></div>`;
-  const W=2*Math.PI*1.05,K=W*W,Cd=.35,m=HOPM[q]*(1+.12*S.batt)*hopBonus(best),perPump=15,cool=oil?10:14,my=token,fxe=$('#hfx'),myCar=$('#hc').innerHTML;let car,fws,demo=true,dT=0,wow=false;
+  <div id="hopctl" style="margin-top:10px">${prac?`<button class="hold" id="pumpb">PUMPEN!${kb(' (Leertaste)')}</button>`:'<button class="hold" id="pumpb" disabled>🎤 Sterling ist dran: schau, wann er pumpt</button>'}</div>${prac?`<div class="row" id="hopreal">${pracBtns('hop','')}</div>`:''}`;
+  const W=2*Math.PI*1.05,K=W*W,Cd=.35,m=HOPM[q]*(1+.12*S.batt)*hopBonus(best),perPump=15,cool=oil?10:14,my=token,fxe=$('#hfx'),myCar=$('#hc').innerHTML;let car,fws,demo=!prac,dT=0,wow=false;
   const hz=$('#hzone'),hn=$('#hneedle');let amp=0;
   const setCar=h=>{$('#hc').innerHTML=h;car=$('#hc .body');fws=document.querySelectorAll('#hc .wf,#hc .cylf'); /* the front cylinder stands on the front axle: it rises with the wheel, or it stays on the street like a barrel */car.style.transformOrigin=pivAt(car,'V');};
-  setCar(carSVG('sterling',3,LUXRIM));
+  setCar(prac?myCar:carSVG('sterling',3,LUXRIM));
+  /* practice: the line above the car says what just happened, and the real button lights up once you beat Sterling's line */
+  const tell=(t,ok)=>{const b=$('#hturn');b.innerHTML=t;if(ok){const g=$('#hopreal button');g.className='go big-next';g.textContent='🔥 Jetzt in echt!';}};
   /* Sterling's turn is over: he climbs out of the car into the crowd, and only now the oil lands on your lane */
   const endDemo=()=>{if(!demo)return;demo=false;$('#hst').classList.remove('rivturn');$('#hoptrick')?.classList.add('on');if(oil)pow('#hst .oil','PLATSCH!',{size:34,fy:0,delay:900,color:'#b98cff'});setCar(myCar);y=0;v=0;peak=0;const pb=$('#pumpb');pb.disabled=false;pb.textContent='PUMPEN!'+kb(' (Leertaste)');const tb=$('#hturn');tb.className='turnbar you';tb.textContent='👉 DU! Drück, wenn der Zeiger im Grünen ist';pow('#hc','JETZT DU!',{size:34,fy:0});play('fanfare');};
   let y=0,v=0,heat=0,t=12,running=false,over=false,last=performance.now(),fxT=0,peak=0,botIn=false,botT=-1;
@@ -2025,6 +2046,7 @@ function hopRound(st,B,best,q){const oil=B.cheat.k==='oil'&&!B.countered;
     $('#hopctl').innerHTML=`<p class="big" style="font-size:20px">${B.burst?`PSSSHT! Schlauch geplatzt, Öl auf Sterlings Anzug. Gewertet nur die Hälfte: ${B.best} Zoll.`:B.best>=B.rivalHop?`${B.best} Zoll! Höher als Sterling!`:`${B.best} Zoll. Sterling hüpft höher.`}</p>${B.best<B.rivalHop?`<p class="cbhint">${canCome(B)?'💪 <b>Noch ist alles drin!</b> Tanz gleich richtig gut, dann gibt’s Punkte fürs <b>Comeback</b>.':`😬 Das war sehr wenig. Ab ${Math.ceil(B.rivalHop*COME)} Zoll wäre ein Comeback drin gewesen. Zeig jetzt trotzdem, was du kannst!`}</p>`:''}<button class="pk" data-act="bSwitch">Weiter: Nachtanzen!</button>`;
     say('pops',B.burst?'Ich hab gesagt: GEFÜHL! Nicht HÄMMERN!':B.best>=B.rivalHop?'Die Front war so hoch, ich konnte den Unterboden küssen.':'Mehr Schwung, Kind. Wie bei deiner Oma auf der Schaukel.');};
   const pump=()=>{if(over||demo)return; /* Sterling's turn: input is locked */running=true;heat+=perPump;
+    if(heat>=100&&prac){heat=0;v=0;y=-4;pop('PSSSHT!');play('boom');tell('💥 Schlauch geplatzt! Nur Übung: Drück langsamer, einmal pro Schwung');return;}
     if(heat>=100){B.burst=true;B.best=Math.round(B.best/2);v=0;y=-4;pop('PSSSHT!');pow('#hc','KABOOM!',{burst:true,size:30,color:'#fff',fy:.4,rot:-6,dx:0});play('boom');crewMood('angry');done();return;}
     play('pump');
     const A=Math.sqrt(y*y+(v/W)**2);
@@ -2033,7 +2055,7 @@ function hopRound(st,B,best,q){const oil=B.cheat.k==='oil'&&!B.countered;
   $('#pumpb').addEventListener('pointerdown',e=>{e.preventDefault();pump();});
   keyAct=e=>{if(e.code!=='Space')return false;if(!e.repeat)pump();return true;};
   (function loop(now){if(my!==token)return;const dt=Math.min((now-last)/1000,.04);last=now;
-    if(running&&!over){t-=dt;if(t<=0){t=0;done();}}
+    if(running&&!over&&!prac){t-=dt;if(t<=0){t=0;done();}}
     if(BOT&&!demo&&!over){const A=Math.sqrt(y*y+(v/W)**2),inZ=A<3||y<-.6*A;
       /* like a person: one pump per swing, a short reaction after the pointer turns green; (1 - skill) of the swings are missed */
       if(inZ&&!botIn)botT=Math.random()<BOT.skill?.04+Math.random()*.08:-1;botIn=inZ;
@@ -2041,7 +2063,7 @@ function hopRound(st,B,best,q){const oil=B.cheat.k==='oil'&&!B.countered;
     const py=y;if(demo){dT+=dt;amp=Math.min(B.rivalHop,6+B.rivalHop*dT/4.5);y=amp*Math.sin(W*dT);/* show each of Sterling's pumps at the bottom of the swing */const ph=(W*dT)%(2*Math.PI);if(ph>4.6&&ph<4.75&&dT-(B._dp||-1)>.5){B._dp=dT;pop('PUMP!');play('pump');}if(dT>6.5)endDemo();}else{v+=(-K*y-Cd*v)*dt;y+=v*dt;amp=Math.sqrt(y*y+(v/W)**2);}if(y>peak)peak=y;
     /* same test as pump(): rest (amp<3) = all green; otherwise green = the lowest quarter of the swing */
     {const rest=amp<3,pos=rest?50:clamp((y/amp+1)/2*100,0,100),inZ=rest||y<-.5*amp;hz.style.width=rest?'100%':'25%';hn.style.left=pos+'%';hn.classList.toggle('in',inZ&&!demo&&!over);}
-    if(!demo&&running&&!wow&&y>B.rivalHop){wow=true;pow('#hst .crowd','OOOOH!',{size:34,fy:0});play('cheer');const h=$('#hst');h.classList.add('cheer');setTimeout(()=>h&&h.classList.remove('cheer'),1600);}
+    if(!demo&&running&&!wow&&y>B.rivalHop){wow=true;if(prac)tell('🎉 Höher als Sterling! Du kannst das.',1);pow('#hst .crowd','OOOOH!',{size:34,fy:0});play('cheer');const h=$('#hst');h.classList.add('cheer');setTimeout(()=>h&&h.classList.remove('cheer'),1600);}
     if(py>0&&y<=0&&peak>12){const big=peak>50;pow(big?'#hc .wf':'#hc .wr',big?'BADONK!!':peak>25?'BONK!':'bonk',{fy:.6,size:big?40:peak>25?32:24,delay:1});play('bonk',Math.min(1,peak/60));peak=0;}heat=Math.max(0,heat-cool*dt);B.heat=heat;
     if(running&&!over)B.best=Math.max(B.best,Math.round(Math.max(0,y)));
     const rise=y>0?y*2.4:y*.8,ang=Math.asin(clamp(rise/250,-.2,.95));car.style.transform=`rotate(${(-ang*180/Math.PI).toFixed(2)}deg)`;
@@ -2055,8 +2077,8 @@ function hopRound(st,B,best,q){const oil=B.cheat.k==='oil'&&!B.countered;
     requestAnimationFrame(loop);})(last);
 }
 /* Round 2: Sterling's car shows a combo, you copy it from memory, then 5 seconds of freestyle on the beat. */
-function switchRound(st,B,best,q){
-  st.innerHTML=`<h2>Runde 2: NACHTANZEN</h2>${bScore(B,1,1)}${SND.on?'':'<button class="pk" id="swsnd" data-act="snd">🔇 Ton an: hier gibt ein Metronom den Takt vor</button>'}<div id="swinfo" class="turnbar riv">👀 Merk dir Sterlings Moves!</div>
+function switchRound(st,B,best,q,prac){const again=PRAC&&PRAC.k==='switch';
+  st.innerHTML=`<h2>Runde 2: NACHTANZEN</h2>${prac?pracBar('switch')+`<ol class="bhow"${again?' hidden':''}><li>Sterling zeigt dir Moves. <b>Merk sie dir!</b></li><li>Drück <b>dieselben Moves</b> in derselben Reihenfolge.</li><li>Dann im Takt: <b>irgendein Pfeil</b>, wenn der Ring den Kreis trifft.</li></ol><div id="pracctl">${again?'':`<div class="row">${pracBtns('switch','<button class="go big-next" id="swgo">▶ Üben</button>')}</div>`}</div>`:bScore(B,1,1)}${SND.on?'':'<button class="pk" id="swsnd" data-act="snd">🔇 Ton an: hier gibt ein Metronom den Takt vor</button>'}<div id="swinfo" class="turnbar riv"${prac&&!again?' hidden':''}>👀 Merk dir Sterlings Moves!</div>
   ${B.cheat.k==='speaker'?trickCard(B):''}<div class="street rivturn" id="swst" style="max-width:440px;margin:0 auto;padding-top:70px">${streetDeco(B,'switch')}<div id="swcar" class="noanim carlayer">${carArt('sterling',3,LUXRIM)}</div></div>
   <div class="swrow"><span class="beatwrap"><span id="beat"></span><span id="bring"></span></span><span class="swcombo">${B.combo.map((m,i)=>`<span class="chip" id="sw${i}">?</span>`).join('')}</span><span id="swmsg" class="big"></span></div>
   <div class="row" style="justify-content:center;margin-top:10px" id="swpad">${['L','V','H','R'].map(m=>`<button data-mv="${m}" style="font-size:20px;min-width:110px" disabled>${MV[m][1]} ${MV[m][0]}</button>`).join('')}</div>
@@ -2070,10 +2092,12 @@ function switchRound(st,B,best,q){
   const flash=()=>{const b=$('#beat');if(!b)return;b.style.background='var(--pink)';setTimeout(()=>{b.style.background='#fff';},130);};
   /* the ring starts big one beat early and lands on the dot exactly on the beat: press when they meet */
   const ring=()=>{const r=$('#bring');if(!r)return;r.style.animation='none';void r.offsetWidth;r.style.animation=`bring ${BEAT}s linear`;};
-  B.combo.forEach((m,i)=>setTimeout(()=>{if(my!==token)return;const c=$('#sw'+i);c.textContent=MV[m][1];c.classList.add('ok');carMove(sc,m);flash();play('click',i===0);play('kick');play('pssh');msg(MV[m][0].toUpperCase()+'!');},(i+1)*BEAT*1000));
+  const show=()=>{B.combo.forEach((m,i)=>setTimeout(()=>{if(my!==token)return;const c=$('#sw'+i);c.textContent=MV[m][1];c.classList.add('ok');carMove(sc,m);flash();play('click',i===0);play('kick');play('pssh');msg(MV[m][0].toUpperCase()+'!');},(i+1)*BEAT*1000));
   setTimeout(()=>{if(my!==token)return;B.combo.forEach((m,i)=>{const c=$('#sw'+i);c.textContent='?';c.classList.remove('ok');});
     $('#swst').classList.remove('rivturn');sc.innerHTML=famCar(q,best.parts);$('#swinfo').className='turnbar you';$('#swinfo').innerHTML='👉 DU! Drück dieselben Moves';msg('');phase='input';pads.forEach(b=>b.disabled=false);
-    if(BOT)B.combo.forEach((m,i)=>setTimeout(()=>{if(my===token&&phase==='input')press(Math.random()<BOT.skill?m:pick(['L','V','H','R'].filter(x=>x!==m)));},400+i*450));},(B.combo.length+2)*BEAT*1000);
+    if(BOT)B.combo.forEach((m,i)=>setTimeout(()=>{if(my===token&&phase==='input')press(Math.random()<BOT.skill?m:pick(['L','V','H','R'].filter(x=>x!==m)));},400+i*450));},(B.combo.length+2)*BEAT*1000);};
+  /* the first practice round waits for a click, so there is time to read */
+  if(prac&&!again)$('#swgo').addEventListener('click',()=>{$('#pracctl').innerHTML='';$('#stage .bhow').hidden=true;$('#swinfo').hidden=false;show();});else show();
   /* four beats of count-in (3, 2, 1, LOS!) so the freestyle never starts by surprise */
   const countIn=()=>{const blind=B.cheat.k==='speaker'&&!B.countered;$('#swinfo').innerHTML=blind?'🔇 Kein Ton! Drück irgendeinen Pfeil, <b>zähl den Takt im Kopf</b>':'🎵 Jetzt im Takt! Drück <b>irgendeinen Pfeil</b>, wenn der Ring den Kreis trifft';$('#swinfo').classList.add('hot');
     const c0=performance.now();play('metro',BEAT,Math.floor(5/BEAT)+1,blind);
@@ -2083,7 +2107,10 @@ function switchRound(st,B,best,q){
     $('#swinfo').innerHTML=(blind?'🔇 Im Takt drücken, nach Gefühl! ':'🎵 Irgendeinen Pfeil, genau im Takt! ')+'<span id="swt"></span>';
     let k=0;const tick=()=>{if(my!==token||phase!=='free')return;if(!blind){flash();ring();}if(BOT&&Math.random()<BOT.skill)press(pick(ARR));
       {const sw=$('#swt');if(sw)sw.textContent=`noch ${Math.max(0,Math.ceil(5-k*BEAT))} s`;}k++;setTimeout(tick,Math.max(0,t0+k*BEAT*1000-performance.now()));};tick();
-    setTimeout(()=>{if(my!==token)return;phase='done';keyAct=null;pads.forEach(b=>{b.disabled=true;});msg('');$('#swinfo').hidden=true;$('#bscore').outerHTML=bScore(B,1,2);
+    setTimeout(()=>{if(my!==token)return;phase='done';keyAct=null;pads.forEach(b=>{b.disabled=true;});msg('');$('#swinfo').hidden=true;
+      if(prac){const ok=B.correct>=2&&B.free>=3;PRAC={k:'switch',ok,txt:`<b>${B.correct} von ${B.combo.length} Moves richtig, ${B.free}× im Takt!</b> ${ok?'Du hast den Dreh raus.':B.free<3?'Drück genau dann, wenn der Ring den Kreis trifft.':'Sag die Moves leise mit, dann merkst du sie dir.'}`};
+        $('.pracbar').outerHTML=pracBar('switch');$('#pracctl').innerHTML=`<div class="row">${pracBtns('switch',`<button class="${ok?'ghost':'go'} big-next" data-act="pagain">🔁 Nochmal üben</button>`)}</div>`;$('#pracctl').scrollIntoView({block:'center',behavior:'smooth'});return;}
+      $('#bscore').outerHTML=bScore(B,1,2);
       $('#swctl').innerHTML=`<p class="big" style="font-size:20px">Moves ${B.correct}/${B.combo.length} richtig · ${B.free}× im Takt</p>${B.free?'':'<p class="muted">Im Takt heißt: genau dann drücken, wenn der Ring den Kreis trifft.</p>'}<button class="pk" data-act="bVerdict">Weiter: Urteil der Straße!</button>`;},5000);};
   const press=m=>{
     if(phase==='input'){const ok=B.combo[idx]===m,c=$('#sw'+idx);c.textContent=MV[B.combo[idx]][1];c.classList.add(ok?'ok':'no');
@@ -2242,7 +2269,7 @@ document.addEventListener('keydown',e=>{if(e.target.id==='price'&&e.key==='Enter
 /* keep the run when a new version of the page loads */
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({S,uid}));
-const start=d=>{d=d&&d.S?d:loadGame();if(d){S=d.S;uid=d.uid;S.parts.forEach(p=>p.hidden=false);setTimeout(()=>{if(S.pack&&S.phase!=='intro')openPack();else if(S.story&&S.story.length&&S.phase!=='ending')tellStory();},0);S.moods=S.moods||{};S.acts=S.acts||{};S.book=S.book||{};if(!S.crates)genCrates();S.tips=S.tips||{};render();if(S.phase==='intro')intro();}else newGame();};
+const start=d=>{d=d&&d.S?d:loadGame();if(d){S=d.S;uid=d.uid;S.parts.forEach(p=>p.hidden=false);setTimeout(()=>{if(S.pack&&S.phase!=='intro')openPack();else if(S.story&&S.story.length&&S.phase!=='ending')tellStory();},0);S.moods=S.moods||{};S.acts=S.acts||{};S.book=S.book||{};if(!S.crates)genCrates();S.tips=S.tips||{};if(S.stats&&S.stats.sold)S.tips.p_beat=true;if(S.week>1)S.tips.p_hop=S.tips.p_switch=true; /* older saves: you already know these games */render();if(S.phase==='intro')intro();}else newGame();};
 /* ---------- ?lab: the mechanics lab ----------
    Every scenario builds a fresh state and then goes through the real actions (mount, toHaggle, bStart ...),
    so what you test here is exactly the game's code. Week, set quality and batteries are chosen in the menu. */
@@ -2251,7 +2278,7 @@ const LABS=[['kunde','🛞 Ganzer Kunde','Ankunft, Felge montieren, Beat, Sprüc
   ['kiste','📦 Kiste öffnen','Eine Jumbo-Kiste: 6 Teile, du nimmst 2'],['bank','🔧 Werkbank','Viele Teile: Satz bauen, polieren, zerlegen'],
   ['abend','🌙 Abend','Crew buchen, Batterien, Schrottplatz'],['bounce','🏆 Bounce-Off komplett','Hüpfen, Nachtanzen, Urteil'],
   ['hop','⬆️ Nur Hüpfen','Runde 1 gegen Sterling'],['switch','🕹️ Nur Nachtanzen','Moves merken, dann im Takt']];
-const LABO={k:null,week:1,q:2,batt:0,vip:0,tab:'mech',flow:false,at:0,path:{rent:'ok',c1:'l',hai:'no',c2:'w',haus:'y'}};
+const LABO={k:null,week:1,q:2,batt:0,vip:0,ueb:0,tab:'mech',flow:false,at:0,path:{rent:'ok',c1:'l',hai:'no',c2:'w',haus:'y'}};
 /* story tab: every scene and ending, played with the real scene code (SEEN is cleared so it plays in full, typing and all) */
 const LSTORY=[['intro','📜 Akt 1: Die Mahnung','Der Anfang: Pops, die Mahnung, die Currywurst'],['cup','🏆 Akt 2: Der Pimp-Cup','Freitag vor dem ersten Bounce-Off'],
   ['hai','🦈 Akt 3: Cup verloren','Woche 2: höhere Miete, Sterling prahlt, das Angebot'],['haiw','🦈 Akt 3: Cup gewonnen','Der Cup ist daheim, Sterling ist beleidigt'],
@@ -2328,7 +2355,7 @@ function flowHTML(){const P=LABO.path,L=flowSteps();let w=0,n=-1;
     <div class="flow">${L.map(([k,wk,when,t,why])=>{const h=wk!==w?`<h3>Woche ${wk}</h3>`:'';w=wk;if(!k)return h+`<div class="fl-gap"><b>${when}:</b> ${t}</div>`;n++;
       return h+`<button class="fl-step${LABO.flow&&n===LABO.at?' on':''}" data-lf="${n}"><i>${n+1}</i><span><em>${when}</em><b>${t}</b><small>${why}</small></span></button>`;}).join('')}</div>`;}
 function labSet(w,q){const p={};SK.forEach(k=>{const v=w?{stern:w.stern,lippe:w.lippe||null,cap:w.spinner?'Spinner':null,finish:w.finish,size:w.size}[k]:null;p[k]=mkPart(k,v||null,q,false);});return {id:uid++,parts:p};}
-function labBase(){const tips=S&&S.tips||{};uid=1;token++;keyAct=null;$('#modal').hidden=true;
+function labBase(){const tips=S&&S.tips||{};LEARN.forEach(k=>delete tips['p_'+k]);PRAC=null;uid=1;token++;keyAct=null;$('#modal').hidden=true;
   S={rv:2,cash:3000,respekt:5,week:LABO.week,day:1,phase:'evening',served:1, /* scenarios switch to their own phase */parts:[],sets:[],boxes:[],market:[],crew:{},book:{},customer:null,sel:{},moods:{},
      haiMet:true,haiNo:false,cup:'rival',batt:LABO.batt,today:{sold:0,earned:0},stats:{sold:0,earned:0},bubbles:{},bounce:null,ending:null,acts:{cup:true,race:true},tips};
   SK.forEach(k=>{for(let i=0;i<3;i++)S.parts.push(mkPart(k,null,rollTier(.1),false));});
@@ -2367,6 +2394,7 @@ function labMenu(){let m=$('#labmenu');if(!m){m=document.createElement('div');m.
     <div class="lab-opt"><span>Dein Satz</span>${opt('q',TIERS.map((t,i)=>[i,t]))}</div>
     <div class="lab-opt"><span>Batterien</span>${opt('batt',BATT.map((x,i)=>[i,x.n]))}</div>
     <div class="lab-opt"><span>Kunde</span>${opt('vip',[[0,'normal'],[1,'VIP']])}</div>
+    <div class="lab-opt"><span>Übung vorher</span>${opt('ueb',[[0,'aus'],[1,'wie beim ersten Mal']])}</div>
     <div class="lab-grid">${LABS.map(([k,t,d])=>`<button class="lab-card" data-lk="${k}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>`}
     <p class="muted"><a href="./">← Zurück zum richtigen Spiel</a></p></div>`;}
 const labStart=()=>{labBase();render();labBar();labMenu();};
