@@ -470,6 +470,8 @@ const rollPurse=()=>{const r=Math.random();return S.week===1?(S.day===0?(r<.6?0:
 const minQ=c=>!c?0:c.vip?(raceDay()?2:3):c.purse||0,tooPoor=(c,q)=>q<minQ(c);
 /* morning: the VIP of the day, while there is still time to polish */
 const vipHint=()=>{const c=todaysOrders().find(x=>x.vip);if(!c)return '';return `<div class="warnbox viphint">👑 <b>Heute kommt ein VIP: ${c.name}.</b> Zahlt fast das Doppelte, aber jedes Teil muss mindestens <b>${TIERS[minQ(c)]}</b> sein.${raceDay()?'':S.crew.schrauberin?' Ivy ist da und poliert bis Bling!':' Dafür brauchst du Ivy: heute Abend buchen. Ein VIP kommt morgen nochmal.'}</div>`;};
+/* what the customer wants, as the same pink ♥ badge at the arrival and in the workbench's order box. sp = the part picked for it, if any */
+const wishChip=(k,v,{own='',sp=null}={})=>`<span class="chip wish ${sp?(sp.v===v?'ok':'no'):''}">${sp?(sp.v===v?'✓':'✗'):'♥'} ${SLOTS[k][0]}: ${v}${own}</span>`;
 const minChip=c=>!c?'':minQ(c)?`<span class="chip vipchip">${c.vip?'👑':'💰'.repeat(c.purse+1)} Jedes Teil mindestens ${TIERS[minQ(c)]}</span>`:'<span class="chip okchip">💰 Nimmt auch Schrott</span>';
 /* morning: how many of today's customers want which quality */
 const purseHint=()=>{const L=todaysOrders().filter(c=>!c.vip),n=q=>L.filter(c=>minQ(c)===q).length;return `<div class="tipbox">👛 <b>Heute ${custPerDay()===1?'kommt 1 Kunde':`kommen ${custPerDay()} Kunden`}:</b> ${[0,1,2].filter(n).map(q=>`${n(q)}× ${PURSETXT[q]} (${q?'ab '+TIERS[q]:'nimmt auch Schrott'})`).join(' · ')}</div>`;};
@@ -1663,7 +1665,8 @@ const TS={
  vibes:['.orders','Das wollen die Leute heute. 🔥 heißt: mehrere wollen es.'],
  market:['#market','Links einzelne Teile vom Händler, rechts Kisten: billiger, aber Glückssache.'],
  teile:['.teile','Das hast du. Was du nicht brauchst, kauft der Händler dir ab.'],
- bk:['.bk','Hier baust du Felgen: tipp in jeder Zeile ein Teil an. <b>Das schlechteste Teil bestimmt die Qualität.</b>'],
+ bk:['.bk','Hier baust du Felgen: tipp in jeder Zeile ein Teil an.'],
+ pol:['.bkrow','<b>Das schlechteste Teil zählt!</b> Ein einziges Schrott-Teil macht die ganze Felge zu Schrott. <b>Polieren macht ein Teil besser:</b> tipp es an, dann drück „⬆ Polieren“.'],
  lager:['.lager-row','Hier stehen deine fertigen Sätze.'],
  shop:['#left .shop','Hier steht der Pimp-Cup, wenn du ihn gewinnst. Dann kommen reiche VIP-Kunden.'],
  open:['[data-act=open]','Ein Satz Felgen ist schon fertig. <b>Mach den Laden auf!</b>'],
@@ -1702,7 +1705,7 @@ const TOURS={
  tour1:{s:['hud','open'],also:['morning']},
  tue:{s:['market','teile']},
  tour2:{s:['bubble','car','fetch'],also:['arrive']},
- tour3:{s:['order','bk','build']},
+ tour3:{s:['order','bk','pol','build']},
  risk:{s:['risk']},back:{s:['back']},gossip:{s:['gossip']},
  eil:{s:['eil']},keller:{s:['keller']},
  beat:{s:['blane','bgo'],also:['spin']},
@@ -1713,7 +1716,7 @@ const TOURS={
  friday:{s:['rent']},
  bounce:{s:['bcheat']}};
 /* "?" buttons: which steps a part of the page replays */
-const QH={vibes:['vibes'],market:['market'],lager:['lager','lagerc','risk'],bench:['bk','order','risk','eil','keller','build'],shop:['shop'],teile:['teile'],gossip:['gossip'],
+const QH={vibes:['vibes'],market:['market'],lager:['lager','lagerc','risk'],bench:['bk','pol','order','risk','eil','keller','build'],shop:['shop'],teile:['teile'],gossip:['gossip'],
  cust:['back','bubble','car','fetch','away'],beat:['blane','bpad','bgo'],talk:['thead','tcards','tswap'],price:['price','offer'],
  crew:['crew'],resp:['resp'],batt:['batt'],bounce:['bstreet','bcheat','bstart']};
 const qh=k=>`<button class="qh" data-act="qh" data-id="${k}" title="Pops, erklär mal">?</button>`;
@@ -1829,7 +1832,7 @@ function renderStage0(){
   if(!c.vip&&c.purse!=null&&c.carLv!=null&&!CARLV[c.purse].includes(c.carLv))c.carLv=CARLV[c.purse][0]; /* customers rolled before the car told the wallet, and lab customers with a lowered purse */
   const lv=c.carLv!=null?c.carLv:c.set?Math.max(c.q,c.oldLv):c.oldLv, rim=c.set?c.set.parts:null; // the car stays his car; only the rims change
   const any=SK.filter(k=>!wishSlots(c.wish)[k]).map(k=>` <span class="chip any">${SLOTS[k][0]}: egal</span>`).join('');
-  const chips=c.m?c.m.c.map(x=>`<span class="chip ${x.ok?'ok':'no'}">${x.ok?'✓':'✗'} ${x.k}</span>`).join(' '):minChip(c)+' '+Object.entries(wishSlots(c.wish)).map(([k,v])=>{const h=ownCount(k,v);return `<span class="chip">${k==='cap'?'Spinner!':SLOTS[k][0]+': '+v} <b class="own ${h?'':'none'}">${h?`hast ${h}`:'fehlt'}</b></span>`;}).join(' ')+any;
+  const chips=c.m?c.m.c.map(x=>`<span class="chip ${x.ok?'ok':'no'}">${x.ok?'✓':'✗'} ${x.k}</span>`).join(' '):minChip(c)+' '+Object.entries(wishSlots(c.wish)).map(([k,v])=>{const h=ownCount(k,v);return wishChip(k,v,{own:` <b class="own ${h?'':'none'}">${h?`hast ${h}`:'fehlt'}</b>`});}).join(' ')+any;
   let h=`<div class="row" style="justify-content:space-between"><h2>Kunde ${S.served}/${custPerDay()}: ${c.name}${c.vip?' <span class="chip" style="background:var(--yel);font-size:16px">VIP</span>':''}${c.back?' <span class="chip backchip">🔁 kommt wieder</span>':''} ${c.step==='arrive'?qh('cust'):''}</h2><span class="muted">${T.name} · ${T.car}</span></div>
   ${duoScene(c,lv,rim,chips)}<p class="est${c.set&&c.m?'':' wallet'}">${c.set&&c.m?(c.step==='spin'?setTxt(c):warnTxt(c)):budgetTxt(c)}</p>`;
   if(c.step==='arrive'){const ok=S.sets.some(x=>matchInfo(x,c.wish).all);h+=`${ok?'<p style="margin:10px 0 0"><b>✅ Ein fertiger Satz passt genau!</b></p>':''}<div class="row"><button class="go big-next" data-act="fetch">🔧 Felge holen</button><button class="ghost" data-act="away">${c.back?`🙅 Nochmal wegschicken (für immer${minQ(c)?'':', −1 ✊'})`:'🙅 Wegschicken: kommt morgen wieder'}</button></div>`;st.innerHTML=h;return;}
@@ -2207,7 +2210,7 @@ function renderBench(){
     const kel=canMount&&!L.length?`<span class="eil keller">${kelUsed?'<span class="muted">🧰 Pops’ Keller ist für heute leer.</span>':`<button class="ghost" data-act="keller" data-id="${k}">🧰 Aus Pops’ Keller: rostig, gratis</button>`}</span>`:'';
     return `<div class="mprow bkrow"><div class="bkh"><div><b>${SLOTS[k][0]}</b> ${want}</div><div class="bkt">${tool}</div></div><div>${L.map(p=>`<button class="mp ${sp===p?'sel':''} ${wanted(p)?'w':''} ${BK.flash===p.id?'just':''}" data-act="pick" data-id="${p.id}" aria-pressed="${sp===p}">${partIcon(p,44)}<span>${wanted(p)?'♥ ':''}${p.v}<br><i class="tier" style="color:${TCOL[p.tier]}">${TIERS[p.tier]}</i></span></button>`).join('')||(canMount?'':'<span class="mpno">Fehlt!</span>')}${eil}${kel}</div></div>`;};
   const fitNow=canMount&&full?matchInfo({parts:selP},c.wish):null;
-  const order=canMount?`<div class="bk-order"><div class="bo-say"><b>📋 ${c.name}:</b> „${c.msg.replace(/<[^>]+>/g,'')}“<div class="budg">${budgetTxt(c)}</div></div>${minChip(c)}${fitNow?riskTxt(fitNow):''}</div>`:'';
+  const order=canMount?`<div class="bk-order"><div class="bo-say"><b>📋 ${c.name}:</b> „${c.msg.replace(/<[^>]+>/g,'')}“<div class="budg">${budgetTxt(c)}</div></div>${minChip(c)}${Object.entries(W).map(([k,v])=>wishChip(k,v,{sp:selP[k]})).join('')}${fitNow?riskTxt(fitNow):''}</div>`:'';
   /* Mornings there is nobody to build for, and sets are no longer sold on their own: show what you have, and let the dealer buy spares.
      The builder opens with a waiting customer and on Friday evening for the Bounce-Off. */
   if(S.phase==='morning'){const row=k=>{const L=S.parts.filter(p=>p.slot===k).sort((a,b)=>b.tier-a.tier);return `<div class="mprow"><b>${SLOTS[k][0]}</b><div>${L.map(p=>`<span class="mp">${partIcon(p,44)}<span>${p.v}<br><i class="tier" style="color:${TCOL[p.tier]}">${TIERS[p.tier]}</i></span>${hotTag(hot,p)}${partSell(p)>0?`<button class="sm ghost" data-act="sellpart" data-id="${p.id}">Verkaufen ${money(partSell(p))}</button>`:''}</span>`).join('')||'<span class="mpno">Fehlt! Kauf eins.</span>'}</div></div>`;};

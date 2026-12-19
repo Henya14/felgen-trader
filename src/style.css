@@ -544,7 +544,7 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 .why{font-size:19px;line-height:1.35;padding:12px 14px;border-radius:12px;border:3px solid var(--ink);border-left:10px solid #1f9e4f;background:#e6f8ec}.why.dn{border-left-color:#b3261e;background:#fdeaea}
 .tres{min-height:250px}.tres .row{margin-top:14px}
 @media(max-width:600px){.duo{--fh:150px;height:330px}.db{font-size:15px;padding:7px 10px;max-width:48%;line-height:1.25}.dcust{left:1%}.dyou{right:1%}.duo>.carbox{width:56%;margin-left:-28%}.duo>.custfig{left:0}.duo>.youfig{right:0}.dcust:after{left:36px}.dyou:after{right:36px}.why{font-size:17px}}
-.chip.any{background:#eee;color:#555;border-style:dashed}
+.chip.any{background:#fff;color:#555;border-color:#ccc;border-radius:9px}
 .how{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0 14px}.how>div{background:#fff7d6;border:3px solid var(--ink);border-radius:14px;padding:12px 8px;text-align:center;box-shadow:3px 3px 0 var(--ink)}
 .how i{display:block;font-style:normal;font-size:46px;line-height:1.15}.how b{display:block;font-size:18px;margin:4px 0}.how span{font-size:15px}
 .rules{padding-left:20px;margin:0 0 8px}.rules li{margin:0 0 7px;line-height:1.35}
@@ -669,3 +669,5 @@ svg.ico{display:inline-block;flex:none;width:1.3em;height:1.3em;vertical-align:-
 #modal #mbox.pausebox>.row:last-child{position:static;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0!important;padding:18px 20px 22px;border:0;background:none}
 #mbox.pausebox button{font-size:16px;min-height:46px;margin:0}#mbox.pausebox button.wide{grid-column:1/-1}#mbox.pausebox button.go{font-size:22px;min-height:56px}
 #title .t-tap{align-self:center;font-family:'Luckiest Guy',Impact,sans-serif;font-size:17px;color:var(--yel);-webkit-text-stroke:3px #000;paint-order:stroke fill;animation:fadein .4s 1s both}
+/* wishes: one pink badge, the same as beside the workbench rows (.bkw) */
+.chip.wish{border-color:#ff3fa4;background:#fff5fb;border-radius:9px;font-weight:bold;text-decoration:none}.chip.wish.ok{border-color:#1f9e4f;background:#e6f8ec}.chip.wish.no{border-color:#b3261e;background:#fdeaea}
