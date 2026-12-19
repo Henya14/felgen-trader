@@ -71,8 +71,8 @@ window.ROBOT=(opt={})=>{opt={...(TACTICS[opt.tactic]||{}),...opt};let haggled=''
       if(c.step==='spin'){if(has('#bgo'))return 'Beat starten';return {act:'toHaggle'};}
       if(c.step==='haggle'){
         if(c.talk&&!c.talk.done&&opt.bold){ /* the biggest possible win, whatever the chance */
-          const win=A.map(a=>/Chance/.test(a)?+((a.match(/Klappt: \+?(\d+)\s?\$(?: bis \+?(\d+))?/i)||[]).slice(1).filter(Boolean).pop()||1):0),top=Math.max(...win);if(top>0)return win.indexOf(top)+1;const z=A.findIndex(a=>/Sicher|zählt doppelt|Geduld \+1|Ohne Risiko/.test(a));return z+1||1;}
-        if(c.talk&&!c.talk.done){const i=A.findIndex(a=>/Sicher: zahlt/.test(a));if(i>=0)return i+1;const ch=A.map(a=>/Chance (\d+)/.test(a)?+a.match(/Chance (\d+)/)[1]:0),top=Math.max(...ch);if(top>=55)return ch.indexOf(top)+1;const z=A.findIndex(a=>/Geduld \+1|Ohne Risiko|zählt doppelt/.test(a));return (z>=0?z:ch.indexOf(top))+1;} /* three rounds, no way out */
+          const win=A.map(a=>/Chance/.test(a)?+((a.match(/Klappt\s*\+?(\d+)\s?\$/i)||[])[1]||1):0),top=Math.max(...win);if(top>0)return win.indexOf(top)+1;const z=A.findIndex(a=>/klappt immer|nächste Karte|Geduld zurück|kein Risiko/i.test(a));return z+1||1;}
+        if(c.talk&&!c.talk.done){const i=A.findIndex(a=>/klappt immer/i.test(a));if(i>=0)return i+1;const ch=A.map(a=>/\d+\s%\s*Chance/i.test(a)?+a.match(/(\d+)\s%\s*Chance/i)[1]:0),top=Math.max(...ch);if(top>=55)return ch.indexOf(top)+1;const z=A.findIndex(a=>/Geduld zurück|kein Risiko|nächste Karte/i.test(a));return (z>=0?z:ch.indexOf(top))+1;} /* three rounds, no way out */
         const hk=S.week+'-'+S.day+'-'+S.served;
         if(c.counter&&opt.bold&&c.patience>=2&&haggled!==hk&&hasPrice){haggled=hk;priced='bold';return 'preis '+Math.round(c.counter*1.1/10)*10;}
         if(c.counter&&priced==='bold'){priced='x';return {act:'offer'};}

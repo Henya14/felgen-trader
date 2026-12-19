@@ -242,7 +242,6 @@ button.big-next{font-size:22px;padding:14px 22px}
 .bnote{position:absolute;top:9px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:18px;color:#fff;border:3px solid #fff}
 .bnote.V{background:var(--pink)}.bnote.H{background:var(--pur)}.bnote.J{background:var(--grn)}
 /* Sprüche-Battle hand */
-.talkcards{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 10px}
 
 /* The stage is a flex column: a street with margin:auto would shrink to its (absolute) content and show as a thin bar,
    and an image would stretch to the full width. */
@@ -266,25 +265,21 @@ button.big-next{font-size:22px;padding:14px 22px}
 .vibe .own,.chip .own{font-size:12px;margin-left:4px;padding:0 6px;border-radius:10px;background:#d6f5e1;color:#0d6b33;border:1.5px solid #0d6b33}
 .vibe .own.none,.chip .own.none{background:#ffe0e0;color:#9b1c1c;border-color:#9b1c1c}
 .own-m{font-size:14px;color:#555}
-/* Sprüche-Battle cards: effect badge or chance bar on top, line, one-line rule, active bonuses */
-.talkcards .tk{text-box:normal;width:205px;min-height:150px;display:flex;flex-direction:column;gap:6px;text-align:left;background:#fff;color:var(--ink);font-family:"Trebuchet MS",Verdana,sans-serif;font-size:14px;line-height:1.3;padding:9px 10px;text-transform:none;letter-spacing:0;border:3px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink);transition:transform .12s}
-.talkcards .tk:hover{transform:translateY(-5px) rotate(-1deg)}
-.tk .hd{font-weight:bold;font-size:12px}
-.tk .tk-fx{display:flex;flex-direction:column;gap:4px}
-.eff{font-size:15px;line-height:1.25;padding:4px 7px;border-radius:9px;border:2px solid var(--ink)}
-.eff b{font-family:'Luckiest Guy',Impact;font-weight:normal;font-size:17px;letter-spacing:.5px;white-space:nowrap}
-.eff.pos{background:#c8f7d9;color:#0d4f27}.eff.neg{background:#ffd6d6;color:#7d1616}.eff.neu{background:#d8ecff;color:#0b3a66}
-.tk .badge{align-self:flex-start;font-family:'Luckiest Guy',Impact;font-size:19px;padding:2px 7px;border-radius:10px;border:2px solid var(--ink);white-space:nowrap;letter-spacing:.5px}
-.badge.pos{background:#c8f7d9;color:#0d6b33}.badge.neu{background:#d8ecff;color:#0b4a80}
-.cbar{position:relative;display:block;height:20px;border:2px solid var(--ink);border-radius:8px;background:#ffb3b3;overflow:hidden}
-.cbar i{position:absolute;left:0;top:0;bottom:0;background:#5fd48c}.cbar em{position:absolute;left:7px;top:1px;font-style:normal;font-weight:bold;font-size:13px}
-.odds{display:flex;gap:6px;flex-wrap:wrap}.odds b{font-family:'Luckiest Guy',Impact;font-size:16px;padding:1px 6px;border-radius:8px;border:2px solid var(--ink);font-weight:normal}
-.odds .w{background:#c8f7d9;color:#0d6b33}.odds .l{background:#ffd0d0;color:#9b1c1c}
-.tk .ln{font-size:14px}.tk .rule{font-size:14px;color:#555;line-height:1.25}
-.tk .mods{display:flex;flex-wrap:wrap;gap:4px}.tk .mods span{font-size:13px;font-weight:bold;background:var(--ink);color:var(--yel);border-radius:8px;padding:1px 6px}
-.tk.k-wish{border-color:#1f9e4f;box-shadow:3px 3px 0 #1f9e4f}.tk.k-lie,.tk.k-fake{border-color:#b3261e;box-shadow:3px 3px 0 #b3261e}
-.tk.gamble:not(.k-lie):not(.k-fake){background:repeating-linear-gradient(135deg,#fff,#fff 10px,#fffbea 10px,#fffbea 20px)}
-.tk.k-lie,.tk.k-fake{background:repeating-linear-gradient(135deg,#fff6f6,#fff6f6 10px,#ffecec 10px,#ffecec 20px)}
+/* Talk cards: playing cards with a coloured frame (the risk), a small icon beside the name, the line, and one box with what happens.
+   The tilt uses `rotate`, so hover, the press and the deal-in animation can still use `transform`. */
+.talkcards{display:flex;justify-content:center;gap:20px;margin:0 0 20px;padding-top:18px}
+.talkcards .tk{text-box:normal;position:relative;width:238px;display:flex;background:var(--c);color:var(--ink);font-family:"Trebuchet MS",Verdana,sans-serif;font-size:14px;line-height:1.25;text-align:center;text-transform:none;letter-spacing:0;padding:9px;border:4px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);transition:transform .12s}
+.talkcards .tk:hover{transform:translateY(-6px)}.talkcards .tk:nth-child(1){rotate:-3deg;top:5px}.talkcards .tk:nth-child(3){rotate:3deg;top:5px}
+.tk.c-g{--c:#2fbf71;--l:#c9f5d9}.tk.c-y{--c:#ffc21f;--l:#fff0b3}.tk.c-r{--c:#ff5d5d;--l:#ffd9d9}.tk.c-b{--c:#4aa8ff;--l:#d8ecff}.tk.c-n{--c:#b9b2a3;--l:#eeeae0}
+.tkin{flex:1;min-width:0;display:flex;flex-direction:column;border:3px solid var(--ink);border-radius:11px;background:#fffdf5;overflow:hidden}
+.tk b{font-family:'Luckiest Guy',Impact;font-weight:normal;line-height:1;white-space:nowrap}
+.tk .hd{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;background:var(--l);border-bottom:3px solid var(--ink);font:19px/1 'Luckiest Guy',Impact;white-space:nowrap}.tk .hd i{font:21px/1 sans-serif;margin-top:-3px}
+.tk .ln{flex:1;display:grid;place-items:center;min-height:78px;padding:8px 8px;font-size:17px;font-weight:bold}
+.tk-fx{height:104px;display:flex;flex-direction:column;border-top:3px solid var(--ink)}
+.tksure{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--l);font-size:15px;font-weight:bold}.tksure b{font-size:36px}
+.tkodds{display:flex;align-items:baseline;justify-content:center;gap:6px;padding:4px 4px 3px;background:var(--ink);color:#fff;font-weight:bold}.tkodds b{font-size:20px;line-height:1.1;color:var(--yel)}
+.tkwl{flex:1;display:grid;grid-template-columns:1fr 1fr}.tkwl>div{display:flex;flex-direction:column;align-items:center;min-width:0;padding:5px 0 4px;font-size:13px;font-weight:bold}.tkwl .w{background:#c9f5d9}.tkwl .l{background:#ffd9d9;border-left:3px solid var(--ink)}
+.tkwl p{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;margin:0}.tkwl b{font-size:24px}
 .pills{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.pills span{font-size:14px;font-weight:bold;background:#fff7d6;border:2px solid var(--ink);border-radius:10px;padding:2px 8px}
 .tlog{margin:4px 0 8px;font-size:13px;color:#555}.tlog summary{cursor:pointer}.tlog ol{margin:6px 0 0;padding-left:20px}
 .roller{position:fixed;z-index:60;transform:translateX(-50%);pointer-events:none;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 10px 10px;box-shadow:4px 4px 0 var(--ink)}
@@ -300,7 +295,7 @@ button.big-next{font-size:22px;padding:14px 22px}
 .bigpop small{display:inline-block;margin-top:4px;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:2px 8px;font-size:12px;font-weight:bold}
 @keyframes bp{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}16%{opacity:1;transform:translate(-50%,-50%) scale(1.3)}28%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1;transform:translate(-50%,-75%)}100%{opacity:0;transform:translate(-50%,-95%)}}
 .tburst{position:fixed;z-index:60;font-size:26px;pointer-events:none}
-@media(max-width:600px){.talkcards .tk{width:calc(50% - 5px)}.bigpop b{font-size:44px}}
+@media(max-width:600px){.bigpop b{font-size:44px}}
 /* beat pads share their note's colour; the key sits on a little keycap */
 #bpad .bpad{color:#fff;-webkit-text-stroke:0;display:inline-flex;align-items:center;gap:8px}
 #bpad .bpad.V{background:var(--pink)}#bpad .bpad.H{background:var(--pur)}#bpad .bpad.J{background:var(--grn)}
@@ -334,8 +329,10 @@ kbd{display:inline-block;font:bold 12px/1 "Trebuchet MS",Verdana,sans-serif;colo
 body[data-step=haggle] #stage>.row:last-child{position:static}
 /* the beat is the car's moment: a taller scene so the car and its pistons are big */
 @media(min-width:951px){body[data-step=spin] #stage>.scene.g{height:clamp(270px,42vh,360px)}}
-/* phone: the hand is one swipeable row, so the customer stays close above it */
-@media(max-width:600px){.talkcards{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-right:-10px}.talkcards .tk{flex:0 0 74%;width:auto;scroll-snap-align:start;min-height:0}}
+/* phone: all three cards side by side, straight (tilted ones have no room for the amounts) */
+@media(max-width:600px){.talkcards{gap:5px;margin-bottom:14px;padding-top:19px}.talkcards .tk{flex:1 1 0;width:auto;min-width:0;padding:3px;border-width:3px;border-radius:12px;box-shadow:2px 2px 0 var(--ink)}.talkcards .tk:nth-child(n){rotate:none;top:0}.tkin{border-width:2px;border-radius:8px}
+.tk .hd{gap:3px;min-height:30px;border-width:2px;font-size:13.5px}.tk .hd i{font-size:14px;margin-top:-2px}.tk .ln{display:flex;align-items:center;min-height:80px;padding:8px 2px;font-size:12.5px;line-height:1.22;hyphens:auto}.tk-fx{height:92px;border-width:2px}.tksure{font-size:12.5px}.tksure b{font-size:25px}
+.tkodds{gap:4px;padding:3px 2px 2px;font-size:12px}.tkodds b{font-size:16px}.tkwl>div{font-size:11px}.tkwl .l{border-width:2px}.tkwl b{font-size:16px;letter-spacing:-.4px}}
 @media(max-width:600px){.bk-order{position:static}} /* phone: the order card scrolled over the rim preview */
 /* Ankauf button on the selected part chip (sits under the polish button) */
 .pc-sell{display:block;width:100%;margin-top:4px;font-size:13px;padding:4px 4px;background:#c8f7d9;box-shadow:2px 2px 0 var(--ink);line-height:1.15}
@@ -378,9 +375,6 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 .scene.beat{position:relative}.scene.beat>div:last-child{display:none}
 .scene.beat>#blane{grid-column:1/-1;margin:4px 0 0;max-width:none;width:auto}
 @media(min-width:951px){#stage>.scene.g.beat>#blane{position:absolute;top:12px;left:var(--bl,220px);right:14px;z-index:3;margin:0;background:rgba(43,22,64,.9);box-shadow:3px 3px 0 var(--ink)}}
-/* Sprüche cards: what you say comes first and big, the numbers below it */
-.tk .ln{font-size:17px;line-height:1.3;font-weight:bold;margin:4px 0 6px}
-@media(max-width:600px){.tk .ln{font-size:16px}}
 /* crate cards: how many of this part you already own, bottom left (same chip as on the board) */
 .bp-own{position:absolute;left:4px;bottom:4px;font:bold 10px/1.5 system-ui,sans-serif;padding:0 5px;border-radius:9px;background:#d6f5e1;color:#0d6b33;border:1.5px solid #0d6b33}.bp-own.none{background:#ffe0e0;color:#9b1c1c;border-color:#9b1c1c}
 /* dealer: a bought card stays in place, so the grid doesn't move under the finger */
@@ -408,7 +402,6 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 .tchat .cl.c{align-self:flex-start;border-bottom-left-radius:2px}.tchat .cl.r{background:#f4f4f4;font-style:italic}
 .tchat .cl.y{align-self:flex-end;background:#e8f6ff;border-bottom-right-radius:2px}.tchat .cl.y.fit{background:#dff7e7}.tchat .cl.y.off{background:#fff0e0}
 .tchat .cl.ask{font-size:18px;background:#fff7d6;border-width:3px;box-shadow:3px 3px 0 var(--ink)}.tchat .cl.ask .muted{display:block;font-size:14px;margin-top:3px}
-.fitb{margin-left:6px;font-size:13px;background:#2fbf71;color:#fff;border:2px solid var(--ink);border-radius:8px;padding:0 5px;vertical-align:middle}
 
 /* ?lab: the mechanics lab */
 #labbar{position:fixed;left:10px;bottom:10px;z-index:900;background:#1d1d24;color:#fff;border:3px solid #000;border-radius:12px;padding:6px 8px;font-size:14px;display:flex;gap:6px;align-items:center;box-shadow:3px 3px 0 #000}
@@ -533,7 +526,6 @@ body[data-step=haggle] #stage>.row:last-child{position:static}
 /* block party: hop the car with keys, buttons or a tap on the picture */
 .street.party{cursor:pointer}.partypad{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.partypad button{touch-action:manipulation}.partypad small{font-size:15px;opacity:.75}.partypad #pcount{font-size:18px;min-width:9em}
 @media(max-width:600px){.partypad .pk{flex:1 1 100%;font-size:22px;padding:14px}.partypad .ghost{flex:1 1 40%}.partypad small{display:none}}
-.kekeodds{font-size:15px;font-weight:bold;color:#c0187a;margin:2px 0}
 .tchat .why{align-self:stretch;font-size:16px;line-height:1.35;padding:7px 11px;border-radius:10px;border-left:6px solid #1f9e4f;background:#e6f8ec}
 .tchat .why.dn{border-left-color:#b3261e;background:#fdeaea}
 .receipt{max-width:520px;margin:10px 0 14px;padding:12px 14px;background:#fffdf2;border:3px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);font-size:16px}
@@ -582,9 +574,9 @@ body:has(.cta){padding-bottom:84px}
 @media(max-width:600px){#stage:has(.bscore)>h2{display:none}.bscore{padding:4px 8px;margin:0 0 6px}.bpts{font-size:20px;margin-top:2px}.turnbar{font-size:18px;padding:5px 8px}
   #hst{padding-top:110px!important}#swst{padding-top:40px!important}
   #hopctl,#swpad{position:sticky;bottom:8px;z-index:5;background:var(--paper);padding:6px 0}#pumpb{width:100%;min-height:64px}}
-/* the "passt" tag hangs on the card's top edge: inside the title line it broke in two on long names. Outcomes line up at the bottom of all cards. */
-.talkcards{padding-top:20px}.talkcards .tk{position:relative}.tk .fitb{position:absolute;top:-21px;right:8px;margin:0;font-size:15px;line-height:1.3;padding:1px 9px;white-space:nowrap}.tk .tk-fx{margin-top:auto}
-@media(max-width:600px){.tk .fitb{right:auto;left:8px}} /* cards scroll sideways: the tag must show on a half-visible card */
+/* the "passt" tag hangs on the card's top edge: inside the title line it broke in two on long names */
+.tk .fitb{position:absolute;z-index:2;top:-19px;right:8px;background:var(--ink);color:var(--yel);border-radius:9px;font:15px/1.2 'Luckiest Guy',Impact;padding:5px 9px 3px;white-space:nowrap}
+@media(max-width:600px){.tk .fitb{top:-16px;right:4px;font-size:12px;padding:4px 6px 2px}}
 .why.last{display:inline-block;font:16px/1.2 "Trebuchet MS",Verdana,sans-serif;letter-spacing:0;padding:3px 10px;border-width:2px;border-left-width:7px;margin-left:8px;vertical-align:middle}
 @media(max-width:600px){.why.last{margin:6px 0 0;font-size:15px}}
 /* morning: what you own, one row per part */
@@ -636,7 +628,6 @@ button.mp{font-family:inherit;font-weight:normal;color:var(--ink);text-align:lef
 #bjudge{position:absolute;left:0;right:0;top:92px;text-align:center;z-index:4;font:26px 'Luckiest Guy',Impact,sans-serif;color:#e0218a;-webkit-text-stroke:5px #fff;paint-order:stroke fill;pointer-events:none}.bnote.demo{opacity:.9}
 .bhow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;list-style:none;counter-reset:b;margin:6px 0 10px;padding:0;font-size:15px;line-height:1.3}.bhow li{counter-increment:b;position:relative;background:#fff6c9;border:2px solid var(--ink);border-radius:10px;padding:8px 10px 8px 42px}.bhow li:before{content:counter(b);position:absolute;left:10px;top:8px;width:23px;height:23px;border-radius:50%;background:var(--ink);color:var(--yel);display:grid;place-items:center;font:15px 'Luckiest Guy',Impact,sans-serif}
 .bres{font-size:19px;background:#fff6c9;border:3px solid var(--ink);border-radius:14px;padding:14px 18px}
-.tsay{margin:0 0 8px;font-size:16px;line-height:1.35}.leg{display:inline-flex;gap:6px;margin-left:6px}.leg i{font-style:normal;font-size:13px;font-weight:bold;border:2px solid var(--ink);border-radius:8px;padding:0 8px}.l-s{background:#c9f5d9}.l-r{background:#fff1b8}.l-b{background:#ffd5d5}
 .hapline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 0 10px;padding:8px 14px;border:3px solid var(--ink);border-radius:12px;background:#f1eee6;font-size:18px}.hapline.h2{background:#c9f5d9}.hapline.h1{background:#e9fbe0}.hapline span{font-size:28px}.hapline em{font-style:normal;font-family:'Luckiest Guy',Impact,sans-serif;font-size:20px;margin-left:auto}.hapline em.no{font-size:16px;color:#777}
 @media(prefers-reduced-motion:reduce){.comein{animation:none}}
 @media(max-width:600px){.bhow{grid-template-columns:1fr;gap:4px;font-size:14px;margin:4px 0 8px}.bhow li{padding:4px 8px 4px 34px}.bhow li:before{left:6px;top:4px;width:20px;height:20px;font-size:13px}.tsay{font-size:14px;margin-bottom:5px}.leg{margin-left:0}.leg i{font-size:12px}.hapline{font-size:16px}.beatlane{height:60px}.bnote{top:5px}#bjudge{font-size:22px;top:76px}}
