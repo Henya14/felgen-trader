@@ -631,4 +631,12 @@ button.mp{font-family:inherit;font-weight:normal;color:var(--ink);text-align:lef
 @media(max-width:600px){.pult{grid-template-columns:minmax(0,1fr);gap:8px;padding:12px 12px 14px}.pinfo{display:flex;justify-content:space-between;align-items:flex-end}.pest{font-size:14px}.pest b{font-size:17px}.ppat{margin:0!important;padding:0;font-size:14px;text-align:right}.ppat .hearts{font-size:18px}
  .pknob{justify-content:center;gap:6px}.dj{width:204px;height:204px;margin-bottom:-12px}.djmid{width:92px}.djmid span{font-size:28px}.ppads{flex-direction:row}.ppads button{flex:1;font-size:18px;padding:10px 6px}}
 .vres{animation:vres .4s 1.3s both}@keyframes vres{from{opacity:0;transform:scale(.8)}} /* after the bars have run */
-@media(max-width:600px){.dcust{max-width:57%}.dyou{max-width:41%}} /* the customer talks more: his long answers were cut off at the top */
+@media(max-width:600px){.dcust{max-width:56%}.dyou{max-width:39%}} /* the customer talks more: his long answers were cut off at the top */
+/* phone: the game starts higher up. Row 1 money + three buttons (rules and feedback live in the menu), row 2 day and rent;
+   Pops is one line; the shop window is left out, the cup stands in the header and explains itself on a tap. */
+.hw{font-style:normal}
+@media(max-width:600px){#hud{gap:3px 12px;padding:5px 8px}#hud .sp,#hud .hmore,#hud .hchain{display:none}#hud>span{order:2}#hud>.h1r{order:0}#hud>.hbtn{order:1;margin-left:auto;flex-wrap:nowrap}#hud>.hbtn button{min-width:40px}
+ #left .char.shop{display:none!important}#left>.char:first-child{padding:5px 8px;align-items:center}#left .char .nm{display:none}#left .char .fig{height:52px}#left .char .bub{margin-top:0}}
+@media(max-width:600px){.hw{display:none}#hud .bar{width:34px}#hud>.hbtn button{padding:3px 8px}}
+@media(max-width:600px){#bpad{display:grid;grid-template-columns:1fr 1fr;gap:8px}#bpad .bpad{justify-content:center;font-size:17px;padding:10px 4px;white-space:nowrap}#bpad .bpad.J{grid-column:1/-1}}
+@media(max-width:600px){#stage:has(.duo)>.row:first-child>.muted{display:none}#stage:has(.duo) h3{margin-top:8px}.duo{height:272px;--fh:124px}.pult{margin-top:4px;padding-top:8px}} /* talk and price: the button should be in sight without scrolling */
