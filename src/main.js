@@ -334,6 +334,7 @@ function codeStart(name){if(!name||!SND.ctx){codeStop();return;}if(MUS.song===na
 /* Music files (see CREDITS.md) play through one <audio> element per track, so long tracks stream instead of being decoded into memory.
    A playlist keeps playing across re-renders; it only changes when the game moves to a scene with a different playlist. */
 const MLIST={
+  title:{t:['m_shop_lowrider','m_shop_gfunk'],vol:.5,code:'shop'}, /* main menu: always opens with Lowrider Gang */
   shop:{t:['m_shop_urban'],vol:.42,code:'shop'},
   street:{t:['m_shop_lowrider','m_shop_gfunk','m_shop_funkedup','m_shop_funkloop','m_shop_lofi'],shuffle:true,vol:.42,code:'shop'},
   bounce:{t:['m_cup_ganxta','m_cup_hey','m_cup_hey'],vol:.5,code:'bounce'},
@@ -349,7 +350,7 @@ function listOf(name){return name&&name.startsWith('pv:')?{t:[name.slice(3)],onc
 function musicStart(name){
   if(!name||!MUS.on||!SND.on){musicStop();return;}
   if(document.hidden){LIVE.forEach(a=>{a.pause();if(a!==MUS.el)LIVE.delete(a);});codeStop();return;} /* also songs that were just fading out: fades stand still in a hidden tab */
-  if(MUS.list===name){if(MUS.el&&MUS.el.paused&&!MUS.done)MUS.el.play().catch(()=>{});if(MUS.code&&SND.ctx)codeStart(MUS.code);return;}
+  if(MUS.list===name){if(MUS.el&&MUS.el.paused&&!MUS.done){const a=MUS.el;a.play().then(()=>MUS.el===a?fadeEl(a,listOf(name).vol,800):a.pause()).catch(()=>{});} /* fade up: a song the browser blocked at first still stands at volume 0 */if(MUS.code&&SND.ctx)codeStart(MUS.code);return;}
   const swap=!!(MUS.el&&!MUS.el.paused);musicStop(swap?XFADE:1500);const L=listOf(name);if(!L)return;MUS.list=name;MUS.done=false;MUS.code=null;MUS.i=0;
   MUS.order=L.shuffle?L.t.slice().sort(()=>Math.random()-.5):L.t.slice();const my=++mtok;
   const next=cross=>{if(my!==mtok)return;if(L.once&&MUS.i>=MUS.order.length){MUS.done=true;MUS.el=null;return;}
@@ -361,7 +362,7 @@ function musicStart(name){
     /* play() answers only when the file has loaded: a song that was replaced meanwhile stays silent, or two would play at once */
     a.play().then(()=>MUS.el!==a?a.pause():fadeEl(a,L.vol,cross||(swap&&MUS.i===1)?XFADE:1500)).catch(()=>{});};
   if(L.delay)setTimeout(next,L.delay);else next();}
-function musicFor(){if(TITLE)return 'shop';if(!S)return null;if(S.phase==='intro')return null;if(S.phase==='bounce')return S.bounce&&S.bounce.state==='switch'?null:'bounce';if(S.phase==='customer'&&S.customer&&S.customer.step==='spin'&&!S.customer.spinRes)return null;
+function musicFor(){if(TITLE)return 'title';if(!S)return null;if(S.phase==='intro')return null;if(S.phase==='bounce')return S.bounce&&S.bounce.state==='switch'?null:'bounce';if(S.phase==='customer'&&S.customer&&S.customer.step==='spin'&&!S.customer.spinRes)return null;
   if(S.phase==='ending')return S.ending&&/Akt [45]: Das Haus/.test(S.ending.title)?'party':'over';return S.phase==='morning'?'shop':'street';}
 document.addEventListener('visibilitychange',()=>musicStart(musicFor()));
 function confetti(n=90){for(let i=0;i<n;i++){const d=document.createElement('i');d.className='conf';d.style.left=rnd(0,100)+'vw';d.style.background=pick(['#ffd23f','#ff3fa4','#00e5ff','#2fbf71','#8338ec','#fff']);
@@ -383,7 +384,7 @@ function play(n,...a){if(!SND.on)return;if(!ac())return;try{SFX[n](...a);}catch(
 function whir(level){if(!SND.on||!SND.ctx)return;const c=SND.ctx;if(!SND.w){const o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();o.type='sawtooth';f.type='lowpass';f.frequency.value=900;g.gain.value=0;o.connect(f).connect(g).connect(SND.master);o.start();SND.w={o,g};}
   SND.w.o.frequency.setTargetAtTime(45+level*420,c.currentTime,.05);SND.w.g.gain.setTargetAtTime(level>.03?.07*Math.min(1,level+.2):0,c.currentTime,.06);}
 function stopWhir(){if(SND.w){try{SND.w.o.stop();}catch(e){}SND.w=null;}}
-document.addEventListener('pointerdown',()=>{if(SND.on){ac();musicStart(musicFor());}});
+['pointerdown','pointerup'].forEach(t=>document.addEventListener(t,()=>{if(SND.on){ac();musicStart(musicFor());}})); /* pointerup too: on a touch screen only lifting the finger allows sound */
 /* Comic words: pop out where the action happens, float up and fade.
    where: 'here' (the button just clicked), a CSS selector (looked up after the next render) or a DOMRect. */
 let LASTR=null;
@@ -1133,7 +1134,7 @@ const BK={flash:null};
 const ACT={
   lab(){location.href='?lab';},
   snd(){SND.on=!SND.on;store.set('felgen-sound',SND.on?'on':'off');if(!SND.on)stopWhir();else play('good');musicStart(musicFor());renderHUD();},
-  mus(){MUS.on=!MUS.on;store.set('felgen-music',MUS.on?'on':'off');if(MUS.on&&!SND.on){SND.on=true;store.set('felgen-sound','on');}ac();musicStart(musicFor());renderHUD();},
+  mus(){if(TITLE&&TWAIT&&MUS.on&&SND.on){ac();musicStart(musicFor());return;} /* this very tap starts the waiting music, it must not switch it off */MUS.on=!MUS.on;store.set('felgen-music',MUS.on?'on':'off');if(MUS.on&&!SND.on){SND.on=true;store.set('felgen-sound','on');}ac();musicStart(musicFor());renderHUD();},
   buy(i){const m=S.market[i];if(!m||m.sold||S.cash<m.price)return;S.cash-=m.price;m.p.cost=m.price;S.parts.push(m.p);m.sold=true;pow('here','GEKAUFT!',{size:28});play('clonk');renderAll();},
   /* Buying checks money and "no other pack open" and pays in the same synchronous step, so a double click cannot buy twice. */
   crate(i){if(S.pack){openPack();return;}const cr=S.crates&&S.crates[+i];if(!cr||cr.sold)return;const k=cr.k,K=PACKS[k],cost=cr.free?0:crateCost(K);if(S.cash<cost)return;
@@ -2408,7 +2409,9 @@ if(!TEXT)iconize(); /* our own icons instead of emojis */
    Shown before any game is loaded. A hot reload (d.S) and the bots go straight into the game.
    It only reads the save; nothing is overwritten before "Neues Spiel" is confirmed. */
 const titleSave=()=>{const d=loadGame();return d&&d.S.phase!=='intro'?d.S:null;}; /* still in the first scene = nothing to lose yet */
-function titleSound(){const b=$('#title .t-snd');if(b)b.innerHTML=`<button data-act="snd" class="ghost ${SND.on?'':'off'}" title="Ton ${SND.on?'aus':'an'}">🔊</button><button data-act="mus" class="ghost ${MUS.on&&SND.on?'':'off'}" title="Musik ${MUS.on&&SND.on?'aus':'an'}">🎵</button>`;}
+let TWAIT=false; /* browsers block sound before the first tap: true while the menu music waits for it */
+document.addEventListener('click',()=>{if(TWAIT){TWAIT=false;if(TITLE)titleSound();}}); /* runs after the button's own action */
+function titleSound(){const b=$('#title .t-snd');if(b)b.innerHTML=`${TWAIT&&MUS.on&&SND.on?'<span class="t-tap">Tippen für Musik</span>':''}<button data-act="snd" class="ghost ${SND.on?'':'off'}" title="Ton ${SND.on?'aus':'an'}">🔊</button><button data-act="mus" class="ghost ${MUS.on&&SND.on?'':'off'}" title="Musik ${MUS.on&&SND.on?'aus':'an'}">🎵</button>`;}
 function titleOpen(){TITLE=true;const g=titleSave(),over=g&&g.phase==='ending';
   const day=g&&(g.phase==='bounce'?'Samstag':DAYS[g.day]||'Samstag');
   const go=g?`<button class="${over?'ghost':'go'} t-main" data-act="tgo"><span>${over?'Letztes Ende ansehen':'Weiterspielen'}</span>${over?'':`<small>Woche ${g.week} · ${day} · ${money(g.cash)}</small>`}</button>`:'';
@@ -2417,7 +2420,8 @@ function titleOpen(){TITLE=true;const g=titleSave(),over=g&&g.phase==='ending';
   el.innerHTML=`<div class="t-snd"></div><div class="t-in"><h1>FELGEN-<br>TRADER</h1><p class="t-sub">Felgen. Familie. Würde.</p>
     <div class="t-btns">${over?nw+go:go+nw}<div class="t-more"><button class="ghost" data-act="help">So geht’s</button><button class="ghost" data-act="lab">Minispiele</button><button class="ghost" data-act="fb">Feedback</button><button class="ghost" data-act="credits">Credits</button></div></div></div>
     <div class="t-road"><img class="t-pops" src="${figSrc('pops','laugh')}" alt=""><div class="t-car">${carArt('og',4,PARTYRIM,'tcar','lila')}</div><img class="t-spin" src="${figSrc('spin','hyped')}" alt=""></div>`;
-  document.body.appendChild(el);titleSound();}
+  document.body.appendChild(el);TWAIT=true;titleSound();musicStart(musicFor()); /* some browsers allow it right away */
+  if(MUS.el)MUS.el.addEventListener('playing',()=>{if(TWAIT&&!navigator.userActivation?.hasBeenActive){TWAIT=false;titleSound();}});}
 function titlePlay(fresh){if(!TITLE)return; /* a double click starts only one game */
   const run=()=>{if(!TITLE)return;TITLE=false;$('#title').remove();if(fresh)newGame();else start();};
   const g=fresh&&titleSave(); /* read again: another tab may have played on meanwhile */

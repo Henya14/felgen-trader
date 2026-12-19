@@ -668,3 +668,4 @@ svg.ico{display:inline-block;flex:none;width:1.3em;height:1.3em;vertical-align:-
 #modal #mbox.pausebox{width:min(380px,100%);overflow:auto}#mbox.pausebox .mscroll{flex:none;overflow:visible;padding:20px 16px 0;text-align:center;border:0}#mbox.pausebox h2{font-size:40px;margin:0;color:var(--pink);-webkit-text-stroke:3px #000;paint-order:stroke fill;text-shadow:3px 3px 0 #00e5ff;transform:rotate(-3deg)}
 #modal #mbox.pausebox>.row:last-child{position:static;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0!important;padding:18px 20px 22px;border:0;background:none}
 #mbox.pausebox button{font-size:16px;min-height:46px;margin:0}#mbox.pausebox button.wide{grid-column:1/-1}#mbox.pausebox button.go{font-size:22px;min-height:56px}
+#title .t-tap{align-self:center;font-family:'Luckiest Guy',Impact,sans-serif;font-size:17px;color:var(--yel);-webkit-text-stroke:3px #000;paint-order:stroke fill;animation:fadein .4s 1s both}
