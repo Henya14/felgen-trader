@@ -641,3 +641,8 @@ button.mp{font-family:inherit;font-weight:normal;color:var(--ink);text-align:lef
 @media(max-width:600px){#stage:has(.bprac)>h2{display:none}#stage:has(.bprac):has(#hst){display:flex;flex-direction:column}#stage:has(.bprac):has(#hst)>.bhow{order:9}} /* phone: car and pump button first, the steps below */
 .pracbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;margin:10px 0 14px}.pb-t{flex:1 1 260px}.pb-b{display:flex;gap:12px}.pb-b button{font-size:20px;padding:12px 18px}
 @media(max-width:600px){.pb-t{flex-basis:100%}.pb-b{width:100%}.pb-b button{flex:1;font-size:17px;padding:12px 6px}}
+/* our own icons (src/icons.js) sit in the text like a letter */
+svg.ico{display:inline-block;flex:none;width:1.3em;height:1.3em;vertical-align:-.3em;margin:0 .06em;overflow:visible;fill:none;stroke:#17171c;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;animation:none;position:static}
+/* on dark ground the ink outline would vanish: a white edge, like a sticker */
+#hud>span svg.ico,.trick svg.ico,.turnbar.riv svg.ico{filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)}
+#hud>span svg.ico{width:1.55em;height:1.55em;margin-right:.25em}

@@ -1,4 +1,5 @@
 import './style.css';
+import {iconize} from './icons.js';
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -2399,6 +2400,7 @@ function labMenu(){let m=$('#labmenu');if(!m){m=document.createElement('div');m.
     <div class="lab-grid">${LABS.map(([k,t,d])=>`<button class="lab-card" data-lk="${k}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>`}
     <p class="muted"><a href="./">← Zurück zum richtigen Spiel</a></p></div>`;}
 const labStart=()=>{labBase();render();labBar();labMenu();};
+if(!TEXT)iconize(); /* our own icons instead of emojis */
 if(LAB)labStart();else hot?.ready?hot.ready(start):start(hot?.data??{});
 
 document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const h=e.target.closest('#hud [data-act=hud]');if(!h)return;const t=$('#hudtip');if(t&&t.dataset.k===h.dataset.id)return;ACT.hud(h.dataset.id);});
