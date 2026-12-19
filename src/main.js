@@ -361,7 +361,7 @@ function musicStart(name){
     /* play() answers only when the file has loaded: a song that was replaced meanwhile stays silent, or two would play at once */
     a.play().then(()=>MUS.el!==a?a.pause():fadeEl(a,L.vol,cross||(swap&&MUS.i===1)?XFADE:1500)).catch(()=>{});};
   if(L.delay)setTimeout(next,L.delay);else next();}
-function musicFor(){if(!S)return null;if(S.phase==='intro')return null;if(S.phase==='bounce')return S.bounce&&S.bounce.state==='switch'?null:'bounce';if(S.phase==='customer'&&S.customer&&S.customer.step==='spin'&&!S.customer.spinRes)return null;
+function musicFor(){if(TITLE)return 'shop';if(!S)return null;if(S.phase==='intro')return null;if(S.phase==='bounce')return S.bounce&&S.bounce.state==='switch'?null:'bounce';if(S.phase==='customer'&&S.customer&&S.customer.step==='spin'&&!S.customer.spinRes)return null;
   if(S.phase==='ending')return S.ending&&/Akt [45]: Das Haus/.test(S.ending.title)?'party':'over';return S.phase==='morning'?'shop':'street';}
 document.addEventListener('visibilitychange',()=>musicStart(musicFor()));
 function confetti(n=90){for(let i=0;i<n;i++){const d=document.createElement('i');d.className='conf';d.style.left=rnd(0,100)+'vw';d.style.background=pick(['#ffd23f','#ff3fa4','#00e5ff','#2fbf71','#8338ec','#fff']);
@@ -414,6 +414,7 @@ const mins=ms=>Math.max(1,Math.round((ms||0)/60000));
 function loadGame(){try{const d=JSON.parse((store.get(SAVE)||'null').replaceAll('Extra tief','Bodenlos')); /* old saves: lip renamed */if(d&&d.S&&d.S.window){d.S.sets.push(d.S.window);d.S.window=null;} /* old saves: a set left in the shop window goes back to the Lager */return d&&d.S?d:null;}catch(e){return null;}}
 
 /* ---------- state ---------- */
+let TITLE=false; /* true while the main menu is open: no game is loaded yet, S is empty */
 let S, uid=1, token=0, keyHold=null, keyAct=null;
 function newGame(){SEEN.clear();PRAC=null;
   uid=1;
@@ -445,8 +446,8 @@ const eilFull=()=>r10(80*weekMult()),eilCost=()=>S.crew.sigi?0:eilFull();
 const eilUsed=c=>!!c.eil;
 const nSets=n=>`${n} ${n===1?'Satz':'Sätze'}`;
 /* rent due this Friday, plus what Tante Gisela lent last time (×1.5) */
-const rentOf=w=>(S.rv?RENT:RENTOLD)[Math.min(w-1,RENT.length-1)];
-const rent=()=>rentOf(S.week)+(S.loan&&S.week>=S.loanWeek?S.loan:0);
+const rentOf=w=>(!S||S.rv?RENT:RENTOLD)[Math.min(w-1,RENT.length-1)];
+const rent=()=>!S?rentOf(1):/* main menu: no game loaded */rentOf(S.week)+(S.loan&&S.week>=S.loanWeek?S.loan:0);
 /* Thursday and Friday: no finished set in the Lager means Sterling wins Saturday without a fight */
 const satWarn=()=>S.day>=3&&S.day<=4&&!bestSet()&&S.rentW!==S.week?`<div class="tipbox">🏆 <b>Samstag ist Bounce-Off.</b> Heb gute Teile auf: Freitagabend baust du dein Auto dafür.</div>`:'';
 /* The must-win Saturday: say early (from Wednesday) what is still missing. Sauber + 4 batteries wins most of the time, Schrott never. */
@@ -667,7 +668,7 @@ const GF=[[/\bDer (schwitzt|zahlt|kommt)/g,'Die $1'],[/\bder zahlt/g,'die zahlt'
 function say(who,t,mood){if(S.phase==='customer'&&S.customer&&S.customer.fem)GF.forEach(([a,b])=>t=t.replace(a,b));S.bubbles[who]=t;(S.moods=S.moods||{})[who]=mood||(who==='pops'?moodOf(t):pick(['talk','talk','smug','hyped']));if(document.getElementById('game'))renderSides();}
 function crewSay(){const h=SK&&Object.keys(CREW).filter(k=>S.crew[k]);if(h.length&&Math.random()<.6){const k=pick(h);say(k,pick(CREW[k].lines));}}
 function fx(t,c){const d=document.createElement('div');d.className='fx';d.textContent=t;if(c)d.style.color=c;document.body.appendChild(d);setTimeout(()=>d.remove(),1300);}
-function modal(html,btns){play('whoosh');sctok++;$('#modal').classList.remove('story','cops');$('#mbox').classList.remove('rollbox');$('#mbox').onclick=null;$('#mbox').innerHTML=`<div class="mscroll">${html}</div>`+(btns.length?`<div class="row" style="margin-top:14px">${btns.map((b,i)=>`<button class="${b.cls||''}" data-mb="${i}">${b.label}</button>`).join('')}</div>`:'');$('#modal').hidden=false;
+function modal(html,btns){play('whoosh');sctok++;$('#modal').classList.remove('story','cops');$('#mbox').classList.remove('rollbox','pausebox');$('#mbox').onclick=null;$('#mbox').innerHTML=`<div class="mscroll">${html}</div>`+(btns.length?`<div class="row" style="margin-top:14px">${btns.map((b,i)=>`<button class="${b.cls||''}" data-mb="${i}">${b.label}</button>`).join('')}</div>`:'');$('#modal').hidden=false;
   $('#mbox').querySelectorAll('[data-mb]').forEach(el=>el.onclick=()=>{$('#modal').hidden=true;btns[+el.dataset.mb].fn&&btns[+el.dataset.mb].fn();if($('#modal').hidden&&QUEUE.length)QUEUE.shift()();});}
 const QUEUE=[];
 /* ---- Feedback: same Cloudflare server and database as Energiewende, marked source "felgen-trader".
@@ -685,7 +686,7 @@ function fbSend(){
   if(fbBlock())return Promise.resolve();
   const m=JSON.stringify([FB.cat,FB.text]);
   if(!FB.id||FB.idFor!==m){FB.id=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');FB.idFor=m;}
-  const body=JSON.stringify({id:FB.id,category:FB.cat,text:FB.text.trim(),source:'felgen-trader',day:Math.min(99,(S.week-1)*5+Math.min(S.day,4)+1),mode:'',version:`W${S.week} ${(DAYS[S.day]||'Sa').slice(0,2)} ${S.phase}`.slice(0,20)});
+  const body=JSON.stringify({id:FB.id,category:FB.cat,text:FB.text.trim(),source:'felgen-trader',day:S?Math.min(99,(S.week-1)*5+Math.min(S.day,4)+1):1,mode:'',version:(S?`W${S.week} ${(DAYS[S.day]||'Sa').slice(0,2)} ${S.phase}`:'Hauptmenü').slice(0,20)});
   FB.state='sending';
   const ctrl=new AbortController(),tm=setTimeout(()=>ctrl.abort(),15000);
   FB.busy=fetch(FB_URL,{method:'POST',headers:{'Content-Type':'application/json'},body,signal:ctrl.signal}).then(async r=>{
@@ -1286,7 +1287,9 @@ const ACT={
   newWeek(){if(S.phase!=='bounce')return; /* double click must not skip a week */if(!mustWin()){endWeek();return;}if(S.cup==='you')raid();else if(!S.retry)rematch();else noRespect();},
   restart(){if(S.phase==='ending'){newGame();return;}modal('<h2>Neues Spiel?</h2><p>Dein Spielstand wird überschrieben.</p>',[{label:'Ja, neu anfangen',cls:'bad',fn:newGame},{label:'Abbrechen',cls:'ghost'}]);},
   help(){help(()=>{});},
-  menu(){modal('<h2>Menü</h2>',[{label:'Regeln',cls:'ghost',fn:()=>ACT.help()},{label:'💬 Feedback',cls:'ghost',fn:()=>ACT.fb()},{label:'🧪 Minispiele',cls:'ghost',fn:()=>ACT.lab()},{label:'Credits',cls:'ghost',fn:()=>credits()},{label:'Neues Spiel',cls:'bad',fn:()=>ACT.restart()},{label:'Zurück',cls:'go'}]);},
+  menu(){modal('<h2>Pause</h2>',[{label:'Weiterspielen',cls:'go wide'},{label:'So geht’s',cls:'ghost',fn:()=>ACT.help()},{label:'Minispiele',cls:'ghost',fn:()=>ACT.lab()},{label:'Feedback',cls:'ghost',fn:()=>ACT.fb()},{label:'Credits',cls:'ghost',fn:()=>credits()},{label:'Hauptmenü',cls:'wide',fn:()=>location.reload()},{label:'Neues Spiel',cls:'bad wide',fn:()=>ACT.restart()}]);$('#mbox').classList.add('pausebox');}, /* reload: stops every timer and song, the save is already stored */
+  tgo(){titlePlay(false);},
+  tnew(){titlePlay(true);},
   qh(k){const l=QH[k];if(l)tour('qh',l);},
   credits(){credits();},
   abspann(){creditsRoll(()=>credits());}, /* end screen: first the roll, then the list with all links */
@@ -1624,9 +1627,9 @@ document.addEventListener('keyup',e=>{if(e.code==='Space'&&keyHold){e.preventDef
 document.addEventListener('click',e=>{const t=$('#hudtip');if(t&&!e.target.closest('[data-act=hud]'))t.remove();},true);
 function render(){document.body.dataset.view=curView();document.body.dataset.step=S.phase==='customer'&&S.customer?S.customer.step:'';renderHUD();renderStage();renderBench();renderSides();saveGame();musicStart(musicFor());maybeTour();}
 function renderAll(){render();}
-function renderHUD(){
+function renderHUD(){if(TITLE){titleSound();return;} /* main menu: only its own sound buttons */
   const H=S.house,pcO=v=>clamp(Math.round(v/H.price*100),0,100);
-  $('#hud').innerHTML=`${BOT?'<span title="Testmodus: Minispiele spielen sich selbst">🤖 Bot</span>':''}<span data-act="hud" data-id="cash" class="h1r">💰 ${money(S.cash)}</span><span data-act="hud" data-id="resp" class="h1r">✊ <i class="hw">Respekt </i>${S.respekt}</span><span data-act="hud" data-id="day">📅 Woche ${S.week} · ${S.phase==='bounce'?cupDay():S.phase==='evening'&&S.day===4&&S.retry&&mustWin()?'Samstag':DAYS[S.day]}</span>${raceDay()?'':`<span data-act="hud" data-id="rent">${S.rentW===S.week?'🏠 Miete bezahlt ✓':`🏠 Miete Fr: ${money(rent())}${S.loan&&S.week>=S.loanWeek?' (inkl. Gisela)':''} <i class="bar"><b style="width:${clamp(Math.round(S.cash/rent()*100),0,100)}%"></b></i>${S.cash>=rent()?' ✓':''}`}</span>`}${S.acts.cup||S.cup==='you'?`<span data-act="hud" data-id="cup">🏆 Cup: ${S.cup==='you'?'bei dir':'bei Sterling'}</span>`:`<span data-act="hud" data-id="cup">🏆 Sa: Bounce-Off</span>`}${H&&S.phase!=='ending'?`<span data-act="hud" data-id="house">🏢 Haus ${money(H.price)}: du<i class="bar"><b style="width:${pcO(S.cash)}%"></b></i>Sterling<i class="bar riv"><b style="width:${rivalWay()*100}%"></b></i></span>`:''}${S.haiNo?'<span class="hchain" style="color:#ff8a8a">🦈 Chrome-Chain gegenüber</span>':''}<span class="sp"></span><span class="hbtn"><button data-act="snd" class="${SND.on?'':'off'}" title="Ton ${SND.on?'aus':'an'}">🔊</button><button data-act="mus" class="${MUS.on&&SND.on?'':'off'}" title="Musik ${MUS.on&&SND.on?'aus':'an'}">🎵</button><button class="hmore" data-act="help" title="Regeln">Regeln</button><button class="hmore" data-act="fb" title="Ideen, Fehler, Lob ans Team"><span class="fbi">💬 </span>Feedback</button><button data-act="menu" title="Credits, Minispiele, neues Spiel">☰</button></span>`;
+  $('#hud').innerHTML=`${BOT?'<span title="Testmodus: Minispiele spielen sich selbst">🤖 Bot</span>':''}<span data-act="hud" data-id="cash" class="h1r">💰 ${money(S.cash)}</span><span data-act="hud" data-id="resp" class="h1r">✊ <i class="hw">Respekt </i>${S.respekt}</span><span data-act="hud" data-id="day">📅 Woche ${S.week} · ${S.phase==='bounce'?cupDay():S.phase==='evening'&&S.day===4&&S.retry&&mustWin()?'Samstag':DAYS[S.day]}</span>${raceDay()?'':`<span data-act="hud" data-id="rent">${S.rentW===S.week?'🏠 Miete bezahlt ✓':`🏠 Miete Fr: ${money(rent())}${S.loan&&S.week>=S.loanWeek?' (inkl. Gisela)':''} <i class="bar"><b style="width:${clamp(Math.round(S.cash/rent()*100),0,100)}%"></b></i>${S.cash>=rent()?' ✓':''}`}</span>`}${S.acts.cup||S.cup==='you'?`<span data-act="hud" data-id="cup">🏆 Cup: ${S.cup==='you'?'bei dir':'bei Sterling'}</span>`:`<span data-act="hud" data-id="cup">🏆 Sa: Bounce-Off</span>`}${H&&S.phase!=='ending'?`<span data-act="hud" data-id="house">🏢 Haus ${money(H.price)}: du<i class="bar"><b style="width:${pcO(S.cash)}%"></b></i>Sterling<i class="bar riv"><b style="width:${rivalWay()*100}%"></b></i></span>`:''}${S.haiNo?'<span class="hchain" style="color:#ff8a8a">🦈 Chrome-Chain gegenüber</span>':''}<span class="sp"></span><span class="hbtn"><button data-act="snd" class="${SND.on?'':'off'}" title="Ton ${SND.on?'aus':'an'}">🔊</button><button data-act="mus" class="${MUS.on&&SND.on?'':'off'}" title="Musik ${MUS.on&&SND.on?'aus':'an'}">🎵</button><button class="hmore" data-act="help" title="Regeln">Regeln</button><button class="hmore" data-act="fb" title="Ideen, Fehler, Lob ans Team"><span class="fbi">💬 </span>Feedback</button><button data-act="menu" title="Hauptmenü, Credits, Minispiele, neues Spiel">☰</button></span>`;
   document.documentElement.style.setProperty('--hudh',$('#hud').offsetHeight+'px');}
 const HUDTXT={
  cash:()=>'<b>Dein Geld.</b> Davon kaufst du Teile und Kisten, polierst und zahlst die Miete.',
@@ -2401,7 +2404,27 @@ function labMenu(){let m=$('#labmenu');if(!m){m=document.createElement('div');m.
     <p class="muted"><a href="./">← Zurück zum richtigen Spiel</a></p></div>`;}
 const labStart=()=>{labBase();render();labBar();labMenu();};
 if(!TEXT)iconize(); /* our own icons instead of emojis */
-if(LAB)labStart();else hot?.ready?hot.ready(start):start(hot?.data??{});
+/* ---------- main menu ----------
+   Shown before any game is loaded. A hot reload (d.S) and the bots go straight into the game.
+   It only reads the save; nothing is overwritten before "Neues Spiel" is confirmed. */
+const titleSave=()=>{const d=loadGame();return d&&d.S.phase!=='intro'?d.S:null;}; /* still in the first scene = nothing to lose yet */
+function titleSound(){const b=$('#title .t-snd');if(b)b.innerHTML=`<button data-act="snd" class="ghost ${SND.on?'':'off'}" title="Ton ${SND.on?'aus':'an'}">🔊</button><button data-act="mus" class="ghost ${MUS.on&&SND.on?'':'off'}" title="Musik ${MUS.on&&SND.on?'aus':'an'}">🎵</button>`;}
+function titleOpen(){TITLE=true;const g=titleSave(),over=g&&g.phase==='ending';
+  const day=g&&(g.phase==='bounce'?'Samstag':DAYS[g.day]||'Samstag');
+  const go=g?`<button class="${over?'ghost':'go'} t-main" data-act="tgo"><span>${over?'Letztes Ende ansehen':'Weiterspielen'}</span>${over?'':`<small>Woche ${g.week} · ${day} · ${money(g.cash)}</small>`}</button>`:'';
+  const nw=`<button class="${g&&!over?'':'go'} t-main" data-act="tnew"><span>${g?'Neues Spiel':'Spiel starten'}</span></button>`;
+  const el=document.createElement('div');el.id='title';
+  el.innerHTML=`<div class="t-snd"></div><div class="t-in"><h1>FELGEN-<br>TRADER</h1><p class="t-sub">Felgen. Familie. Würde.</p>
+    <div class="t-btns">${over?nw+go:go+nw}<div class="t-more"><button class="ghost" data-act="help">So geht’s</button><button class="ghost" data-act="lab">Minispiele</button><button class="ghost" data-act="fb">Feedback</button><button class="ghost" data-act="credits">Credits</button></div></div></div>
+    <div class="t-road"><img class="t-pops" src="${figSrc('pops','laugh')}" alt=""><div class="t-car">${carArt('og',4,PARTYRIM,'tcar','lila')}</div><img class="t-spin" src="${figSrc('spin','hyped')}" alt=""></div>`;
+  document.body.appendChild(el);titleSound();}
+function titlePlay(fresh){if(!TITLE)return; /* a double click starts only one game */
+  const run=()=>{if(!TITLE)return;TITLE=false;$('#title').remove();if(fresh)newGame();else start();};
+  const g=fresh&&titleSave(); /* read again: another tab may have played on meanwhile */
+  if(g&&g.phase!=='ending')modal(`<h2>Neues Spiel?</h2><p>Dein Spielstand (Woche ${g.week}, ${money(g.cash)}) wird überschrieben.</p>`,[{label:'Ja, neu anfangen',cls:'bad',fn:run},{label:'Abbrechen',cls:'ghost'}]);
+  else run();}
+const boot=d=>{if(BOT||d&&d.S)start(d);else titleOpen();};
+if(LAB)labStart();else hot?.ready?hot.ready(boot):boot(hot?.data??{});
 
 document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const h=e.target.closest('#hud [data-act=hud]');if(!h)return;const t=$('#hudtip');if(t&&t.dataset.k===h.dataset.id)return;ACT.hud(h.dataset.id);});
 document.addEventListener('pointerout',e=>{if(e.pointerType!=='mouse')return;const h=e.target.closest('#hud [data-act=hud]');if(h&&!h.contains(e.relatedTarget))$('#hudtip')?.remove();});
